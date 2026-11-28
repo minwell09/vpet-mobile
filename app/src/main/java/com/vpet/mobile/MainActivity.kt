@@ -59,6 +59,8 @@ class MainActivity : ComponentActivity() {
                     onHairStyleSelected = vm::updateHairStyle,
                     onSkinToneSelected = vm::updateSkinTone,
                     onAnimTypeSelected = vm::updateAnimType,
+                    onPrevAnim = vm::previousAnimType,
+                    onNextAnim = vm::nextAnimType,
                     onFpsChanged = vm::updateFps,
                     onTogglePlayPause = vm::togglePlayPause,
                     onScaleChanged = vm::updatePreviewScale,

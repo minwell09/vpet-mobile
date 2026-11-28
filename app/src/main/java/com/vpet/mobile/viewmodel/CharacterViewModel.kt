@@ -29,7 +29,7 @@ data class CharacterUiState(
     val fps: Int = 8,
     val isPlaying: Boolean = true,
     val previewScale: Int = 7, // 6x - 8x default sweet spot
-    val useCheckerboard: Boolean = true,
+    val useCheckerboard: Boolean = false, // Default cozy Stardew sky + grass pedestal
     val spriteState: SpriteLoadState = SpriteLoadState.Loading,
     val availableAnims: Set<AnimType> = emptySet(),
     val externalFolderName: String? = null,
@@ -67,6 +67,20 @@ class CharacterViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun updateAnimType(animType: AnimType) {
         updateConfig { it.copy(animType = animType) }
+    }
+
+    fun previousAnimType() {
+        val all = AnimType.entries
+        val curIdx = all.indexOf(_uiState.value.config.animType)
+        val prevIdx = if (curIdx <= 0) all.lastIndex else curIdx - 1
+        updateAnimType(all[prevIdx])
+    }
+
+    fun nextAnimType() {
+        val all = AnimType.entries
+        val curIdx = all.indexOf(_uiState.value.config.animType)
+        val nextIdx = (curIdx + 1) % all.size
+        updateAnimType(all[nextIdx])
     }
 
     fun updateFps(fps: Int) {

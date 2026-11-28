@@ -7,13 +7,13 @@ import org.json.JSONObject
 
 enum class BodyType(val key: String, val label: String) {
     CHIBI("chibi", "Chibi"),
-    STANDARD("standard", "Standard"),
-    TALL("tall", "Tall"),
+    STANDARD("standard", "Chuẩn"),
+    TALL("tall", "Cao"),
 }
 
-enum class Gender(val key: String, val label: String) {
-    FEMALE("female", "Nữ"),
-    MALE("male", "Nam"),
+enum class Gender(val key: String, val label: String, val symbol: String) {
+    FEMALE("female", "Nữ", "♀"),
+    MALE("male", "Nam", "♂"),
 }
 
 enum class HairStyle(val key: String, val label: String) {
@@ -23,9 +23,9 @@ enum class HairStyle(val key: String, val label: String) {
 }
 
 enum class SkinTone(val key: String, val label: String, val swatchColor: Long) {
-    LIGHT("light", "Light", 0xFFF7D5B8L),
-    TAN("tan", "Tan", 0xFFD9A06CL),
-    DARK("dark", "Dark", 0xFF8C5A3CL),
+    LIGHT("light", "Sáng", 0xFFFFE2D1L),
+    TAN("tan", "Ngăm", 0xFFB57C58L),
+    DARK("dark", "Nâu", 0xFF634133L),
 }
 
 enum class AnimType(val key: String, val label: String) {
