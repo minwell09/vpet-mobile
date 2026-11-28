@@ -176,7 +176,7 @@ fun CharacterCustomizerScreen(
                     }
                 }
 
-                // Row 2 (weight 1f): Pixel Blue Sky + White Clouds + Wooden Pedestal + 148dp Character
+                // Row 2 (weight 1f): Pixel Blue Sky + White Clouds + Wooden Pedestal + 104dp Character
                 StardewPanel(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -204,7 +204,7 @@ fun CharacterCustomizerScreen(
                             onCharacterTapped = vm::onCharacterTapped,
                             showBackdrop = false,
                             modifier = Modifier
-                                .size(148.dp)
+                                .size(104.dp)
                                 .align(Alignment.Center),
                         )
                     } else {

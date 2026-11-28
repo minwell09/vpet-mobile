@@ -147,20 +147,20 @@ fun ModularCharacterCanvas(
 
 /**
  * Cozy Stardew pixel-art sky backdrop with white clouds and a warm wooden pedestal
- * centered beneath a 148dp character preview.
+ * centered beneath a 104dp character preview.
  */
 @Composable
 fun CozyPreviewBackdrop(modifier: Modifier = Modifier) {
     Canvas(modifier = modifier.fillMaxSize()) {
         drawCozyStageBackdrop()
-        val spriteSizePx = 148.dp.toPx()
+        val spriteSizePx = 104.dp.toPx()
         val spriteBottomY = (size.height + spriteSizePx) / 2f
-        val pedestalTopY = (spriteBottomY - 12.dp.toPx()).coerceAtMost(size.height - 22.dp.toPx())
+        val pedestalTopY = (spriteBottomY - 10.dp.toPx()).coerceAtMost(size.height - 20.dp.toPx())
         drawWoodenPedestal(
             centerX = size.width / 2f,
             topY = pedestalTopY,
-            width = (spriteSizePx * 0.92f).coerceAtLeast(110f),
-            unit = 4.dp.toPx(),
+            width = (spriteSizePx * 1.1f).coerceAtLeast(96f),
+            unit = 3.5.dp.toPx(),
         )
     }
 }
