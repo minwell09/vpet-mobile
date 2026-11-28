@@ -179,27 +179,25 @@ fun StardewButton(
     }
 
     Box(
+        contentAlignment = Alignment.Center,
         modifier = modifier
             .offset(y = if (isPressed) 2.dp else 0.dp)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
                 onClick = onClick,
-            ),
-    ) {
-        StardewPanel(
-            modifier = Modifier.fillMaxWidth(),
-            backgroundColor = bg,
-            highlightColor = hi,
-            shadowColor = sh,
-            outerWidth = 2.dp,
-            bevelWidth = 2.dp,
-            inverted = isPressed,
-            contentPadding = contentPadding,
-            contentAlignment = Alignment.Center,
-            content = content,
-        )
-    }
+            )
+            .stardewFrame(
+                backgroundColor = bg,
+                highlightColor = hi,
+                shadowColor = sh,
+                outerWidth = 2.dp,
+                bevelWidth = 2.dp,
+                inverted = isPressed,
+            )
+            .padding(contentPadding),
+        content = content,
+    )
 }
 
 /**

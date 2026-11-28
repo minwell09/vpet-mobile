@@ -86,26 +86,17 @@ fun ModularCharacterCanvas(
 
     Canvas(
         modifier = modifier
-            .fillMaxSize()
-            .then(
-                if (showBackdrop) {
-                    Modifier.pointerInput(Unit) {
-                        detectTapGestures { onCharacterTapped() }
-                    }
-                } else {
-                    Modifier
-                },
-            ),
+            .pointerInput(onCharacterTapped) {
+                detectTapGestures { onCharacterTapped() }
+            },
     ) {
         if (showBackdrop) {
             drawCozyStageBackdrop()
         }
 
-        // Scale crisp integer multiple up to 192dp–240dp target inside stage bounds
-        val preferredPx = 216.dp.toPx().roundToInt()
+        // Scale crisp integer multiple to fit inside canvas bounds with FilterQuality.None
         val maxFitPx = (minOf(size.width, size.height) * if (showBackdrop) 0.86f else 1.0f).roundToInt()
-        val targetPx = minOf(preferredPx, maxFitPx).coerceAtLeast(bundle.frameWidth)
-        val snappedScale = (targetPx / bundle.frameWidth).coerceAtLeast(1)
+        val snappedScale = (maxFitPx / bundle.frameWidth).coerceAtLeast(1)
         val dstW = bundle.frameWidth * snappedScale
         val dstH = bundle.frameHeight * snappedScale
 
@@ -151,6 +142,26 @@ fun ModularCharacterCanvas(
         } else {
             drawLayers()
         }
+    }
+}
+
+/**
+ * Cozy Stardew pixel-art sky backdrop with white clouds and a warm wooden pedestal
+ * centered beneath a 148dp character preview.
+ */
+@Composable
+fun CozyPreviewBackdrop(modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier.fillMaxSize()) {
+        drawCozyStageBackdrop()
+        val spriteSizePx = 148.dp.toPx()
+        val spriteBottomY = (size.height + spriteSizePx) / 2f
+        val pedestalTopY = (spriteBottomY - 12.dp.toPx()).coerceAtMost(size.height - 22.dp.toPx())
+        drawWoodenPedestal(
+            centerX = size.width / 2f,
+            topY = pedestalTopY,
+            width = (spriteSizePx * 0.92f).coerceAtLeast(110f),
+            unit = 4.dp.toPx(),
+        )
     }
 }
 

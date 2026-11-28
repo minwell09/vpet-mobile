@@ -8,14 +8,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
@@ -27,6 +31,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.vpet.mobile.engine.CozyPreviewBackdrop
 import com.vpet.mobile.engine.ModularCharacterCanvas
 import com.vpet.mobile.model.AnimType
 import com.vpet.mobile.model.BodyType
@@ -94,16 +99,18 @@ fun CharacterCustomizerScreen(
                         fontFamily = PixelBodyFont,
                         fontSize = 17.sp,
                         color = StardewColors.InkCoffee,
+                        maxLines = 1,
+                        softWrap = false,
                     )
                 }
             }
         }
 
-        // 2. TOP HALF: Cozy Preview Stage + Body/Gender Controls + 9-Action Quick Test Bar
+        // 2. TOP HALF (weight 0.46f): Cozy Preview Stage with 3 compact rows
         StardewPanel(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(0.49f),
+                .weight(0.46f),
             backgroundColor = StardewColors.WoodPlaque,
             contentPadding = PaddingValues(6.dp),
         ) {
@@ -111,49 +118,65 @@ fun CharacterCustomizerScreen(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(5.dp),
             ) {
-                // Quick Body & Gender selector row
+                // Row 1 (40dp): Gender (left) + BodyType (right)
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(40.dp),
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    BodyType.entries.forEach { body ->
-                        val active = state.config.bodyType == body
-                        StardewButton(
-                            onClick = { vm.updateBodyType(body) },
-                            selected = active,
-                            style = if (active) StardewButtonStyle.ACTIVE_BRICK else StardewButtonStyle.PARCHMENT,
-                            modifier = Modifier.weight(1f),
-                            contentPadding = PaddingValues(vertical = 3.dp),
-                        ) {
-                            Text(
-                                text = body.label,
-                                fontFamily = PixelBodyFont,
-                                fontSize = 16.sp,
-                                color = if (active) StardewColors.InkLight else StardewColors.InkCoffee,
-                            )
-                        }
-                    }
-                    Spacer(Modifier.width(2.dp))
                     Gender.entries.forEach { gender ->
                         val active = state.config.gender == gender
                         StardewButton(
                             onClick = { vm.updateGender(gender) },
                             selected = active,
                             style = if (active) StardewButtonStyle.ACTIVE_GOLD else StardewButtonStyle.PARCHMENT,
-                            modifier = Modifier.widthIn(min = 58.dp),
-                            contentPadding = PaddingValues(vertical = 3.dp, horizontal = 6.dp),
+                            modifier = Modifier
+                                .weight(0.85f)
+                                .fillMaxHeight(),
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp),
                         ) {
                             Text(
-                                text = "${gender.symbol}${gender.label}",
+                                text = "${gender.symbol} ${gender.label}",
                                 fontFamily = PixelBodyFont,
-                                fontSize = 16.sp,
+                                fontSize = 15.sp,
                                 color = StardewColors.InkCoffee,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        }
+                    }
+                    Spacer(Modifier.width(2.dp))
+                    BodyType.entries.forEach { body ->
+                        val active = state.config.bodyType == body
+                        val weight = when (body) {
+                            BodyType.STANDARD -> 1.25f
+                            BodyType.CHIBI -> 0.95f
+                            BodyType.TALL -> 0.85f
+                        }
+                        StardewButton(
+                            onClick = { vm.updateBodyType(body) },
+                            selected = active,
+                            style = if (active) StardewButtonStyle.ACTIVE_BRICK else StardewButtonStyle.PARCHMENT,
+                            modifier = Modifier
+                                .weight(weight)
+                                .fillMaxHeight(),
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp),
+                        ) {
+                            Text(
+                                text = body.label,
+                                fontFamily = PixelBodyFont,
+                                fontSize = 15.sp,
+                                color = if (active) StardewColors.InkLight else StardewColors.InkCoffee,
+                                maxLines = 1,
+                                softWrap = false,
                             )
                         }
                     }
                 }
 
-                // Main Modular Paper Doll Preview Stage
+                // Row 2 (weight 1f): Pixel Blue Sky + White Clouds + Wooden Pedestal + 148dp Character
                 StardewPanel(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -163,6 +186,8 @@ fun CharacterCustomizerScreen(
                     bevelWidth = 2.dp,
                     contentPadding = PaddingValues(0.dp),
                 ) {
+                    CozyPreviewBackdrop(modifier = Modifier.fillMaxSize())
+
                     val bundle = state.renderBundle
                     if (state.isLoading) {
                         CircularProgressIndicator(
@@ -177,7 +202,10 @@ fun CharacterCustomizerScreen(
                             playbackNonce = state.playbackNonce,
                             onOneShotFinished = vm::onOneShotFinished,
                             onCharacterTapped = vm::onCharacterTapped,
-                            modifier = Modifier.fillMaxSize(),
+                            showBackdrop = false,
+                            modifier = Modifier
+                                .size(148.dp)
+                                .align(Alignment.Center),
                         )
                     } else {
                         Text(
@@ -189,12 +217,32 @@ fun CharacterCustomizerScreen(
                         )
                     }
 
-                    // Active reaction bubble (♥ / ★ / Zzz / !)
+                    // Active status indicator at TopStart so it never overlaps the character
+                    if (bundle != null) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.TopStart)
+                                .padding(5.dp)
+                                .background(StardewColors.WoodBorderOuter.copy(alpha = 0.80f))
+                                .padding(horizontal = 6.dp, vertical = 2.dp),
+                        ) {
+                            Text(
+                                text = "${state.config.bodyType.label} • ${bundle.layers.size} layers • ${state.activeAnim.label}",
+                                fontFamily = PixelBodyFont,
+                                fontSize = 14.sp,
+                                color = StardewColors.InkLight,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        }
+                    }
+
+                    // Active reaction bubble (♥ / ★ / Zzz / !) at TopEnd
                     if (state.reactionBadge != null) {
                         StardewPanel(
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
-                                .padding(6.dp),
+                                .padding(5.dp),
                             backgroundColor = StardewColors.ParchmentLight,
                             outerWidth = 2.dp,
                             bevelWidth = 1.dp,
@@ -208,34 +256,17 @@ fun CharacterCustomizerScreen(
                             )
                         }
                     }
-
-                    // Active status indicator (bottom-left)
-                    if (bundle != null) {
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.BottomStart)
-                                .padding(4.dp)
-                                .background(StardewColors.WoodBorderOuter.copy(alpha = 0.78f))
-                                .padding(horizontal = 6.dp, vertical = 1.dp),
-                        ) {
-                            Text(
-                                text = "${state.config.bodyType.label} • ${bundle.layers.size} layers • ${state.activeAnim.label}",
-                                fontFamily = PixelBodyFont,
-                                fontSize = 14.sp,
-                                color = StardewColors.InkLight,
-                            )
-                        }
-                    }
                 }
 
-                // 9-Action Quick Test Bar (Idle, Happy, Sleep, Walk, Jump, Sad, Talk, Climb, Blink)
-                Row(
+                // Row 3 (44dp): Horizontal LazyRow with all 9 action buttons
+                LazyRow(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
+                        .height(44.dp),
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    AnimType.entries.forEach { anim ->
+                    items(AnimType.entries) { anim ->
                         val active = state.activeAnim == anim
                         StardewButton(
                             onClick = { vm.selectAnim(anim) },
@@ -245,8 +276,10 @@ fun CharacterCustomizerScreen(
                                 active -> StardewButtonStyle.ACTIVE_GOLD
                                 else -> StardewButtonStyle.WOOD_DARK
                             },
-                            modifier = Modifier.width(66.dp),
-                            contentPadding = PaddingValues(vertical = 3.dp, horizontal = 4.dp),
+                            modifier = Modifier
+                                .height(38.dp)
+                                .widthIn(min = 66.dp),
+                            contentPadding = PaddingValues(vertical = 3.dp, horizontal = 8.dp),
                         ) {
                             Text(
                                 text = anim.label,
@@ -254,6 +287,8 @@ fun CharacterCustomizerScreen(
                                 fontSize = 16.sp,
                                 color = if (active && anim != AnimType.SLEEP) StardewColors.InkCoffee else StardewColors.InkLight,
                                 textAlign = TextAlign.Center,
+                                maxLines = 1,
+                                softWrap = false,
                             )
                         }
                     }
@@ -261,11 +296,11 @@ fun CharacterCustomizerScreen(
             }
         }
 
-        // 3. BOTTOM HALF: 8-Tab Modular Wardrobe Panel (Warm Parchment #F6E2B3)
+        // 3. BOTTOM HALF (weight 0.54f): 8-Tab Modular Wardrobe Panel (Warm Parchment #F6E2B3)
         StardewPanel(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(0.51f),
+                .weight(0.54f),
             backgroundColor = StardewColors.Parchment,
             contentPadding = PaddingValues(6.dp),
         ) {
@@ -295,6 +330,7 @@ fun CharacterCustomizerScreen(
                                 fontSize = 16.sp,
                                 color = if (selected) StardewColors.InkLight else StardewColors.InkCoffee,
                                 maxLines = 1,
+                                softWrap = false,
                             )
                         }
                     }
