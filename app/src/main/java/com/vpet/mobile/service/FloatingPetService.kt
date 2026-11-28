@@ -1,5 +1,6 @@
 package com.vpet.mobile.service
 
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -12,22 +13,31 @@ import android.graphics.Color as AndroidColor
 import android.graphics.PixelFormat
 import android.os.Build
 import android.os.IBinder
+import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
 import android.view.Gravity
+import android.view.MotionEvent
+import android.view.ViewConfiguration
 import android.view.WindowManager
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.setViewTreeLifecycleOwner
@@ -49,6 +59,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
@@ -62,10 +73,12 @@ private data class FloatingPetUiState(
 )
 
 /**
- * Frameless 100% transparent Floating Overlay Pet Service.
- *
- * Displays ONLY the crisp 8-layer modular pixel-art character floating above other apps:
- * no wooden frame, no rectangular card, no border, no drop shadow.
+ * Frameless 100% transparent Floating Overlay Pet Service with full Phase 4 interactions & AI:
+ * - Drag freely anywhere on screen (`jump` / `climb` animation while dragging) + bottom `X` circle to dismiss.
+ * - Single Tap: wakes from `sleep` or celebrates with 1 cycle of `happy` then returns to `idle`.
+ * - Double Tap: re-opens `MainActivity` (Character Creator) and hides overlay.
+ * - Autonomous AI: periodic `blink`, spontaneous `walk` with horizontal flip (`scaleX = -1f` left),
+ *   and auto `sleep` (14-frame pillow & blanket sequence + breathing loop) after 60s of inactivity.
  */
 class FloatingPetService : Service() {
 
@@ -75,18 +88,30 @@ class FloatingPetService : Service() {
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val petState = MutableStateFlow(FloatingPetUiState())
+    private val isOverDismissZone = MutableStateFlow(false)
 
     private var overlayView: ComposeView? = null
     private var overlayParams: WindowManager.LayoutParams? = null
     private var lifecycleOwner: OverlayLifecycleOwner? = null
+
+    private var dismissView: ComposeView? = null
+    private var dismissLifecycleOwner: OverlayLifecycleOwner? = null
+
     private var animLoadJob: Job? = null
-    private var ambientBlinkJob: Job? = null
+    private var autonomousJob: Job? = null
+    private var walkJob: Job? = null
+    private var pendingSingleTapJob: Job? = null
+
+    private var isDragging = false
+    private var lastInteractionMs = 0L
+    private var lastTapUpMs = 0L
 
     override fun onCreate() {
         super.onCreate()
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         spriteRepo = SpriteRepository(applicationContext)
         prefsStore = CharacterPreferencesStore(applicationContext)
+        lastInteractionMs = SystemClock.elapsedRealtime()
         createNotificationChannel()
     }
 
@@ -102,18 +127,22 @@ class FloatingPetService : Service() {
             return START_NOT_STICKY
         }
 
+        lastInteractionMs = SystemClock.elapsedRealtime()
         startForegroundCompat()
         attachOverlayIfNeeded()
         reloadSavedCharacter()
-        startAmbientBlinkLoop()
+        startAutonomousBehaviorLoop()
         return START_STICKY
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
-        ambientBlinkJob?.cancel()
+        pendingSingleTapJob?.cancel()
+        walkJob?.cancel()
+        autonomousJob?.cancel()
         animLoadJob?.cancel()
+        hideDismissTarget()
         detachOverlay()
         spriteRepo.clear()
         serviceScope.cancel()
@@ -133,6 +162,7 @@ class FloatingPetService : Service() {
         }
     }
 
+    @SuppressLint("ClickableViewAccessibility")
     private fun attachOverlayIfNeeded() {
         if (overlayView != null) return
 
@@ -158,6 +188,13 @@ class FloatingPetService : Service() {
         }
         overlayParams = params
 
+        val touchSlop = ViewConfiguration.get(this).scaledTouchSlop
+        var downRawX = 0f
+        var downRawY = 0f
+        var startWinX = 0
+        var startWinY = 0
+        var dragAnimType = AnimType.JUMP
+
         val composeView = ComposeView(this).apply {
             setBackgroundColor(AndroidColor.TRANSPARENT)
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
@@ -167,9 +204,177 @@ class FloatingPetService : Service() {
             setContent {
                 FramelessFloatingPetContent()
             }
+            setOnTouchListener { _, event ->
+                val curParams = overlayParams ?: return@setOnTouchListener false
+                val dm = resources.displayMetrics
+                val maxX = (dm.widthPixels - curParams.width).coerceAtLeast(0)
+                val maxY = (dm.heightPixels - curParams.height).coerceAtLeast(0)
+
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> {
+                        lastInteractionMs = SystemClock.elapsedRealtime()
+                        downRawX = event.rawX
+                        downRawY = event.rawY
+                        startWinX = curParams.x
+                        startWinY = curParams.y
+                        isDragging = false
+                        true
+                    }
+
+                    MotionEvent.ACTION_MOVE -> {
+                        val dx = event.rawX - downRawX
+                        val dy = event.rawY - downRawY
+                        if (!isDragging && hypot(dx.toDouble(), dy.toDouble()) > touchSlop) {
+                            isDragging = true
+                            pendingSingleTapJob?.cancel()
+                            walkJob?.cancel()
+                            showDismissTarget()
+                            dragAnimType = if (startWinX <= 24 || startWinX >= maxX - 24) {
+                                AnimType.CLIMB
+                            } else {
+                                AnimType.JUMP
+                            }
+                            loadAnim(dragAnimType, oneShot = false)
+                        }
+                        if (isDragging) {
+                            lastInteractionMs = SystemClock.elapsedRealtime()
+                            val nextX = (startWinX + dx).roundToInt().coerceIn(0, maxX)
+                            val nextY = (startWinY + dy).roundToInt().coerceIn(0, maxY)
+                            curParams.x = nextX
+                            curParams.y = nextY
+                            updateOverlayLayoutSafe()
+
+                            // Switch between climb (near screen edges) & jump (mid-air) while dragging
+                            val edgeThreshold = (18 * dm.density).roundToInt()
+                            val nearEdge = nextX <= edgeThreshold || nextX >= maxX - edgeThreshold
+                            val desiredDragAnim = if (nearEdge) AnimType.CLIMB else AnimType.JUMP
+                            if (desiredDragAnim != dragAnimType) {
+                                dragAnimType = desiredDragAnim
+                                loadAnim(dragAnimType, oneShot = false)
+                            }
+
+                            // Check proximity to bottom-center circular X dismiss zone
+                            val petCenterX = nextX + curParams.width / 2f
+                            val petCenterY = nextY + curParams.height / 2f
+                            val dismissCenterX = dm.widthPixels / 2f
+                            val dismissCenterY = dm.heightPixels - (DISMISS_BOTTOM_MARGIN_DP + DISMISS_SIZE_DP / 2f) * dm.density
+                            val hitRadius = DISMISS_HIT_RADIUS_DP * dm.density
+                            isOverDismissZone.value = hypot(
+                                (petCenterX - dismissCenterX).toDouble(),
+                                (petCenterY - dismissCenterY).toDouble(),
+                            ) <= hitRadius
+                        }
+                        true
+                    }
+
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        lastInteractionMs = SystemClock.elapsedRealtime()
+                        if (isDragging) {
+                            val shouldDismiss = isOverDismissZone.value
+                            isDragging = false
+                            isOverDismissZone.value = false
+                            hideDismissTarget()
+                            if (shouldDismiss) {
+                                stopSelf()
+                            } else {
+                                loadAnim(AnimType.IDLE, oneShot = false)
+                            }
+                        } else if (event.actionMasked == MotionEvent.ACTION_UP) {
+                            handlePetTap()
+                        }
+                        true
+                    }
+
+                    else -> false
+                }
+            }
         }
         overlayView = composeView
         windowManager.addView(composeView, params)
+    }
+
+    private fun handlePetTap() {
+        val now = SystemClock.elapsedRealtime()
+        lastInteractionMs = now
+        if (now - lastTapUpMs <= DOUBLE_TAP_WINDOW_MS) {
+            // Double Tap -> Open Character Creator & hide overlay
+            pendingSingleTapJob?.cancel()
+            lastTapUpMs = 0L
+            openCreatorAndHideOverlay()
+        } else {
+            lastTapUpMs = now
+            pendingSingleTapJob?.cancel()
+            pendingSingleTapJob = serviceScope.launch {
+                delay(DOUBLE_TAP_WINDOW_MS)
+                walkJob?.cancel()
+                val curAnim = petState.value.activeAnim
+                if (curAnim == AnimType.SLEEP) {
+                    loadAnim(AnimType.IDLE, oneShot = false)
+                } else {
+                    loadAnim(AnimType.HAPPY, oneShot = true)
+                }
+            }
+        }
+    }
+
+    private fun openCreatorAndHideOverlay() {
+        val intent = Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        startActivity(intent)
+        stopSelf()
+    }
+
+    private fun showDismissTarget() {
+        if (dismissView != null) return
+        val owner = OverlayLifecycleOwner().also { it.onCreate() }
+        dismissLifecycleOwner = owner
+
+        val density = resources.displayMetrics.density
+        val sizePx = ((DISMISS_SIZE_DP + 16) * density).roundToInt()
+        val bottomMarginPx = (DISMISS_BOTTOM_MARGIN_DP * density).roundToInt()
+
+        val params = WindowManager.LayoutParams(
+            sizePx,
+            sizePx,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            y = bottomMarginPx
+        }
+
+        val view = ComposeView(this).apply {
+            setBackgroundColor(AndroidColor.TRANSPARENT)
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setViewTreeLifecycleOwner(owner)
+            setViewTreeSavedStateRegistryOwner(owner)
+            setViewTreeViewModelStoreOwner(owner)
+            setContent {
+                DismissCircleContent()
+            }
+        }
+        dismissView = view
+        try {
+            windowManager.addView(view, params)
+        } catch (e: Exception) {
+            Log.w(TAG, "Error showing dismiss target", e)
+        }
+    }
+
+    private fun hideDismissTarget() {
+        dismissView?.let { view ->
+            try {
+                windowManager.removeView(view)
+            } catch (e: Exception) {
+                Log.w(TAG, "Error removing dismiss target", e)
+            }
+        }
+        dismissView = null
+        dismissLifecycleOwner?.onDestroy()
+        dismissLifecycleOwner = null
     }
 
     private fun detachOverlay() {
@@ -186,6 +391,16 @@ class FloatingPetService : Service() {
         lifecycleOwner = null
     }
 
+    private fun updateOverlayLayoutSafe() {
+        val view = overlayView ?: return
+        val params = overlayParams ?: return
+        try {
+            windowManager.updateViewLayout(view, params)
+        } catch (e: Exception) {
+            Log.w(TAG, "Error updating overlay layout", e)
+        }
+    }
+
     private fun reloadSavedCharacter() {
         serviceScope.launch {
             val saved = prefsStore.loadConfig()
@@ -194,7 +409,7 @@ class FloatingPetService : Service() {
         }
     }
 
-    private fun loadAnim(anim: AnimType, oneShot: Boolean) {
+    private fun loadAnim(anim: AnimType, oneShot: Boolean, flipHorizontal: Boolean? = null) {
         animLoadJob?.cancel()
         val cfg = petState.value.config
         animLoadJob = serviceScope.launch {
@@ -205,21 +420,86 @@ class FloatingPetService : Service() {
                     activeAnim = anim,
                     isOneShot = oneShot,
                     playbackNonce = cur.playbackNonce + 1,
+                    flipHorizontal = flipHorizontal ?: cur.flipHorizontal,
                     bundle = bundle,
                 )
             }
         }
     }
 
-    private fun startAmbientBlinkLoop() {
-        ambientBlinkJob?.cancel()
-        ambientBlinkJob = serviceScope.launch {
+    /**
+     * Autonomous AI loop:
+     * - After 60 seconds without touch: enters `sleep` (14-frame pillow/blanket intro -> breathing loop).
+     * - While awake and `idle`: every 4–5 seconds either performs a short horizontal `walk`
+     *   (flipping horizontally with `scaleX = -1f` when walking left) or inserts a natural `blink`.
+     */
+    private fun startAutonomousBehaviorLoop() {
+        autonomousJob?.cancel()
+        autonomousJob = serviceScope.launch {
             while (true) {
                 delay(Random.nextLong(4000L, 5200L))
+                if (isDragging) continue
+
                 val cur = petState.value
-                if (cur.activeAnim == AnimType.IDLE && !cur.isOneShot && cur.bundle != null) {
-                    loadAnim(AnimType.BLINK, oneShot = true)
+                if (cur.bundle == null) continue
+
+                val idleDurationMs = SystemClock.elapsedRealtime() - lastInteractionMs
+                if (idleDurationMs >= AUTO_SLEEP_AFTER_MS) {
+                    if (cur.activeAnim != AnimType.SLEEP) {
+                        walkJob?.cancel()
+                        loadAnim(AnimType.SLEEP, oneShot = false, flipHorizontal = false)
+                    }
+                    continue
                 }
+
+                if (cur.activeAnim == AnimType.IDLE && !cur.isOneShot) {
+                    if (Random.nextFloat() < WALK_PROBABILITY) {
+                        startAutonomousWalk()
+                    } else {
+                        loadAnim(AnimType.BLINK, oneShot = true)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun startAutonomousWalk() {
+        val params = overlayParams ?: return
+        val dm = resources.displayMetrics
+        val maxX = (dm.widthPixels - params.width).coerceAtLeast(0)
+        if (maxX <= 16) return
+
+        // Choose left (-1) or right (+1), preferring away from edges
+        val direction = when {
+            params.x < maxX * 0.18f -> 1
+            params.x > maxX * 0.82f -> -1
+            else -> if (Random.nextBoolean()) 1 else -1
+        }
+        val walkLeft = direction < 0
+        val stepPx = (2.4f * dm.density).coerceAtLeast(2f)
+        val totalTicks = Random.nextInt(55, 95) // ~1.8s – 3.1s at 33ms/tick
+
+        walkJob?.cancel()
+        loadAnim(AnimType.WALK, oneShot = false, flipHorizontal = walkLeft)
+
+        walkJob = serviceScope.launch {
+            var floatX = params.x.toFloat()
+            for (tick in 0 until totalTicks) {
+                if (isDragging) return@launch
+                if (SystemClock.elapsedRealtime() - lastInteractionMs >= AUTO_SLEEP_AFTER_MS) {
+                    loadAnim(AnimType.SLEEP, oneShot = false, flipHorizontal = false)
+                    return@launch
+                }
+                floatX = (floatX + direction * stepPx).coerceIn(0f, maxX.toFloat())
+                params.x = floatX.roundToInt()
+                updateOverlayLayoutSafe()
+                if ((direction < 0 && params.x <= 0) || (direction > 0 && params.x >= maxX)) {
+                    break
+                }
+                delay(33L)
+            }
+            if (!isDragging && petState.value.activeAnim == AnimType.WALK) {
+                loadAnim(AnimType.IDLE, oneShot = false)
             }
         }
     }
@@ -241,16 +521,45 @@ class FloatingPetService : Service() {
                     isOneShot = state.isOneShot,
                     playbackNonce = state.playbackNonce,
                     onOneShotFinished = {
-                        if (petState.value.isOneShot) {
+                        if (petState.value.isOneShot && !isDragging) {
                             loadAnim(AnimType.IDLE, oneShot = false)
                         }
                     },
-                    onCharacterTapped = {
-                        loadAnim(AnimType.HAPPY, oneShot = true)
-                    },
+                    onCharacterTapped = null,
                     showBackdrop = false,
                     flipHorizontal = state.flipHorizontal,
                     modifier = Modifier.size(PET_SIZE_DP.dp),
+                )
+            }
+        }
+    }
+
+    @Composable
+    private fun DismissCircleContent() {
+        val hovered by isOverDismissZone.collectAsState()
+        val circleSize = if (hovered) (DISMISS_SIZE_DP + 8).dp else DISMISS_SIZE_DP.dp
+        val bgColor = if (hovered) Color(0xE6D32F2F) else Color(0xAA2E221B)
+        val borderColor = if (hovered) Color(0xFFFFE066) else Color(0xFFF6E2B3)
+
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size((DISMISS_SIZE_DP + 16).dp)
+                .background(Color.Transparent),
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(circleSize)
+                    .clip(CircleShape)
+                    .background(bgColor)
+                    .border(2.5.dp, borderColor, CircleShape),
+            ) {
+                Text(
+                    text = "✕",
+                    color = Color.White,
+                    fontSize = if (hovered) 26.sp else 22.sp,
+                    fontWeight = FontWeight.Bold,
                 )
             }
         }
@@ -293,7 +602,7 @@ class FloatingPetService : Service() {
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.star_on)
             .setContentTitle("VPet đang ở trên màn hình")
-            .setContentText("Chạm để mở lại tủ đồ tùy chỉnh nhân vật")
+            .setContentText("Chạm đúp vào nhân vật để tùy chỉnh • Kéo xuống X để tắt")
             .setOngoing(true)
             .setSilent(true)
             .setContentIntent(openPending)
@@ -306,6 +615,13 @@ class FloatingPetService : Service() {
         private const val CHANNEL_ID = "vpet_overlay_channel"
         private const val NOTIFICATION_ID = 1048
         private const val PET_SIZE_DP = 104
+        private const val DISMISS_SIZE_DP = 58
+        private const val DISMISS_BOTTOM_MARGIN_DP = 44
+        private const val DISMISS_HIT_RADIUS_DP = 72
+        private const val DOUBLE_TAP_WINDOW_MS = 260L
+        private const val AUTO_SLEEP_AFTER_MS = 60_000L
+        private const val WALK_PROBABILITY = 0.35f
+
         const val ACTION_STOP = "com.vpet.mobile.action.STOP_OVERLAY"
 
         fun start(context: Context) {

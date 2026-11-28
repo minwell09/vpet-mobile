@@ -43,7 +43,7 @@ fun ModularCharacterCanvas(
     isOneShot: Boolean,
     playbackNonce: Int,
     onOneShotFinished: () -> Unit,
-    onCharacterTapped: () -> Unit,
+    onCharacterTapped: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     showBackdrop: Boolean = true,
     flipHorizontal: Boolean = false,
@@ -85,10 +85,15 @@ fun ModularCharacterCanvas(
     }
 
     Canvas(
-        modifier = modifier
-            .pointerInput(onCharacterTapped) {
-                detectTapGestures { onCharacterTapped() }
+        modifier = modifier.then(
+            if (onCharacterTapped != null) {
+                Modifier.pointerInput(onCharacterTapped) {
+                    detectTapGestures { onCharacterTapped() }
+                }
+            } else {
+                Modifier
             },
+        ),
     ) {
         if (showBackdrop) {
             drawCozyStageBackdrop()
