@@ -132,6 +132,10 @@ class CharacterViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    suspend fun persistCurrentConfig() {
+        prefsStore.saveConfig(_uiState.value.config)
+    }
+
     private fun applyEquipmentChange(transform: (ModularCharacterConfig) -> ModularCharacterConfig) {
         val updated = transform(_uiState.value.config)
         _uiState.update { it.copy(config = updated) }

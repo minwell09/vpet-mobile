@@ -61,6 +61,7 @@ import com.vpet.mobile.viewmodel.CharacterViewModel
 fun CharacterCustomizerScreen(
     state: CharacterUiState,
     vm: CharacterViewModel,
+    onReleaseToScreen: () -> Unit = {},
 ) {
     Column(
         modifier = Modifier
@@ -345,6 +346,25 @@ fun CharacterCustomizerScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     WardrobeTabContent(state = state, vm = vm)
+                }
+
+                // Bottom primary action: Save & Release Frameless Overlay Pet
+                StardewButton(
+                    onClick = onReleaseToScreen,
+                    style = StardewButtonStyle.FOREST_GREEN,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(44.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                ) {
+                    Text(
+                        text = "✨ Lưu & Thả ra màn hình",
+                        fontFamily = PixelBodyFont,
+                        fontSize = 19.sp,
+                        color = StardewColors.InkLight,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
                 }
             }
         }
