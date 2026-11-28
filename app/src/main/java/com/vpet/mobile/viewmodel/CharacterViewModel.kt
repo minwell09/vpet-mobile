@@ -73,6 +73,9 @@ class CharacterViewModel(application: Application) : AndroidViewModel(applicatio
         val badge = when (anim) {
             AnimType.HAPPY -> "♥"
             AnimType.SLEEP -> "Zzz"
+            AnimType.YAWN -> "Z.."
+            AnimType.WAKEUP -> "!?"
+            AnimType.DRAGGED -> "~"
             AnimType.SAD -> "..."
             AnimType.TALK -> "!"
             else -> null
@@ -118,7 +121,7 @@ class CharacterViewModel(application: Application) : AndroidViewModel(applicatio
     fun onCharacterTapped() {
         val state = _uiState.value
         if (state.activeAnim == AnimType.SLEEP) {
-            loadAnim(AnimType.IDLE, oneShot = false, badge = null)
+            loadAnim(AnimType.WAKEUP, oneShot = true, badge = "!?")
             return
         }
         val reaction = if (Random.nextBoolean()) AnimType.HAPPY else AnimType.TALK

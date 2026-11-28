@@ -240,7 +240,7 @@ class FloatingPetService : Service() {
         var downRawY = 0f
         var startWinX = 0
         var startWinY = 0
-        var dragAnimType = AnimType.JUMP
+        var dragAnimType = AnimType.DRAGGED
 
         val composeView = ComposeView(this).apply {
             setBackgroundColor(AndroidColor.TRANSPARENT)
@@ -280,7 +280,7 @@ class FloatingPetService : Service() {
                             dragAnimType = if (startWinX <= 24 || startWinX >= maxX - 24) {
                                 AnimType.CLIMB
                             } else {
-                                AnimType.JUMP
+                                AnimType.DRAGGED
                             }
                             loadAnim(dragAnimType, oneShot = false)
                         }
@@ -294,7 +294,7 @@ class FloatingPetService : Service() {
 
                             val edgeThreshold = (18 * dm.density).roundToInt()
                             val nearEdge = nextX <= edgeThreshold || nextX >= maxX - edgeThreshold
-                            val desiredDragAnim = if (nearEdge) AnimType.CLIMB else AnimType.JUMP
+                            val desiredDragAnim = if (nearEdge) AnimType.CLIMB else AnimType.DRAGGED
                             if (desiredDragAnim != dragAnimType) {
                                 dragAnimType = desiredDragAnim
                                 loadAnim(dragAnimType, oneShot = false)
@@ -364,7 +364,7 @@ class FloatingPetService : Service() {
                 walkJob?.cancel()
                 val curAnim = petState.value.activeAnim
                 if (curAnim == AnimType.SLEEP) {
-                    loadAnim(AnimType.IDLE, oneShot = false)
+                    loadAnim(AnimType.WAKEUP, oneShot = true)
                 } else {
                     loadAnim(AnimType.HAPPY, oneShot = true)
                 }
@@ -494,10 +494,16 @@ class FloatingPetService : Service() {
                 }
 
                 if (cur.activeAnim == AnimType.IDLE && !cur.isOneShot) {
-                    if (Random.nextFloat() < WALK_PROBABILITY) {
-                        startAutonomousWalk()
+                    if (idleDurationMs >= SLEEPY_YAWN_AFTER_MS) {
+                        // Getting sleepy right before auto-sleep -> yawn!
+                        loadAnim(AnimType.YAWN, oneShot = true)
                     } else {
-                        loadAnim(AnimType.BLINK, oneShot = true)
+                        val roll = Random.nextFloat()
+                        when {
+                            roll < WALK_PROBABILITY -> startAutonomousWalk()
+                            roll < WALK_PROBABILITY + YAWN_PROBABILITY -> loadAnim(AnimType.YAWN, oneShot = true)
+                            else -> loadAnim(AnimType.BLINK, oneShot = true)
+                        }
                     }
                 }
             }
@@ -628,8 +634,10 @@ class FloatingPetService : Service() {
         private const val DISMISS_BOTTOM_MARGIN_DP = 44
         private const val DISMISS_HIT_RADIUS_DP = 72
         private const val DOUBLE_TAP_WINDOW_MS = 260L
+        private const val SLEEPY_YAWN_AFTER_MS = 45_000L
         private const val AUTO_SLEEP_AFTER_MS = 60_000L
         private const val WALK_PROBABILITY = 0.35f
+        private const val YAWN_PROBABILITY = 0.15f
 
         const val ACTION_STOP = "com.vpet.mobile.action.STOP_OVERLAY"
 
