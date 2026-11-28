@@ -89,7 +89,7 @@ private class DismissTargetView(context: Context) : View(context) {
         typeface = Typeface.DEFAULT_BOLD
     }
 
-    var isHovered: Boolean = false
+    var isHighlighted: Boolean = false
         set(value) {
             if (field != value) {
                 field = value
@@ -101,11 +101,11 @@ private class DismissTargetView(context: Context) : View(context) {
         super.onDraw(canvas)
         val cx = width / 2f
         val cy = height / 2f
-        val radius = if (isHovered) 31f * density else 27f * density
+        val radius = if (isHighlighted) 31f * density else 27f * density
 
-        bgPaint.color = if (isHovered) 0xE6D32F2FL.toInt() else 0xAA2E221BL.toInt()
-        borderPaint.color = if (isHovered) 0xFFFFE066L.toInt() else 0xFFF6E2B3L.toInt()
-        textPaint.textSize = if (isHovered) 24f * density else 20f * density
+        bgPaint.color = if (isHighlighted) 0xE6D32F2FL.toInt() else 0xAA2E221BL.toInt()
+        borderPaint.color = if (isHighlighted) 0xFFFFE066L.toInt() else 0xFFF6E2B3L.toInt()
+        textPaint.textSize = if (isHighlighted) 24f * density else 20f * density
 
         canvas.drawCircle(cx, cy, radius, bgPaint)
         canvas.drawCircle(cx, cy, radius, borderPaint)
@@ -310,7 +310,7 @@ class FloatingPetService : Service() {
                                 (petCenterY - dismissCenterY).toDouble(),
                             ) <= hitRadius
                             overDismissZone = hovering
-                            dismissView?.isHovered = hovering
+                            dismissView?.isHighlighted = hovering
                         }
                         true
                     }
