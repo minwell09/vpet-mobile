@@ -179,7 +179,11 @@ class CharacterViewModel(application: Application) : AndroidViewModel(applicatio
         val cfg = _uiState.value.config
         val body = cfg.bodyType.key
         val paths = when (tab) {
-            WardrobeTab.BODY_SKIN -> SkinTone.entries.map { "modular/$body/01_body/${cfg.gender.key}_${it.key}_idle.png" }
+            WardrobeTab.BODY_SKIN -> SkinTone.entries.map {
+                "modular/$body/01_body/${cfg.gender.key}_${it.key}_idle.png"
+            } + BodyType.entries.map {
+                "modular/${it.key}/01_body/${cfg.gender.key}_${cfg.skinTone.key}_idle.png"
+            }
             WardrobeTab.FACE -> FaceType.entries.map { "modular/$body/02_face/${it.key}_${cfg.skinTone.key}_idle.png" }
             WardrobeTab.HAIR -> HairStyle.entries.map { "modular/$body/06_hair/${it.key}_${cfg.hairColor.key}_idle.png" }
             WardrobeTab.TOPS -> TopStyle.entries.map { "modular/$body/05_tops/${it.key}_idle.png" }

@@ -9,24 +9,13 @@ import java.io.IOException
 
 /**
  * Pure LRU cache for decoded 48x48 modular PNG spritesheet strips.
- * Automatically recycles evicted Bitmaps so memory stays bounded.
+ * Relies on ART GC (API 26+) to reclaim evicted Bitmaps safely without
+ * causing "trying to use a recycled bitmap" crashes in Compose UI.
  */
 class SpriteAssetCache(private val appContext: Context) {
 
     private val lock = Any()
-
-    private val stripCache = object : LruCache<String, SpriteStrip>(MAX_CACHED_STRIPS) {
-        override fun entryRemoved(
-            evicted: Boolean,
-            key: String,
-            oldValue: SpriteStrip,
-            newValue: SpriteStrip?,
-        ) {
-            if (evicted && oldValue !== newValue) {
-                oldValue.recycle()
-            }
-        }
-    }
+    private val stripCache = LruCache<String, SpriteStrip>(MAX_CACHED_STRIPS)
 
     fun getOrLoadStrip(assetPath: String): SpriteStrip? {
         synchronized(lock) {
@@ -54,9 +43,7 @@ class SpriteAssetCache(private val appContext: Context) {
 
     fun clear() {
         synchronized(lock) {
-            val snapshot = stripCache.snapshot()
             stripCache.evictAll()
-            snapshot.values.forEach { it.recycle() }
         }
     }
 
@@ -93,6 +80,6 @@ class SpriteAssetCache(private val appContext: Context) {
     }
 
     companion object {
-        private const val MAX_CACHED_STRIPS = 96
+        private const val MAX_CACHED_STRIPS = 128
     }
 }

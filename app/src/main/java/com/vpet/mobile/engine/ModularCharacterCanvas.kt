@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -44,6 +45,8 @@ fun ModularCharacterCanvas(
     onOneShotFinished: () -> Unit,
     onCharacterTapped: () -> Unit,
     modifier: Modifier = Modifier,
+    showBackdrop: Boolean = true,
+    flipHorizontal: Boolean = false,
 ) {
     var currentFrame by remember(activeAnim, playbackNonce) { mutableIntStateOf(0) }
 
@@ -84,43 +87,69 @@ fun ModularCharacterCanvas(
     Canvas(
         modifier = modifier
             .fillMaxSize()
-            .pointerInput(Unit) {
-                detectTapGestures { onCharacterTapped() }
-            },
+            .then(
+                if (showBackdrop) {
+                    Modifier.pointerInput(Unit) {
+                        detectTapGestures { onCharacterTapped() }
+                    }
+                } else {
+                    Modifier
+                },
+            ),
     ) {
-        drawCozyStageBackdrop()
+        if (showBackdrop) {
+            drawCozyStageBackdrop()
+        }
 
         // Scale crisp integer multiple up to 192dp–240dp target inside stage bounds
         val preferredPx = 216.dp.toPx().roundToInt()
-        val maxFitPx = (minOf(size.width, size.height) * 0.86f).roundToInt()
+        val maxFitPx = (minOf(size.width, size.height) * if (showBackdrop) 0.86f else 1.0f).roundToInt()
         val targetPx = minOf(preferredPx, maxFitPx).coerceAtLeast(bundle.frameWidth)
         val snappedScale = (targetPx / bundle.frameWidth).coerceAtLeast(1)
         val dstW = bundle.frameWidth * snappedScale
         val dstH = bundle.frameHeight * snappedScale
 
         val spriteLeft = ((size.width - dstW) / 2f).roundToInt()
-        val spriteTop = ((size.height - dstH) / 2f - 4.dp.toPx()).roundToInt()
-        val pedestalTopY = (spriteTop + dstH - snappedScale * 3).toFloat()
+        val spriteTop = if (showBackdrop) {
+            ((size.height - dstH) / 2f - 4.dp.toPx()).roundToInt()
+        } else {
+            ((size.height - dstH) / 2f).roundToInt()
+        }
 
-        // Warm Stardew wooden stage pedestal
-        drawWoodenPedestal(
-            centerX = size.width / 2f,
-            topY = pedestalTopY,
-            width = (dstW * 0.88f).coerceAtLeast(96f),
-            unit = snappedScale.toFloat().coerceAtLeast(3f),
-        )
+        if (showBackdrop) {
+            val pedestalTopY = (spriteTop + dstH - snappedScale * 3).toFloat()
+            // Warm Stardew wooden stage pedestal
+            drawWoodenPedestal(
+                centerX = size.width / 2f,
+                topY = pedestalTopY,
+                width = (dstW * 0.88f).coerceAtLeast(96f),
+                unit = snappedScale.toFloat().coerceAtLeast(3f),
+            )
+        }
 
         // Draw all active modular layers from 01_body -> 08_hats in exact z-order
-        for (layer in bundle.layers) {
-            if (layer.frameCount <= 0) continue
-            val frameIdx = currentFrame.coerceIn(0, layer.frameCount - 1)
-            val frameBitmap = layer.frames[frameIdx]
-            drawImage(
-                image = frameBitmap,
-                dstOffset = IntOffset(spriteLeft, spriteTop),
-                dstSize = IntSize(dstW, dstH),
-                filterQuality = FilterQuality.None,
-            )
+        val drawLayers: DrawScope.() -> Unit = {
+            for (layer in bundle.layers) {
+                if (layer.frameCount <= 0) continue
+                val frameIdx = currentFrame.coerceIn(0, layer.frameCount - 1)
+                val frameBitmap = layer.frames[frameIdx]
+                drawImage(
+                    image = frameBitmap,
+                    dstOffset = IntOffset(spriteLeft, spriteTop),
+                    dstSize = IntSize(dstW, dstH),
+                    filterQuality = FilterQuality.None,
+                )
+            }
+        }
+
+        if (flipHorizontal) {
+            withTransform({
+                scale(scaleX = -1f, scaleY = 1f, pivot = Offset(size.width / 2f, size.height / 2f))
+            }) {
+                drawLayers()
+            }
+        } else {
+            drawLayers()
         }
     }
 }

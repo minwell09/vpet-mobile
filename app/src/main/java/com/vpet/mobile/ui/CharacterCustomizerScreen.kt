@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
@@ -139,8 +140,8 @@ fun CharacterCustomizerScreen(
                             onClick = { vm.updateGender(gender) },
                             selected = active,
                             style = if (active) StardewButtonStyle.ACTIVE_GOLD else StardewButtonStyle.PARCHMENT,
-                            modifier = Modifier.width(56.dp),
-                            contentPadding = PaddingValues(vertical = 3.dp),
+                            modifier = Modifier.widthIn(min = 58.dp),
+                            contentPadding = PaddingValues(vertical = 3.dp, horizontal = 6.dp),
                         ) {
                             Text(
                                 text = "${gender.symbol}${gender.label}",
@@ -208,7 +209,7 @@ fun CharacterCustomizerScreen(
                         }
                     }
 
-                    // Layer mode indicator (bottom-left)
+                    // Active status indicator (bottom-left)
                     if (bundle != null) {
                         Box(
                             modifier = Modifier
@@ -217,13 +218,8 @@ fun CharacterCustomizerScreen(
                                 .background(StardewColors.WoodBorderOuter.copy(alpha = 0.78f))
                                 .padding(horizontal = 6.dp, vertical = 1.dp),
                         ) {
-                            val label = if (bundle.isModularMode) {
-                                "${bundle.layers.size} layers • ${state.activeAnim.label}"
-                            } else {
-                                "${state.activeAnim.label} • ${bundle.frameCount}f"
-                            }
                             Text(
-                                text = label,
+                                text = "${state.config.bodyType.label} • ${bundle.layers.size} layers • ${state.activeAnim.label}",
                                 fontFamily = PixelBodyFont,
                                 fontSize = 14.sp,
                                 color = StardewColors.InkLight,
@@ -290,8 +286,8 @@ fun CharacterCustomizerScreen(
                             onClick = { vm.selectTab(tab) },
                             selected = selected,
                             style = if (selected) StardewButtonStyle.ACTIVE_BRICK else StardewButtonStyle.PARCHMENT,
-                            modifier = Modifier.width(92.dp),
-                            contentPadding = PaddingValues(vertical = 5.dp, horizontal = 4.dp),
+                            modifier = Modifier.widthIn(min = 84.dp),
+                            contentPadding = PaddingValues(vertical = 5.dp, horizontal = 8.dp),
                         ) {
                             Text(
                                 text = "${tab.icon} ${tab.label}",
@@ -342,9 +338,11 @@ private fun WardrobeTabContent(
             }
             StardewSectionHeader("Dáng người")
             GridRows(items = BodyType.entries, columns = 3) { b ->
+                val path = "modular/${b.key}/01_body/${cfg.gender.key}_${cfg.skinTone.key}_idle.png"
                 StardewWardrobeTile(
                     label = b.label,
                     selected = cfg.bodyType == b,
+                    thumbnail = state.thumbnails[path],
                     onClick = { vm.updateBodyType(b) },
                 )
             }

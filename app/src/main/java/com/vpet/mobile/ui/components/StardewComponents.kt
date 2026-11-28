@@ -255,13 +255,33 @@ fun StardewWardrobeTile(
                 } else if (swatchColor != null) {
                     Box(
                         modifier = Modifier
-                            .size(34.dp)
+                            .size(44.dp)
+                            .padding(4.dp)
                             .stardewFrame(
                                 backgroundColor = swatchColor,
                                 outerWidth = 2.dp,
                                 bevelWidth = 1.dp,
                             ),
                     )
+                } else {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(44.dp)
+                            .stardewFrame(
+                                backgroundColor = StardewColors.Parchment,
+                                outerWidth = 2.dp,
+                                bevelWidth = 1.dp,
+                                inverted = true,
+                            ),
+                    ) {
+                        Text(
+                            text = "∅",
+                            fontFamily = PixelBodyFont,
+                            fontSize = 20.sp,
+                            color = StardewColors.InkMuted,
+                        )
+                    }
                 }
 
                 Text(
