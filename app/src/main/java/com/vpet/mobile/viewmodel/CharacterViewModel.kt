@@ -1,9 +1,7 @@
 package com.vpet.mobile.viewmodel
 
 import android.app.Application
-import android.content.Intent
-import android.net.Uri
-import androidx.core.content.FileProvider
+import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.vpet.mobile.data.SpriteRepository
@@ -14,7 +12,6 @@ import com.vpet.mobile.model.Gender
 import com.vpet.mobile.model.HairStyle
 import com.vpet.mobile.model.SkinTone
 import com.vpet.mobile.model.SpriteLoadState
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,8 +19,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import java.io.File
 import kotlin.random.Random
 
 data class CharacterUiState(
@@ -35,7 +30,6 @@ data class CharacterUiState(
     val playbackNonce: Int = 0,
     val reactionBadge: String? = null,
     val spriteState: SpriteLoadState = SpriteLoadState.Loading,
-    val externalFolderName: String? = null,
     val snackbarMessage: String? = null,
 ) {
     companion object {
@@ -46,9 +40,10 @@ data class CharacterUiState(
 
 class CharacterViewModel(application: Application) : AndroidViewModel(application) {
 
+    private val prefs = application.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     private val repository = SpriteRepository(application.applicationContext)
 
-    private val _uiState = MutableStateFlow(CharacterUiState())
+    private val _uiState = MutableStateFlow(loadSavedInitialState())
     val uiState: StateFlow<CharacterUiState> = _uiState.asStateFlow()
 
     private var loadJob: Job? = null
@@ -57,6 +52,29 @@ class CharacterViewModel(application: Application) : AndroidViewModel(applicatio
     init {
         loadForAmbientAnim(AnimType.IDLE, loop = true, badge = null)
         startAmbientBlinkLoop()
+    }
+
+    private fun loadSavedInitialState(): CharacterUiState {
+        val body = BodyType.entries.firstOrNull { it.key == prefs.getString(KEY_BODY, null) }
+            ?: BodyType.STANDARD
+        val gender = Gender.entries.firstOrNull { it.key == prefs.getString(KEY_GENDER, null) }
+            ?: Gender.FEMALE
+        val hair = HairStyle.entries.firstOrNull { it.key == prefs.getString(KEY_HAIR, null) }
+            ?: HairStyle.LONG
+        val skin = SkinTone.entries.firstOrNull { it.key == prefs.getString(KEY_SKIN, null) }
+            ?: SkinTone.LIGHT
+        val name = prefs.getString(KEY_NAME, "") ?: ""
+
+        return CharacterUiState(
+            config = CharacterConfig(
+                bodyType = body,
+                gender = gender,
+                hairStyle = hair,
+                skinTone = skin,
+                animType = AnimType.IDLE,
+            ),
+            characterName = name,
+        )
     }
 
     fun updateCharacterName(name: String) {
@@ -105,7 +123,6 @@ class CharacterViewModel(application: Application) : AndroidViewModel(applicatio
     fun randomizeAppearance() {
         val current = _uiState.value.config
         var next = current
-        // Try a few times to avoid picking the exact same combo
         repeat(4) {
             next = CharacterConfig(
                 bodyType = BodyType.entries.random(),
@@ -117,6 +134,26 @@ class CharacterViewModel(application: Application) : AndroidViewModel(applicatio
             if (next.baseKey() != current.baseKey()) return@repeat
         }
         applyAppearanceChange { next }
+    }
+
+    /**
+     * Saves the created character internally inside the app (no file export/import).
+     */
+    fun confirmAndSaveCharacter() {
+        val state = _uiState.value
+        val cfg = state.config
+        val displayName = state.characterName.trim().ifEmpty { "VPet" }
+
+        prefs.edit()
+            .putString(KEY_NAME, state.characterName.trim())
+            .putString(KEY_BODY, cfg.bodyType.key)
+            .putString(KEY_GENDER, cfg.gender.key)
+            .putString(KEY_HAIR, cfg.hairStyle.key)
+            .putString(KEY_SKIN, cfg.skinTone.key)
+            .apply()
+
+        _uiState.update { it.copy(snackbarMessage = "Đã lưu nhân vật: $displayName!") }
+        loadForAmbientAnim(AnimType.HAPPY, loop = false, badge = "♥")
     }
 
     /**
@@ -143,102 +180,8 @@ class CharacterViewModel(application: Application) : AndroidViewModel(applicatio
         _uiState.update { it.copy(snackbarMessage = null) }
     }
 
-    fun onExternalFolderSelected(uri: Uri) {
-        viewModelScope.launch {
-            try {
-                getApplication<Application>().contentResolver.takePersistableUriPermission(
-                    uri,
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION,
-                )
-            } catch (_: SecurityException) {
-                // Active session permission still works
-            }
-            val folderName = repository.setExternalFolder(uri)
-            _uiState.update {
-                it.copy(
-                    externalFolderName = folderName,
-                    snackbarMessage = if (folderName != null) {
-                        "Đã mở thư mục ngoài: $folderName"
-                    } else {
-                        "Không thể đọc thư mục đã chọn"
-                    },
-                )
-            }
-            loadForAmbientAnim(AnimType.IDLE, loop = true, badge = null)
-        }
-    }
-
-    fun resetToBundledAssets() {
-        viewModelScope.launch {
-            repository.setExternalFolder(null)
-            _uiState.update {
-                it.copy(
-                    externalFolderName = null,
-                    snackbarMessage = "Đã quay về bộ tài nguyên mặc định (assets/vper)",
-                )
-            }
-            loadForAmbientAnim(AnimType.IDLE, loop = true, badge = null)
-        }
-    }
-
-    fun exportConfigJsonToUri(uri: Uri) {
-        val state = _uiState.value
-        val jsonContent = state.config.toJsonString(state.characterName)
-        viewModelScope.launch(Dispatchers.IO) {
-            val resultMsg = try {
-                getApplication<Application>().contentResolver.openOutputStream(uri)?.use { out ->
-                    out.write(jsonContent.toByteArray(Charsets.UTF_8))
-                }
-                "Đã lưu hồ sơ nhân vật (JSON)!"
-            } catch (e: Exception) {
-                "Lỗi lưu JSON: ${e.localizedMessage}"
-            }
-            _uiState.update { it.copy(snackbarMessage = resultMsg) }
-        }
-    }
-
-    fun exportCurrentSpritesheetToUri(uri: Uri) {
-        val ready = _uiState.value.spriteState as? SpriteLoadState.Ready
-        if (ready == null) {
-            _uiState.update { it.copy(snackbarMessage = "Chưa có spritesheet PNG cho biến thể này") }
-            return
-        }
-        viewModelScope.launch(Dispatchers.IO) {
-            val resultMsg = try {
-                getApplication<Application>().contentResolver.openOutputStream(uri)?.use { out ->
-                    out.write(ready.sheet.rawPngBytes)
-                }
-                "Đã lưu ${ready.sheet.fileName}!"
-            } catch (e: Exception) {
-                "Lỗi lưu PNG: ${e.localizedMessage}"
-            }
-            _uiState.update { it.copy(snackbarMessage = resultMsg) }
-        }
-    }
-
-    suspend fun createShareSpritesheetIntent(): Intent? = withContext(Dispatchers.IO) {
-        val ready = _uiState.value.spriteState as? SpriteLoadState.Ready ?: return@withContext null
-        val app = getApplication<Application>()
-        val exportDir = File(app.cacheDir, "exports").apply { mkdirs() }
-        val outFile = File(exportDir, ready.sheet.fileName)
-        outFile.writeBytes(ready.sheet.rawPngBytes)
-
-        val contentUri = FileProvider.getUriForFile(
-            app,
-            "${app.packageName}.fileprovider",
-            outFile,
-        )
-        Intent(Intent.ACTION_SEND).apply {
-            type = "image/png"
-            putExtra(Intent.EXTRA_STREAM, contentUri)
-            putExtra(Intent.EXTRA_SUBJECT, ready.sheet.fileName)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
-    }
-
     private fun applyAppearanceChange(transform: (CharacterConfig) -> CharacterConfig) {
         _uiState.update { it.copy(config = transform(it.config).copy(animType = AnimType.IDLE)) }
-        // Play celebratory `happy` for 1 cycle on appearance change, then return to `idle`
         loadForAmbientAnim(AnimType.HAPPY, loop = false, badge = "★")
     }
 
@@ -270,7 +213,6 @@ class CharacterViewModel(application: Application) : AndroidViewModel(applicatio
         loadJob?.cancel()
         val baseConfig = _uiState.value.config
         loadJob = viewModelScope.launch {
-            // Try requested animation first; gracefully fall back to idle -> talk if a variant only has partial sheets
             val candidateAnims = buildList {
                 add(requestedAnim)
                 if (requestedAnim != AnimType.IDLE) add(AnimType.IDLE)
@@ -300,7 +242,6 @@ class CharacterViewModel(application: Application) : AndroidViewModel(applicatio
                 }
             }
 
-            // No spritesheet exists for this character variant yet -> graceful non-crashing Missing state
             _uiState.update { cur ->
                 cur.copy(
                     activeAnim = AnimType.IDLE,
@@ -316,5 +257,14 @@ class CharacterViewModel(application: Application) : AndroidViewModel(applicatio
         super.onCleared()
         blinkTimerJob?.cancel()
         repository.clearCache()
+    }
+
+    companion object {
+        private const val PREFS_NAME = "vpet_character_profile"
+        private const val KEY_NAME = "character_name"
+        private const val KEY_BODY = "body_type"
+        private const val KEY_GENDER = "gender"
+        private const val KEY_HAIR = "hair_style"
+        private const val KEY_SKIN = "skin_tone"
     }
 }

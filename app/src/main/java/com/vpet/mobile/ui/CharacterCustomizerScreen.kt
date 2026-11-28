@@ -23,16 +23,12 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import com.vpet.mobile.engine.SpriteAnimationCanvas
 import com.vpet.mobile.model.BodyType
 import com.vpet.mobile.model.Gender
@@ -63,41 +59,17 @@ fun CharacterCustomizerScreen(
     onNextHairStyle: () -> Unit,
     onSkinToneSelected: (SkinTone) -> Unit,
     onRandomize: () -> Unit,
+    onConfirmCharacter: () -> Unit,
     onCharacterTapped: () -> Unit,
     onOneShotFinished: () -> Unit,
-    onPickExternalFolder: () -> Unit,
-    onResetBundledAssets: () -> Unit,
-    onExportJsonClick: () -> Unit,
-    onExportPngClick: () -> Unit,
-    onSharePngClick: () -> Unit,
     onSnackbarShown: () -> Unit,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
-    var showSaveDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(state.snackbarMessage) {
         val msg = state.snackbarMessage ?: return@LaunchedEffect
         snackbarHostState.showSnackbar(msg)
         onSnackbarShown()
-    }
-
-    if (showSaveDialog) {
-        StardewSaveCharacterDialog(
-            state = state,
-            onDismiss = { showSaveDialog = false },
-            onSaveJson = {
-                showSaveDialog = false
-                onExportJsonClick()
-            },
-            onSavePng = {
-                showSaveDialog = false
-                onExportPngClick()
-            },
-            onSharePng = {
-                showSaveDialog = false
-                onSharePngClick()
-            },
-        )
     }
 
     Scaffold(
@@ -113,13 +85,8 @@ fun CharacterCustomizerScreen(
                 .padding(horizontal = 10.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            // 1. TOP TITLE BANNER: "TẠO NHÂN VẬT" + Randomize Dice Button (plus subtle SAF button)
-            StardewCreatorHeader(
-                hasExternalFolder = state.externalFolderName != null,
-                onRandomize = onRandomize,
-                onPickExternalFolder = onPickExternalFolder,
-                onResetBundledAssets = onResetBundledAssets,
-            )
+            // 1. TOP TITLE BANNER: "TẠO NHÂN VẬT" + Randomize Dice Button
+            StardewCreatorHeader(onRandomize = onRandomize)
 
             // 2. CHARACTER PREVIEW WINDOW (~42% height): Sky + Grass Pedestal + Tap-to-React
             StardewPreviewStage(
@@ -224,13 +191,13 @@ fun CharacterCustomizerScreen(
                     Spacer(Modifier.height(2.dp))
 
                     StardewButton(
-                        onClick = { showSaveDialog = true },
+                        onClick = onConfirmCharacter,
                         style = StardewButtonStyle.FOREST_GREEN,
                         modifier = Modifier.fillMaxWidth(),
                         contentPadding = PaddingValues(vertical = 12.dp),
                     ) {
                         Text(
-                            text = "XÁC NHẬN / LƯU NHÂN VẬT",
+                            text = "XÁC NHẬN / TẠO NHÂN VẬT",
                             fontFamily = PixelDisplayFont,
                             fontSize = 10.sp,
                             color = StardewColors.InkLight,
@@ -245,15 +212,12 @@ fun CharacterCustomizerScreen(
 
 @Composable
 private fun StardewCreatorHeader(
-    hasExternalFolder: Boolean,
     onRandomize: () -> Unit,
-    onPickExternalFolder: () -> Unit,
-    onResetBundledAssets: () -> Unit,
 ) {
     StardewPanel(
         modifier = Modifier.fillMaxWidth(),
         backgroundColor = StardewColors.WoodPlaque,
-        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -263,42 +227,23 @@ private fun StardewCreatorHeader(
             Text(
                 text = "TẠO NHÂN VẬT",
                 fontFamily = PixelDisplayFont,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 color = StardewColors.GoldenBright,
                 modifier = Modifier.weight(1f),
             )
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            StardewButton(
+                onClick = onRandomize,
+                style = StardewButtonStyle.ACTIVE_GOLD,
+                modifier = Modifier.width(114.dp),
+                contentPadding = PaddingValues(vertical = 5.dp),
             ) {
-                StardewButton(
-                    onClick = if (hasExternalFolder) onResetBundledAssets else onPickExternalFolder,
-                    style = StardewButtonStyle.WOOD_DARK,
-                    modifier = Modifier.width(64.dp),
-                    contentPadding = PaddingValues(vertical = 5.dp),
-                ) {
-                    Text(
-                        text = if (hasExternalFolder) "Mặc định" else "vper",
-                        fontFamily = PixelBodyFont,
-                        fontSize = 15.sp,
-                        color = StardewColors.InkLight,
-                    )
-                }
-
-                StardewButton(
-                    onClick = onRandomize,
-                    style = StardewButtonStyle.ACTIVE_GOLD,
-                    modifier = Modifier.width(106.dp),
-                    contentPadding = PaddingValues(vertical = 5.dp),
-                ) {
-                    Text(
-                        text = "🎲 Ngẫu nhiên",
-                        fontFamily = PixelBodyFont,
-                        fontSize = 17.sp,
-                        color = StardewColors.InkCoffee,
-                    )
-                }
+                Text(
+                    text = "🎲 Ngẫu nhiên",
+                    fontFamily = PixelBodyFont,
+                    fontSize = 17.sp,
+                    color = StardewColors.InkCoffee,
+                )
             }
         }
     }
@@ -323,7 +268,6 @@ private fun StardewPreviewStage(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            // Left quick-cycle arrow (Hairstyle)
             StardewButton(
                 onClick = onPrevHairStyle,
                 style = StardewButtonStyle.WOOD_DARK,
@@ -338,7 +282,6 @@ private fun StardewPreviewStage(
                 )
             }
 
-            // Sky & Grass Pedestal Wooden Window
             StardewPanel(
                 modifier = Modifier
                     .weight(1f)
@@ -388,7 +331,6 @@ private fun StardewPreviewStage(
                     }
                 }
 
-                // Floating pixel reaction bubble (♥ / ! / ★) when reacting to tap or change
                 if (state.reactionBadge != null && state.spriteState is SpriteLoadState.Ready) {
                     StardewPanel(
                         modifier = Modifier
@@ -408,7 +350,6 @@ private fun StardewPreviewStage(
                     }
                 }
 
-                // Gentle bottom hint for tapping the character
                 if (state.spriteState is SpriteLoadState.Ready) {
                     Box(
                         modifier = Modifier
@@ -427,7 +368,6 @@ private fun StardewPreviewStage(
                 }
             }
 
-            // Right quick-cycle arrow (Hairstyle)
             StardewButton(
                 onClick = onNextHairStyle,
                 style = StardewButtonStyle.WOOD_DARK,
@@ -472,79 +412,6 @@ private fun MissingParchmentNotice(fileName: String, modifier: Modifier = Modifi
                 color = StardewColors.InkCoffee,
                 textAlign = TextAlign.Center,
             )
-        }
-    }
-}
-
-@Composable
-private fun StardewSaveCharacterDialog(
-    state: CharacterUiState,
-    onDismiss: () -> Unit,
-    onSaveJson: () -> Unit,
-    onSavePng: () -> Unit,
-    onSharePng: () -> Unit,
-) {
-    val hasPng = state.spriteState is SpriteLoadState.Ready
-    Dialog(onDismissRequest = onDismiss) {
-        StardewPanel(
-            modifier = Modifier.fillMaxWidth(),
-            backgroundColor = StardewColors.Parchment,
-            contentPadding = PaddingValues(12.dp),
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = "LƯU HỒ SƠ NHÂN VẬT",
-                    fontFamily = PixelDisplayFont,
-                    fontSize = 10.sp,
-                    color = StardewColors.InkCoffee,
-                )
-                StardewWoodBox(
-                    modifier = Modifier.fillMaxWidth(),
-                    backgroundColor = StardewColors.ParchmentRecessed,
-                    contentPadding = PaddingValues(8.dp),
-                ) {
-                    Text(
-                        text = state.config.toJsonString(state.characterName),
-                        fontFamily = PixelBodyFont,
-                        fontSize = 15.sp,
-                        color = StardewColors.InkCoffee,
-                    )
-                }
-                StardewButton(
-                    onClick = onSaveJson,
-                    style = StardewButtonStyle.FOREST_GREEN,
-                    modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(vertical = 8.dp),
-                ) {
-                    Text("Lưu cấu hình JSON", fontFamily = PixelBodyFont, fontSize = 18.sp, color = StardewColors.InkLight)
-                }
-                StardewButton(
-                    onClick = onSavePng,
-                    enabled = hasPng,
-                    style = StardewButtonStyle.ACTIVE_GOLD,
-                    modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(vertical = 8.dp),
-                ) {
-                    Text("Lưu ảnh Spritesheet PNG", fontFamily = PixelBodyFont, fontSize = 18.sp, color = StardewColors.InkCoffee)
-                }
-                StardewButton(
-                    onClick = onSharePng,
-                    enabled = hasPng,
-                    style = StardewButtonStyle.WOOD_DARK,
-                    modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(vertical = 8.dp),
-                ) {
-                    Text("Chia sẻ PNG", fontFamily = PixelBodyFont, fontSize = 18.sp, color = StardewColors.InkLight)
-                }
-                StardewButton(
-                    onClick = onDismiss,
-                    style = StardewButtonStyle.WOOD_PARCHMENT,
-                    modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(vertical = 6.dp),
-                ) {
-                    Text("Đóng", fontFamily = PixelBodyFont, fontSize = 18.sp, color = StardewColors.InkCoffee)
-                }
-            }
         }
     }
 }
