@@ -46,13 +46,13 @@ enum class TopStyle(val key: String, val label: String) {
     JACKET("jacket", "Áo khoác"),
 }
 
-enum class HairStyle(val key: String, val label: String, val legacyFallback: String) {
-    BOB("bob", "Bob", "short"),
-    PONYTAIL("ponytail", "Đuôi ngựa", "medium"),
-    TWINTAILS("twintails", "Hai bím", "long"),
-    SPIKY("spiky", "Tóc dựng", "short"),
-    PARTED("parted", "Rẽ ngôi", "medium"),
-    WAVY("wavy", "Xoăn sóng", "long"),
+enum class HairStyle(val key: String, val label: String) {
+    BOB("bob", "Bob"),
+    PONYTAIL("ponytail", "Đuôi ngựa"),
+    TWINTAILS("twintails", "Hai bím"),
+    SPIKY("spiky", "Tóc dựng"),
+    PARTED("parted", "Rẽ ngôi"),
+    WAVY("wavy", "Xoăn sóng"),
 }
 
 enum class HairColor(val key: String, val label: String, val swatchColor: Long) {
@@ -133,12 +133,6 @@ data class ModularCharacterConfig(
             }
         }
     }
-
-    /**
-     * Fallback composite asset path (`assets/vper/`) when `assets/modular/` is not yet populated.
-     */
-    fun legacyCompositePath(anim: AnimType): String =
-        "vper/${bodyType.key}_${gender.key}_${hairStyle.legacyFallback}_${skinTone.key}_${anim.key}.png"
 
     fun toJsonString(): String = JSONObject().apply {
         put("bodyType", bodyType.key)

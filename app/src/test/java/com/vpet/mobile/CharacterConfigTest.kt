@@ -46,6 +46,22 @@ class CharacterConfigTest {
     }
 
     @Test
+    fun allThreeBodyTypesResolvePureModularPaths() {
+        for (body in BodyType.entries) {
+            val cfg = ModularCharacterConfig(
+                bodyType = body,
+                glassStyle = GlassStyle.SUNGLASSES,
+                hatStyle = HatStyle.CAP,
+            )
+            for (anim in AnimType.entries) {
+                val paths = cfg.modularLayerPaths(anim)
+                assertEquals(8, paths.size)
+                assertEquals(true, paths.all { it.startsWith("modular/${body.key}/") })
+            }
+        }
+    }
+
+    @Test
     fun optionalAccessoriesOmittedWhenNone() {
         val cfg = ModularCharacterConfig(
             glassStyle = GlassStyle.NONE,

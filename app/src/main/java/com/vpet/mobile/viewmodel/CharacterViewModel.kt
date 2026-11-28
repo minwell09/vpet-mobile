@@ -5,7 +5,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.vpet.mobile.data.CharacterPreferencesStore
-import com.vpet.mobile.data.SpriteAssetCache
+import com.vpet.mobile.data.SpriteRepository
 import com.vpet.mobile.model.AnimType
 import com.vpet.mobile.model.BodyType
 import com.vpet.mobile.model.BottomStyle
@@ -44,7 +44,7 @@ data class CharacterUiState(
 
 class CharacterViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val spriteCache = SpriteAssetCache(application.applicationContext)
+    private val spriteRepo = SpriteRepository(application.applicationContext)
     private val prefsStore = CharacterPreferencesStore(application.applicationContext)
 
     private val _uiState = MutableStateFlow(CharacterUiState())
@@ -160,8 +160,8 @@ class CharacterViewModel(application: Application) : AndroidViewModel(applicatio
         loadJob?.cancel()
         val cfg = _uiState.value.config
         loadJob = viewModelScope.launch {
-            val bundle = spriteCache.loadModularBundle(cfg, anim)
-                ?: spriteCache.loadModularBundle(cfg, AnimType.IDLE)
+            val bundle = spriteRepo.loadModularBundle(cfg, anim)
+                ?: spriteRepo.loadModularBundle(cfg, AnimType.IDLE)
             _uiState.update { cur ->
                 cur.copy(
                     activeAnim = anim,
@@ -191,7 +191,7 @@ class CharacterViewModel(application: Application) : AndroidViewModel(applicatio
         viewModelScope.launch {
             val loaded = mutableMapOf<String, ImageBitmap>()
             for (path in paths) {
-                val bmp = spriteCache.loadThumbnail(path)
+                val bmp = spriteRepo.loadThumbnail(path)
                 if (bmp != null) loaded[path] = bmp
             }
             if (loaded.isNotEmpty()) {
@@ -203,6 +203,6 @@ class CharacterViewModel(application: Application) : AndroidViewModel(applicatio
     override fun onCleared() {
         super.onCleared()
         blinkTimerJob?.cancel()
-        spriteCache.clear()
+        spriteRepo.clear()
     }
 }

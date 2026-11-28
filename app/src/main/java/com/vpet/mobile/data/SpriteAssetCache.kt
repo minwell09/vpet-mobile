@@ -4,20 +4,12 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.LruCache
-import androidx.compose.ui.graphics.ImageBitmap
-import com.vpet.mobile.model.AnimType
-import com.vpet.mobile.model.ModularCharacterConfig
-import com.vpet.mobile.model.ModularRenderBundle
 import com.vpet.mobile.model.SpriteStrip
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.io.IOException
 
 /**
- * Memory-safe LRU cache that pre-decodes 48x48 horizontal PNG spritesheet strips
- * from `assets/modular/` (and falls back to `assets/vper/` if modular layers are not yet bundled).
- *
- * Avoids all disk I/O during animation frame ticks.
+ * Pure LRU cache for decoded 48x48 modular PNG spritesheet strips.
+ * Automatically recycles evicted Bitmaps so memory stays bounded.
  */
 class SpriteAssetCache(private val appContext: Context) {
 
@@ -36,58 +28,7 @@ class SpriteAssetCache(private val appContext: Context) {
         }
     }
 
-    suspend fun loadModularBundle(
-        config: ModularCharacterConfig,
-        anim: AnimType,
-    ): ModularRenderBundle? = withContext(Dispatchers.IO) {
-        val layerPaths = config.modularLayerPaths(anim)
-        val loadedLayers = ArrayList<SpriteStrip>(layerPaths.size)
-
-        for (path in layerPaths) {
-            val strip = getOrLoadStrip(path)
-            if (strip != null) {
-                loadedLayers.add(strip)
-            }
-        }
-
-        if (loadedLayers.isNotEmpty()) {
-            val first = loadedLayers.first()
-            return@withContext ModularRenderBundle(
-                layers = loadedLayers,
-                frameCount = loadedLayers.maxOf { it.frameCount },
-                frameWidth = first.frameWidth,
-                frameHeight = first.frameHeight,
-                isModularMode = true,
-            )
-        }
-
-        // Graceful fallback to bundled `assets/vper/` composite strip if `assets/modular/` isn't copied yet
-        val fallbackStrip = getOrLoadStrip(config.legacyCompositePath(anim)) ?: return@withContext null
-        ModularRenderBundle(
-            layers = listOf(fallbackStrip),
-            frameCount = fallbackStrip.frameCount,
-            frameWidth = fallbackStrip.frameWidth,
-            frameHeight = fallbackStrip.frameHeight,
-            isModularMode = false,
-        )
-    }
-
-    /**
-     * Loads frame 0 of a modular item strip as a crisp thumbnail for the wardrobe grid.
-     */
-    suspend fun loadThumbnail(assetPath: String): ImageBitmap? = withContext(Dispatchers.IO) {
-        getOrLoadStrip(assetPath)?.frames?.firstOrNull()
-    }
-
-    fun clear() {
-        synchronized(lock) {
-            val snapshot = stripCache.snapshot()
-            stripCache.evictAll()
-            snapshot.values.forEach { it.recycle() }
-        }
-    }
-
-    private fun getOrLoadStrip(assetPath: String): SpriteStrip? {
+    fun getOrLoadStrip(assetPath: String): SpriteStrip? {
         synchronized(lock) {
             stripCache.get(assetPath)?.let { cached ->
                 if (cached.bitmaps.none { it.isRecycled }) {
@@ -109,6 +50,14 @@ class SpriteAssetCache(private val appContext: Context) {
             stripCache.put(assetPath, decoded)
         }
         return decoded
+    }
+
+    fun clear() {
+        synchronized(lock) {
+            val snapshot = stripCache.snapshot()
+            stripCache.evictAll()
+            snapshot.values.forEach { it.recycle() }
+        }
     }
 
     private fun decodeHorizontalStrip(assetPath: String, bytes: ByteArray): SpriteStrip? {
@@ -144,6 +93,6 @@ class SpriteAssetCache(private val appContext: Context) {
     }
 
     companion object {
-        private const val MAX_CACHED_STRIPS = 64
+        private const val MAX_CACHED_STRIPS = 96
     }
 }
