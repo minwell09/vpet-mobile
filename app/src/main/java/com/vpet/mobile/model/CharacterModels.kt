@@ -17,9 +17,9 @@ enum class Gender(val key: String, val label: String, val symbol: String) {
 }
 
 enum class HairStyle(val key: String, val label: String) {
-    SHORT("short", "Ngắn"),
-    MEDIUM("medium", "Vừa"),
-    LONG("long", "Dài"),
+    SHORT("short", "Tóc Ngắn"),
+    MEDIUM("medium", "Tóc Vừa"),
+    LONG("long", "Tóc Dài"),
 }
 
 enum class SkinTone(val key: String, val label: String, val swatchColor: Long) {
@@ -28,15 +28,19 @@ enum class SkinTone(val key: String, val label: String, val swatchColor: Long) {
     DARK("dark", "Nâu", 0xFF634133L),
 }
 
+/**
+ * Internal animations used by the Ambient Preview Behavior (`idle`, `blink`, `happy`, `talk`)
+ * plus remaining `vper` animation keys for completeness.
+ */
 enum class AnimType(val key: String, val label: String) {
     IDLE("idle", "Idle"),
+    BLINK("blink", "Blink"),
+    HAPPY("happy", "Happy"),
+    TALK("talk", "Talk"),
     WALK("walk", "Walk"),
     JUMP("jump", "Jump"),
-    TALK("talk", "Talk"),
-    HAPPY("happy", "Happy"),
     SAD("sad", "Sad"),
     SLEEP("sleep", "Sleep"),
-    BLINK("blink", "Blink"),
     CLIMB("climb", "Climb"),
 }
 
@@ -51,21 +55,21 @@ data class CharacterConfig(
     val skinTone: SkinTone = SkinTone.LIGHT,
     val animType: AnimType = AnimType.IDLE,
 ) {
-    fun spritesheetFileName(): String =
-        "${bodyType.key}_${gender.key}_${hairStyle.key}_${skinTone.key}_${animType.key}.png"
+    fun spritesheetFileName(overrideAnim: AnimType = animType): String =
+        "${bodyType.key}_${gender.key}_${hairStyle.key}_${skinTone.key}_${overrideAnim.key}.png"
 
     fun baseKey(): String =
         "${bodyType.key}_${gender.key}_${hairStyle.key}_${skinTone.key}"
 
-    fun toJsonString(fps: Int): String {
+    fun toJsonString(characterName: String): String {
+        val cleanName = characterName.trim().ifEmpty { "VPet Hero" }
         val json = JSONObject().apply {
+            put("character_name", cleanName)
             put("body_type", bodyType.key)
             put("gender", gender.key)
             put("hair_style", hairStyle.key)
             put("skin_tone", skinTone.key)
-            put("anim_name", animType.key)
-            put("fps", fps)
-            put("spritesheet_file", spritesheetFileName())
+            put("default_spritesheet", spritesheetFileName(AnimType.IDLE))
         }
         return json.toString(2)
     }
@@ -92,7 +96,7 @@ class SpriteSheetFrames(
 
 sealed interface SpriteLoadState {
     data object Loading : SpriteLoadState
-    data class Ready(val sheet: SpriteSheetFrames) : SpriteLoadState
+    data class Ready(val sheet: SpriteSheetFrames, val activeAnim: AnimType) : SpriteLoadState
     data class Missing(val fileName: String) : SpriteLoadState
     data class Error(val message: String) : SpriteLoadState
 }

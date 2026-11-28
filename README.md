@@ -1,38 +1,24 @@
-# VPet Mobile — Android Pixel Art Character Customizer
+# VPet Mobile — Stardew Valley Style Character Creator (Android Native)
 
-Android Native application (**Kotlin + Jetpack Compose + Material 3 + MVVM**) for customizing pixel-art characters and previewing horizontal PNG spritesheet animations from the `vper` asset pack.
+Android Native **Character Creator** (**Kotlin + Jetpack Compose + MVVM**) styled as a **16-bit Cozy RPG (Stardew Valley wood & parchment UI)** using pixel-art spritesheets from the `vper` asset pack.
 
-## Features
-- **Pixel-Perfect Preview (`FilterQuality.None`):** Nearest-neighbor rendering (6x–8x magnification, anti-aliasing disabled) over a toggleable checkerboard or dark studio background.
-- **Character Customization:**
-  - Body Type (`chibi`, `standard`, `tall`)
-  - Gender (`female`, `male`)
-  - Hair Style (`short`, `medium`, `long`)
-  - Skin Tone (`light`, `tan`, `dark` with visual color swatches)
-- **Live Sprite Animation Engine:** Coroutine-driven playback (`2–16 FPS` slider, Play/Pause, automatic `frameCount = width / height` slicing) with a small `LruCache` (max 6 sheets) that recycles evicted `Bitmap` frames automatically.
-- **Dual Asset Sources:**
-  - Bundled `app/src/main/assets/vper/` (30 spritesheets already included from `vper/animations/spritesheets/`).
-  - External folder picker via **Storage Access Framework (SAF)** — supports both nested `animations/spritesheets/{skin_tone}/` and flat `vper/` layouts.
-- **Safe Missing-Asset Handling:** Displays a non-crashing placeholder overlay if a variant has not been exported yet, plus green availability indicators on animation chips.
-- **Export & Share:** Save character configuration as `.json`, save the active `.png` spritesheet, or share it via Android Share Sheet (`FileProvider`).
+## Highlights
+- **Pure Character Creator UX (No Technical Controls):** No animation list or FPS slider cluttering the screen — users interact purely with appearance traits (Gender, Body Type, Hairstyle, Skin Tone, Character Name, and Randomize).
+- **Ambient Living Preview:**
+  - Smoothly breathes in `idle` (6 FPS) and automatically triggers `blink` every 3–4 seconds.
+  - Plays a 1-cycle celebratory `happy` reaction whenever the user changes appearance or presses **Ngẫu nhiên**.
+  - Tap directly on the character in the Preview Window to trigger a random `happy` or `talk` reaction.
+- **16-bit Wood & Parchment UI (`RoundedCornerShape(0.dp)`):**
+  - Custom `StardewPanel`, `StardewWoodBox`, `StardewButton` (2dp press-down + inverted bevel), `StardewSelectorRow` (`< Value (1/3) >`), `StardewSkinSwatch` (blinking golden border + downward pixel arrow), and `StardewTextInput`.
+  - Pixel fonts (`VT323` + `Press Start 2P`) and pixel-perfect `FilterQuality.None` rendering at `8x` scale on a hand-drawn 16-bit grass pedestal.
+- **Memory-Safe Bitmap Pipeline:** Small `LruCache` (max 6 sheets) with automatic `Bitmap.recycle()` on eviction, `inScaled = false`, and graceful non-crashing fallback when a variant isn't exported yet.
+- **Dual Asset Sources & Export:** Bundled `app/src/main/assets/vper/` + SAF external folder support, plus JSON profile export and PNG spritesheet save/share.
 
-## Naming Convention (`vper`)
-```text
-{body_type}_{gender}_{hair_style}_{skin_tone}_{anim_name}.png
-```
-Example: `standard_female_long_light_idle.png` (`128×32` = 4 frames of `32×32`).
-
-## Updating `vper` Assets & Building APK
-
-1. Copy your latest `vper` spritesheets into `app/src/main/assets/vper/`:
-   ```bash
-   mkdir -p app/src/main/assets/vper/animations/spritesheets
-   cp -r /path/to/vper/animations/spritesheets/* app/src/main/assets/vper/animations/spritesheets/
-   ```
-   *(Or open any external `vper` folder directly inside the app using the folder icon in the top bar!)*
-
-2. Open `/home/minwell0309/vpet-mobile` in **Android Studio** (or build via Gradle with Android SDK 35 + JDK 17+):
-   ```bash
-   ./gradlew assembleDebug
-   ```
-   Output APK: `app/build/outputs/apk/debug/app-debug.apk`.
+## Build APK
+- **GitHub Actions:** Download the latest `vpet-mobile-debug-apk` artifact from the **Actions** tab.
+- **Local:**
+  ```bash
+  ./build_apk.sh
+  # Or refresh assets from a custom vper folder first:
+  ./build_apk.sh /path/to/vper
+  ```

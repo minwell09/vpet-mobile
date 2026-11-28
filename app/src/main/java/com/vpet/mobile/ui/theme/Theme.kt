@@ -17,8 +17,8 @@ import com.vpet.mobile.R
  */
 object StardewColors {
     // Outer backgrounds
-    val OuterWood = Color(0xFF3E2723)
-    val OuterMoss = Color(0xFF2E3B2B)
+    val OuterWood = Color(0xFF2E221B)
+    val OuterMoss = Color(0xFF2E221B)
 
     // Parchment panels
     val Parchment = Color(0xFFF5D7A1)

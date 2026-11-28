@@ -20,6 +20,8 @@ class CharacterConfigTest {
             animType = AnimType.IDLE,
         )
         assertEquals("standard_female_long_light_idle.png", config.spritesheetFileName())
+        assertEquals("standard_female_long_light_blink.png", config.spritesheetFileName(AnimType.BLINK))
+        assertEquals("standard_female_long_light_happy.png", config.spritesheetFileName(AnimType.HAPPY))
 
         val maleTalk = CharacterConfig(
             bodyType = BodyType.STANDARD,

@@ -54,24 +54,25 @@ class MainActivity : ComponentActivity() {
 
                 CharacterCustomizerScreen(
                     state = uiState,
-                    onBodyTypeSelected = vm::updateBodyType,
+                    onCharacterNameChanged = vm::updateCharacterName,
                     onGenderSelected = vm::updateGender,
-                    onHairStyleSelected = vm::updateHairStyle,
+                    onPrevBodyType = vm::previousBodyType,
+                    onNextBodyType = vm::nextBodyType,
+                    onPrevHairStyle = vm::previousHairStyle,
+                    onNextHairStyle = vm::nextHairStyle,
                     onSkinToneSelected = vm::updateSkinTone,
-                    onAnimTypeSelected = vm::updateAnimType,
-                    onPrevAnim = vm::previousAnimType,
-                    onNextAnim = vm::nextAnimType,
-                    onFpsChanged = vm::updateFps,
-                    onTogglePlayPause = vm::togglePlayPause,
-                    onScaleChanged = vm::updatePreviewScale,
-                    onToggleCheckerboard = vm::toggleCheckerboard,
+                    onRandomize = vm::randomizeAppearance,
+                    onCharacterTapped = vm::onCharacterTapped,
+                    onOneShotFinished = vm::onOneShotAnimationFinished,
                     onPickExternalFolder = { folderPickerLauncher.launch(null) },
                     onResetBundledAssets = vm::resetToBundledAssets,
                     onExportJsonClick = {
-                        createJsonLauncher.launch("${uiState.config.baseKey()}_config.json")
+                        val safeName = uiState.characterName.trim().ifEmpty { uiState.config.baseKey() }
+                            .replace(Regex("[^a-zA-Z0-9_-]"), "_")
+                        createJsonLauncher.launch("${safeName}_character.json")
                     },
                     onExportPngClick = {
-                        createPngLauncher.launch(uiState.config.spritesheetFileName())
+                        createPngLauncher.launch(uiState.config.spritesheetFileName(uiState.activeAnim))
                     },
                     onSharePngClick = {
                         scope.launch {

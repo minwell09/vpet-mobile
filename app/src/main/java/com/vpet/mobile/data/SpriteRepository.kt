@@ -76,7 +76,7 @@ class SpriteRepository(private val appContext: Context) {
             synchronized(cacheLock) {
                 sheetCache.get(cacheKey)?.let { cached ->
                     if (cached.bitmaps.none { it.isRecycled }) {
-                        return@withContext SpriteLoadState.Ready(cached)
+                        return@withContext SpriteLoadState.Ready(cached, config.animType)
                     } else {
                         sheetCache.remove(cacheKey)
                     }
@@ -93,7 +93,7 @@ class SpriteRepository(private val appContext: Context) {
                 synchronized(cacheLock) {
                     sheetCache.put(cacheKey, decoded)
                 }
-                SpriteLoadState.Ready(decoded)
+                SpriteLoadState.Ready(decoded, config.animType)
             } catch (e: Exception) {
                 SpriteLoadState.Error(e.localizedMessage ?: "Lỗi tải spritesheet")
             }
