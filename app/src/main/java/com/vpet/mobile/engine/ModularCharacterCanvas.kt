@@ -1,0 +1,181 @@
+package com.vpet.mobile.engine
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import com.vpet.mobile.model.AnimType
+import com.vpet.mobile.model.ModularRenderBundle
+import com.vpet.mobile.ui.theme.StardewColors
+import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
+
+/**
+ * Real-time 8-layer Modular Paper Doll Canvas (48x48 pixel spritesheets).
+ *
+ * - Draws each active layer sequentially from `01_body` up to `08_hats` using
+ *   `FilterQuality.None` (strictly crisp 16-bit pixels at 192dp–240dp).
+ * - Special 14-frame `sleep` state machine: plays `0 -> 13` once (hug pillow ->
+ *   place pillow -> lie down -> pull blanket), then locks into a gentle breathing loop
+ *   over `[9, 10, 11, 12, 13]` until the user wakes the character.
+ */
+@Composable
+fun ModularCharacterCanvas(
+    bundle: ModularRenderBundle,
+    activeAnim: AnimType,
+    isOneShot: Boolean,
+    playbackNonce: Int,
+    onOneShotFinished: () -> Unit,
+    onCharacterTapped: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var currentFrame by remember(activeAnim, playbackNonce) { mutableIntStateOf(0) }
+
+    LaunchedEffect(activeAnim, playbackNonce, isOneShot, bundle.frameCount) {
+        currentFrame = 0
+        val count = bundle.frameCount.coerceAtLeast(1)
+        val frameDelayMs = (1000L / activeAnim.defaultFps.coerceIn(1, 30)).coerceAtLeast(33L)
+
+        if (activeAnim == AnimType.SLEEP && count >= 14) {
+            // Phase 1: Play intro sequence 0..13 (hug pillow -> place -> lie down -> pull blanket)
+            for (f in 0 until count) {
+                currentFrame = f
+                delay(frameDelayMs)
+            }
+            // Phase 2: Lock into steady breathing loop on frames [9, 10, 11, 12, 13]
+            val breathFrames = intArrayOf(9, 10, 11, 12, 13)
+            var idx = 0
+            while (true) {
+                currentFrame = breathFrames[idx % breathFrames.size]
+                idx++
+                delay(frameDelayMs)
+            }
+        } else if (isOneShot) {
+            for (f in 0 until count) {
+                currentFrame = f
+                delay(frameDelayMs)
+            }
+            onOneShotFinished()
+        } else {
+            if (count <= 1) return@LaunchedEffect
+            while (true) {
+                delay(frameDelayMs)
+                currentFrame = (currentFrame + 1) % count
+            }
+        }
+    }
+
+    Canvas(
+        modifier = modifier
+            .fillMaxSize()
+            .pointerInput(Unit) {
+                detectTapGestures { onCharacterTapped() }
+            },
+    ) {
+        drawCozyStageBackdrop()
+
+        // Scale crisp integer multiple up to 192dp–240dp target inside stage bounds
+        val preferredPx = 216.dp.toPx().roundToInt()
+        val maxFitPx = (minOf(size.width, size.height) * 0.86f).roundToInt()
+        val targetPx = minOf(preferredPx, maxFitPx).coerceAtLeast(bundle.frameWidth)
+        val snappedScale = (targetPx / bundle.frameWidth).coerceAtLeast(1)
+        val dstW = bundle.frameWidth * snappedScale
+        val dstH = bundle.frameHeight * snappedScale
+
+        val spriteLeft = ((size.width - dstW) / 2f).roundToInt()
+        val spriteTop = ((size.height - dstH) / 2f - 4.dp.toPx()).roundToInt()
+        val pedestalTopY = (spriteTop + dstH - snappedScale * 3).toFloat()
+
+        // Warm Stardew wooden stage pedestal
+        drawWoodenPedestal(
+            centerX = size.width / 2f,
+            topY = pedestalTopY,
+            width = (dstW * 0.88f).coerceAtLeast(96f),
+            unit = snappedScale.toFloat().coerceAtLeast(3f),
+        )
+
+        // Draw all active modular layers from 01_body -> 08_hats in exact z-order
+        for (layer in bundle.layers) {
+            if (layer.frameCount <= 0) continue
+            val frameIdx = currentFrame.coerceIn(0, layer.frameCount - 1)
+            val frameBitmap = layer.frames[frameIdx]
+            drawImage(
+                image = frameBitmap,
+                dstOffset = IntOffset(spriteLeft, spriteTop),
+                dstSize = IntSize(dstW, dstH),
+                filterQuality = FilterQuality.None,
+            )
+        }
+    }
+}
+
+private fun DrawScope.drawCozyStageBackdrop() {
+    drawRect(
+        brush = Brush.verticalGradient(
+            colors = listOf(StardewColors.SkyTop, StardewColors.SkyBottom),
+        ),
+    )
+    val p = (size.width / 40f).coerceAtLeast(4f)
+    val cloud = StardewColors.CloudWhite.copy(alpha = 0.72f)
+    drawRect(cloud, Offset(size.width * 0.12f + p, size.height * 0.14f), Size(p * 4f, p))
+    drawRect(cloud, Offset(size.width * 0.12f, size.height * 0.14f + p), Size(p * 6f, p * 1.3f))
+    drawRect(cloud, Offset(size.width * 0.70f + p, size.height * 0.20f), Size(p * 3.5f, p))
+    drawRect(cloud, Offset(size.width * 0.70f, size.height * 0.20f + p), Size(p * 5.2f, p * 1.2f))
+}
+
+private fun DrawScope.drawWoodenPedestal(
+    centerX: Float,
+    topY: Float,
+    width: Float,
+    unit: Float,
+) {
+    val u = (unit * 0.85f).coerceIn(3f, 7f)
+    val left = centerX - width / 2f
+
+    // Ground shadow
+    drawRect(
+        color = Color(0x443B1E0E),
+        topLeft = Offset(left + u * 2f, topY - u * 0.3f),
+        size = Size((width - u * 4f).coerceAtLeast(u * 2f), u * 1.1f),
+    )
+    // Outer dark wood outline
+    drawRect(
+        color = StardewColors.WoodBorderOuter,
+        topLeft = Offset(left - u * 0.5f, topY),
+        size = Size(width + u, u * 3.8f),
+    )
+    // Top warm highlight plank
+    drawRect(
+        color = StardewColors.WoodHighlight,
+        topLeft = Offset(left, topY + u * 0.5f),
+        size = Size(width, u * 1.1f),
+    )
+    // Mid wood face
+    drawRect(
+        color = StardewColors.WoodPlaque,
+        topLeft = Offset(left + u * 0.4f, topY + u * 1.6f),
+        size = Size((width - u * 0.8f).coerceAtLeast(u), u * 1.1f),
+    )
+    // Bottom shadow edge
+    drawRect(
+        color = StardewColors.WoodShadow,
+        topLeft = Offset(left + u * 0.8f, topY + u * 2.7f),
+        size = Size((width - u * 1.6f).coerceAtLeast(u), u * 0.7f),
+    )
+}

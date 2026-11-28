@@ -19,22 +19,7 @@ class MainActivity : ComponentActivity() {
             VPetMobileTheme {
                 val vm: CharacterViewModel = viewModel()
                 val uiState by vm.uiState.collectAsStateWithLifecycle()
-
-                CharacterCustomizerScreen(
-                    state = uiState,
-                    onCharacterNameChanged = vm::updateCharacterName,
-                    onGenderSelected = vm::updateGender,
-                    onPrevBodyType = vm::previousBodyType,
-                    onNextBodyType = vm::nextBodyType,
-                    onPrevHairStyle = vm::previousHairStyle,
-                    onNextHairStyle = vm::nextHairStyle,
-                    onSkinToneSelected = vm::updateSkinTone,
-                    onRandomize = vm::randomizeAppearance,
-                    onConfirmCharacter = vm::confirmAndSaveCharacter,
-                    onCharacterTapped = vm::onCharacterTapped,
-                    onOneShotFinished = vm::onOneShotAnimationFinished,
-                    onSnackbarShown = vm::clearSnackbar,
-                )
+                CharacterCustomizerScreen(state = uiState, vm = vm)
             }
         }
     }

@@ -1,6 +1,7 @@
 package com.vpet.mobile.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,368 +18,434 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.vpet.mobile.engine.SpriteAnimationCanvas
+import com.vpet.mobile.engine.ModularCharacterCanvas
+import com.vpet.mobile.model.AnimType
 import com.vpet.mobile.model.BodyType
+import com.vpet.mobile.model.BottomStyle
+import com.vpet.mobile.model.FaceType
 import com.vpet.mobile.model.Gender
+import com.vpet.mobile.model.GlassStyle
+import com.vpet.mobile.model.HairColor
 import com.vpet.mobile.model.HairStyle
+import com.vpet.mobile.model.HatStyle
+import com.vpet.mobile.model.ShoeStyle
 import com.vpet.mobile.model.SkinTone
-import com.vpet.mobile.model.SpriteLoadState
+import com.vpet.mobile.model.TopStyle
+import com.vpet.mobile.model.WardrobeTab
 import com.vpet.mobile.ui.components.StardewButton
 import com.vpet.mobile.ui.components.StardewButtonStyle
 import com.vpet.mobile.ui.components.StardewPanel
 import com.vpet.mobile.ui.components.StardewSectionHeader
-import com.vpet.mobile.ui.components.StardewSelectorRow
-import com.vpet.mobile.ui.components.StardewSkinSwatch
-import com.vpet.mobile.ui.components.StardewTextInput
-import com.vpet.mobile.ui.components.StardewWoodBox
+import com.vpet.mobile.ui.components.StardewWardrobeTile
 import com.vpet.mobile.ui.theme.PixelBodyFont
 import com.vpet.mobile.ui.theme.PixelDisplayFont
 import com.vpet.mobile.ui.theme.StardewColors
 import com.vpet.mobile.viewmodel.CharacterUiState
+import com.vpet.mobile.viewmodel.CharacterViewModel
 
 @Composable
 fun CharacterCustomizerScreen(
     state: CharacterUiState,
-    onCharacterNameChanged: (String) -> Unit,
-    onGenderSelected: (Gender) -> Unit,
-    onPrevBodyType: () -> Unit,
-    onNextBodyType: () -> Unit,
-    onPrevHairStyle: () -> Unit,
-    onNextHairStyle: () -> Unit,
-    onSkinToneSelected: (SkinTone) -> Unit,
-    onRandomize: () -> Unit,
-    onConfirmCharacter: () -> Unit,
-    onCharacterTapped: () -> Unit,
-    onOneShotFinished: () -> Unit,
-    onSnackbarShown: () -> Unit,
+    vm: CharacterViewModel,
 ) {
-    val snackbarHostState = remember { SnackbarHostState() }
-
-    LaunchedEffect(state.snackbarMessage) {
-        val msg = state.snackbarMessage ?: return@LaunchedEffect
-        snackbarHostState.showSnackbar(msg)
-        onSnackbarShown()
-    }
-
-    Scaffold(
-        containerColor = StardewColors.OuterWood,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-    ) { _ ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(StardewColors.OuterWood)
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .padding(horizontal = 10.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(StardewColors.OuterWood)
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        // 1. TOP HEADER: Title + Randomize Button
+        StardewPanel(
+            modifier = Modifier.fillMaxWidth(),
+            backgroundColor = StardewColors.WoodPlaque,
+            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 5.dp),
         ) {
-            // 1. TOP TITLE BANNER: "TẠO NHÂN VẬT" + Randomize Dice Button
-            StardewCreatorHeader(onRandomize = onRandomize)
-
-            // 2. CHARACTER PREVIEW WINDOW (~42% height): Sky + Grass Pedestal + Tap-to-React
-            StardewPreviewStage(
-                state = state,
-                onPrevHairStyle = onPrevHairStyle,
-                onNextHairStyle = onNextHairStyle,
-                onCharacterTapped = onCharacterTapped,
-                onOneShotFinished = onOneShotFinished,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(0.42f),
-            )
-
-            // 3. APPEARANCE CUSTOMIZATION PANEL (~58% height, Parchment #F5D7A1)
-            StardewPanel(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(0.58f),
-                backgroundColor = StardewColors.Parchment,
-                contentPadding = PaddingValues(10.dp),
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                Text(
+                    text = "VPET CREATOR",
+                    fontFamily = PixelDisplayFont,
+                    fontSize = 11.sp,
+                    color = StardewColors.GoldenBright,
+                )
+                StardewButton(
+                    onClick = vm::randomizeCharacter,
+                    style = StardewButtonStyle.ACTIVE_GOLD,
+                    modifier = Modifier.width(116.dp),
+                    contentPadding = PaddingValues(vertical = 4.dp),
                 ) {
-                    // Gender: Two large square cards ♀ Nữ | ♂ Nam
-                    StardewSectionHeader(title = "Giới tính")
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Gender.entries.forEach { gender ->
-                            val selected = state.config.gender == gender
-                            StardewButton(
-                                onClick = { onGenderSelected(gender) },
-                                style = if (selected) StardewButtonStyle.GENDER_SELECTED else StardewButtonStyle.WOOD_PARCHMENT,
-                                modifier = Modifier.weight(1f),
-                                contentPadding = PaddingValues(vertical = 10.dp),
-                            ) {
-                                Text(
-                                    text = "${gender.symbol}  ${gender.label}",
-                                    fontFamily = PixelBodyFont,
-                                    fontSize = 22.sp,
-                                    color = if (selected) StardewColors.BrickRed else StardewColors.InkCoffee,
-                                )
-                            }
-                        }
-                    }
-
-                    // Body Type: < Chibi / Chuẩn / Cao > (1/3, 2/3, 3/3)
-                    val bodyIndex = BodyType.entries.indexOf(state.config.bodyType) + 1
-                    StardewSelectorRow(
-                        label = "Dáng người",
-                        valueText = state.config.bodyType.label,
-                        indexLabel = "$bodyIndex/${BodyType.entries.size}",
-                        onPrevious = onPrevBodyType,
-                        onNext = onNextBodyType,
+                    Text(
+                        text = "🎲 Ngẫu nhiên",
+                        fontFamily = PixelBodyFont,
+                        fontSize = 17.sp,
+                        color = StardewColors.InkCoffee,
                     )
-
-                    // Hair Style: < Tóc Ngắn / Tóc Vừa / Tóc Dài > (1/3, 2/3, 3/3)
-                    val hairIndex = HairStyle.entries.indexOf(state.config.hairStyle) + 1
-                    StardewSelectorRow(
-                        label = "Kiểu tóc",
-                        valueText = state.config.hairStyle.label,
-                        indexLabel = "$hairIndex/${HairStyle.entries.size}",
-                        onPrevious = onPrevHairStyle,
-                        onNext = onNextHairStyle,
-                    )
-
-                    // Skin Tone: Thick-bordered square swatches
-                    StardewSectionHeader(title = "Màu da")
-                    StardewWoodBox(
-                        modifier = Modifier.fillMaxWidth(),
-                        backgroundColor = StardewColors.ParchmentRecessed,
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceEvenly,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            SkinTone.entries.forEach { skin ->
-                                StardewSkinSwatch(
-                                    skinTone = skin,
-                                    selected = state.config.skinTone == skin,
-                                    onClick = { onSkinToneSelected(skin) },
-                                )
-                            }
-                        }
-                    }
-
-                    // 4. BOTTOM ACTION BAR: Recessed Name Input + Forest Green Confirm Button
-                    StardewSectionHeader(title = "Tên nhân vật")
-                    StardewTextInput(
-                        value = state.characterName,
-                        onValueChange = onCharacterNameChanged,
-                        placeholder = "Nhập tên nhân vật...",
-                    )
-
-                    Spacer(Modifier.height(2.dp))
-
-                    StardewButton(
-                        onClick = onConfirmCharacter,
-                        style = StardewButtonStyle.FOREST_GREEN,
-                        modifier = Modifier.fillMaxWidth(),
-                        contentPadding = PaddingValues(vertical = 12.dp),
-                    ) {
-                        Text(
-                            text = "XÁC NHẬN / TẠO NHÂN VẬT",
-                            fontFamily = PixelDisplayFont,
-                            fontSize = 10.sp,
-                            color = StardewColors.InkLight,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
                 }
             }
         }
-    }
-}
 
-@Composable
-private fun StardewCreatorHeader(
-    onRandomize: () -> Unit,
-) {
-    StardewPanel(
-        modifier = Modifier.fillMaxWidth(),
-        backgroundColor = StardewColors.WoodPlaque,
-        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+        // 2. TOP HALF: Cozy Preview Stage + Body/Gender Controls + 9-Action Quick Test Bar
+        StardewPanel(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(0.49f),
+            backgroundColor = StardewColors.WoodPlaque,
+            contentPadding = PaddingValues(6.dp),
         ) {
-            Text(
-                text = "TẠO NHÂN VẬT",
-                fontFamily = PixelDisplayFont,
-                fontSize = 12.sp,
-                color = StardewColors.GoldenBright,
-                modifier = Modifier.weight(1f),
-            )
-
-            StardewButton(
-                onClick = onRandomize,
-                style = StardewButtonStyle.ACTIVE_GOLD,
-                modifier = Modifier.width(114.dp),
-                contentPadding = PaddingValues(vertical = 5.dp),
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(5.dp),
             ) {
-                Text(
-                    text = "🎲 Ngẫu nhiên",
-                    fontFamily = PixelBodyFont,
-                    fontSize = 17.sp,
-                    color = StardewColors.InkCoffee,
-                )
-            }
-        }
-    }
-}
+                // Quick Body & Gender selector row
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    BodyType.entries.forEach { body ->
+                        val active = state.config.bodyType == body
+                        StardewButton(
+                            onClick = { vm.updateBodyType(body) },
+                            selected = active,
+                            style = if (active) StardewButtonStyle.ACTIVE_BRICK else StardewButtonStyle.PARCHMENT,
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(vertical = 3.dp),
+                        ) {
+                            Text(
+                                text = body.label,
+                                fontFamily = PixelBodyFont,
+                                fontSize = 16.sp,
+                                color = if (active) StardewColors.InkLight else StardewColors.InkCoffee,
+                            )
+                        }
+                    }
+                    Spacer(Modifier.width(2.dp))
+                    Gender.entries.forEach { gender ->
+                        val active = state.config.gender == gender
+                        StardewButton(
+                            onClick = { vm.updateGender(gender) },
+                            selected = active,
+                            style = if (active) StardewButtonStyle.ACTIVE_GOLD else StardewButtonStyle.PARCHMENT,
+                            modifier = Modifier.width(56.dp),
+                            contentPadding = PaddingValues(vertical = 3.dp),
+                        ) {
+                            Text(
+                                text = "${gender.symbol}${gender.label}",
+                                fontFamily = PixelBodyFont,
+                                fontSize = 16.sp,
+                                color = StardewColors.InkCoffee,
+                            )
+                        }
+                    }
+                }
 
-@Composable
-private fun StardewPreviewStage(
-    state: CharacterUiState,
-    onPrevHairStyle: () -> Unit,
-    onNextHairStyle: () -> Unit,
-    onCharacterTapped: () -> Unit,
-    onOneShotFinished: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    StardewPanel(
-        modifier = modifier,
-        backgroundColor = StardewColors.WoodPlaque,
-        contentPadding = PaddingValues(6.dp),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxSize(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            StardewButton(
-                onClick = onPrevHairStyle,
-                style = StardewButtonStyle.WOOD_DARK,
-                modifier = Modifier.width(38.dp),
-                contentPadding = PaddingValues(vertical = 18.dp),
-            ) {
-                Text(
-                    text = "<",
-                    fontFamily = PixelDisplayFont,
-                    fontSize = 12.sp,
-                    color = StardewColors.GoldenBright,
-                )
-            }
-
-            StardewPanel(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxSize(),
-                backgroundColor = StardewColors.SkyTop,
-                outerWidth = 3.dp,
-                bevelWidth = 2.dp,
-                contentPadding = PaddingValues(0.dp),
-            ) {
-                when (val spriteState = state.spriteState) {
-                    is SpriteLoadState.Loading -> {
+                // Main Modular Paper Doll Preview Stage
+                StardewPanel(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    backgroundColor = StardewColors.SkyTop,
+                    outerWidth = 3.dp,
+                    bevelWidth = 2.dp,
+                    contentPadding = PaddingValues(0.dp),
+                ) {
+                    val bundle = state.renderBundle
+                    if (state.isLoading) {
                         CircularProgressIndicator(
                             color = StardewColors.BrickRed,
                             modifier = Modifier.align(Alignment.Center),
                         )
-                    }
-
-                    is SpriteLoadState.Ready -> {
-                        SpriteAnimationCanvas(
-                            sheet = spriteState.sheet,
+                    } else if (bundle != null) {
+                        ModularCharacterCanvas(
+                            bundle = bundle,
+                            activeAnim = state.activeAnim,
+                            isOneShot = state.isOneShot,
                             playbackNonce = state.playbackNonce,
-                            fps = state.activeFps,
-                            loop = state.isLooping,
-                            scaleMultiplier = 8,
-                            onOneShotFinished = onOneShotFinished,
-                            onCharacterTapped = onCharacterTapped,
+                            onOneShotFinished = vm::onOneShotFinished,
+                            onCharacterTapped = vm::onCharacterTapped,
                             modifier = Modifier.fillMaxSize(),
                         )
-                    }
-
-                    is SpriteLoadState.Missing -> {
-                        MissingParchmentNotice(
-                            fileName = spriteState.fileName,
-                            modifier = Modifier
-                                .align(Alignment.Center)
-                                .padding(12.dp),
+                    } else {
+                        Text(
+                            text = "Không tìm thấy spritesheet",
+                            fontFamily = PixelBodyFont,
+                            fontSize = 18.sp,
+                            color = StardewColors.InkCoffee,
+                            modifier = Modifier.align(Alignment.Center),
                         )
                     }
 
-                    is SpriteLoadState.Error -> {
-                        MissingParchmentNotice(
-                            fileName = spriteState.message,
+                    // Active reaction bubble (♥ / ★ / Zzz / !)
+                    if (state.reactionBadge != null) {
+                        StardewPanel(
                             modifier = Modifier
-                                .align(Alignment.Center)
-                                .padding(12.dp),
-                        )
+                                .align(Alignment.TopEnd)
+                                .padding(6.dp),
+                            backgroundColor = StardewColors.ParchmentLight,
+                            outerWidth = 2.dp,
+                            bevelWidth = 1.dp,
+                            contentPadding = PaddingValues(horizontal = 7.dp, vertical = 1.dp),
+                        ) {
+                            Text(
+                                text = state.reactionBadge,
+                                fontFamily = PixelBodyFont,
+                                fontSize = 18.sp,
+                                color = StardewColors.BrickRed,
+                            )
+                        }
+                    }
+
+                    // Layer mode indicator (bottom-left)
+                    if (bundle != null) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.BottomStart)
+                                .padding(4.dp)
+                                .background(StardewColors.WoodBorderOuter.copy(alpha = 0.78f))
+                                .padding(horizontal = 6.dp, vertical = 1.dp),
+                        ) {
+                            val label = if (bundle.isModularMode) {
+                                "${bundle.layers.size} layers • ${state.activeAnim.label}"
+                            } else {
+                                "${state.activeAnim.label} • ${bundle.frameCount}f"
+                            }
+                            Text(
+                                text = label,
+                                fontFamily = PixelBodyFont,
+                                fontSize = 14.sp,
+                                color = StardewColors.InkLight,
+                            )
+                        }
                     }
                 }
 
-                if (state.reactionBadge != null && state.spriteState is SpriteLoadState.Ready) {
-                    StardewPanel(
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(8.dp),
-                        backgroundColor = StardewColors.ParchmentLight,
-                        outerWidth = 2.dp,
-                        bevelWidth = 1.dp,
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                    ) {
-                        Text(
-                            text = state.reactionBadge,
-                            fontFamily = PixelBodyFont,
-                            fontSize = 20.sp,
-                            color = StardewColors.BrickRed,
-                        )
-                    }
-                }
-
-                if (state.spriteState is SpriteLoadState.Ready) {
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .padding(bottom = 5.dp)
-                            .background(StardewColors.WoodBorderOuter.copy(alpha = 0.72f))
-                            .padding(horizontal = 8.dp, vertical = 2.dp),
-                    ) {
-                        Text(
-                            text = state.characterName.trim().ifEmpty { "Chạm vào nhân vật để tương tác" },
-                            fontFamily = PixelBodyFont,
-                            fontSize = 15.sp,
-                            color = StardewColors.InkLight,
-                        )
+                // 9-Action Quick Test Bar (Idle, Happy, Sleep, Walk, Jump, Sad, Talk, Climb, Blink)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    AnimType.entries.forEach { anim ->
+                        val active = state.activeAnim == anim
+                        StardewButton(
+                            onClick = { vm.selectAnim(anim) },
+                            selected = active,
+                            style = when {
+                                active && anim == AnimType.SLEEP -> StardewButtonStyle.FOREST_GREEN
+                                active -> StardewButtonStyle.ACTIVE_GOLD
+                                else -> StardewButtonStyle.WOOD_DARK
+                            },
+                            modifier = Modifier.width(66.dp),
+                            contentPadding = PaddingValues(vertical = 3.dp, horizontal = 4.dp),
+                        ) {
+                            Text(
+                                text = anim.label,
+                                fontFamily = PixelBodyFont,
+                                fontSize = 16.sp,
+                                color = if (active && anim != AnimType.SLEEP) StardewColors.InkCoffee else StardewColors.InkLight,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
                     }
                 }
             }
+        }
 
-            StardewButton(
-                onClick = onNextHairStyle,
-                style = StardewButtonStyle.WOOD_DARK,
-                modifier = Modifier.width(38.dp),
-                contentPadding = PaddingValues(vertical = 18.dp),
+        // 3. BOTTOM HALF: 8-Tab Modular Wardrobe Panel (Warm Parchment #F6E2B3)
+        StardewPanel(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(0.51f),
+            backgroundColor = StardewColors.Parchment,
+            contentPadding = PaddingValues(6.dp),
+        ) {
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(
-                    text = ">",
-                    fontFamily = PixelDisplayFont,
-                    fontSize = 12.sp,
-                    color = StardewColors.GoldenBright,
+                // Horizontal 8-Tab Wardrobe Bar
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    WardrobeTab.entries.forEach { tab ->
+                        val selected = state.selectedTab == tab
+                        StardewButton(
+                            onClick = { vm.selectTab(tab) },
+                            selected = selected,
+                            style = if (selected) StardewButtonStyle.ACTIVE_BRICK else StardewButtonStyle.PARCHMENT,
+                            modifier = Modifier.width(92.dp),
+                            contentPadding = PaddingValues(vertical = 5.dp, horizontal = 4.dp),
+                        ) {
+                            Text(
+                                text = "${tab.icon} ${tab.label}",
+                                fontFamily = PixelBodyFont,
+                                fontSize = 16.sp,
+                                color = if (selected) StardewColors.InkLight else StardewColors.InkCoffee,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
+
+                // Active Wardrobe Tab Grid Content
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    WardrobeTabContent(state = state, vm = vm)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WardrobeTabContent(
+    state: CharacterUiState,
+    vm: CharacterViewModel,
+) {
+    val cfg = state.config
+    val body = cfg.bodyType.key
+
+    when (state.selectedTab) {
+        WardrobeTab.BODY_SKIN -> {
+            StardewSectionHeader("Màu da")
+            GridRows(items = SkinTone.entries, columns = 3) { skin ->
+                val path = "modular/$body/01_body/${cfg.gender.key}_${skin.key}_idle.png"
+                StardewWardrobeTile(
+                    label = skin.label,
+                    selected = cfg.skinTone == skin,
+                    thumbnail = state.thumbnails[path],
+                    swatchColor = Color(skin.swatchColor),
+                    onClick = { vm.updateSkinTone(skin) },
+                )
+            }
+            StardewSectionHeader("Dáng người")
+            GridRows(items = BodyType.entries, columns = 3) { b ->
+                StardewWardrobeTile(
+                    label = b.label,
+                    selected = cfg.bodyType == b,
+                    onClick = { vm.updateBodyType(b) },
+                )
+            }
+        }
+
+        WardrobeTab.FACE -> {
+            StardewSectionHeader("Khuôn mặt")
+            GridRows(items = FaceType.entries, columns = 3) { face ->
+                val path = "modular/$body/02_face/${face.key}_${cfg.skinTone.key}_idle.png"
+                StardewWardrobeTile(
+                    label = face.label,
+                    selected = cfg.faceType == face,
+                    thumbnail = state.thumbnails[path],
+                    onClick = { vm.updateFaceType(face) },
+                )
+            }
+        }
+
+        WardrobeTab.HAIR -> {
+            StardewSectionHeader("Màu tóc")
+            GridRows(items = HairColor.entries, columns = 2) { hc ->
+                StardewWardrobeTile(
+                    label = hc.label,
+                    selected = cfg.hairColor == hc,
+                    swatchColor = Color(hc.swatchColor),
+                    onClick = { vm.updateHairColor(hc) },
+                )
+            }
+            StardewSectionHeader("Kiểu tóc")
+            GridRows(items = HairStyle.entries, columns = 3) { hair ->
+                val path = "modular/$body/06_hair/${hair.key}_${cfg.hairColor.key}_idle.png"
+                StardewWardrobeTile(
+                    label = hair.label,
+                    selected = cfg.hairStyle == hair,
+                    thumbnail = state.thumbnails[path],
+                    onClick = { vm.updateHairStyle(hair) },
+                )
+            }
+        }
+
+        WardrobeTab.TOPS -> {
+            StardewSectionHeader("Áo")
+            GridRows(items = TopStyle.entries, columns = 3) { top ->
+                val path = "modular/$body/05_tops/${top.key}_idle.png"
+                StardewWardrobeTile(
+                    label = top.label,
+                    selected = cfg.topStyle == top,
+                    thumbnail = state.thumbnails[path],
+                    onClick = { vm.updateTopStyle(top) },
+                )
+            }
+        }
+
+        WardrobeTab.BOTTOMS -> {
+            StardewSectionHeader("Quần / Váy")
+            GridRows(items = BottomStyle.entries, columns = 3) { bottom ->
+                val path = "modular/$body/04_bottoms/${bottom.key}_idle.png"
+                StardewWardrobeTile(
+                    label = bottom.label,
+                    selected = cfg.bottomStyle == bottom,
+                    thumbnail = state.thumbnails[path],
+                    onClick = { vm.updateBottomStyle(bottom) },
+                )
+            }
+        }
+
+        WardrobeTab.SHOES -> {
+            StardewSectionHeader("Giày")
+            GridRows(items = ShoeStyle.entries, columns = 3) { shoe ->
+                val path = "modular/$body/03_shoes/${shoe.key}_idle.png"
+                StardewWardrobeTile(
+                    label = shoe.label,
+                    selected = cfg.shoeStyle == shoe,
+                    thumbnail = state.thumbnails[path],
+                    onClick = { vm.updateShoeStyle(shoe) },
+                )
+            }
+        }
+
+        WardrobeTab.GLASSES -> {
+            StardewSectionHeader("Kính mắt")
+            GridRows(items = GlassStyle.entries, columns = 2) { glass ->
+                val path = if (glass == GlassStyle.NONE) "" else "modular/$body/07_glasses/${glass.key}_idle.png"
+                StardewWardrobeTile(
+                    label = glass.label,
+                    selected = cfg.glassStyle == glass,
+                    thumbnail = state.thumbnails[path],
+                    onClick = { vm.updateGlassStyle(glass) },
+                )
+            }
+        }
+
+        WardrobeTab.HATS -> {
+            StardewSectionHeader("Mũ & Phụ kiện đầu")
+            GridRows(items = HatStyle.entries, columns = 3) { hat ->
+                val path = if (hat == HatStyle.NONE) "" else "modular/$body/08_hats/${hat.key}_idle.png"
+                StardewWardrobeTile(
+                    label = hat.label,
+                    selected = cfg.hatStyle == hat,
+                    thumbnail = state.thumbnails[path],
+                    onClick = { vm.updateHatStyle(hat) },
                 )
             }
         }
@@ -386,32 +453,26 @@ private fun StardewPreviewStage(
 }
 
 @Composable
-private fun MissingParchmentNotice(fileName: String, modifier: Modifier = Modifier) {
-    StardewPanel(
-        modifier = modifier,
-        backgroundColor = StardewColors.Parchment,
-        outerWidth = 2.dp,
-        bevelWidth = 2.dp,
-        contentPadding = PaddingValues(10.dp),
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Text(
-                text = "CHƯA CÓ NGOẠI HÌNH NÀY",
-                fontFamily = PixelDisplayFont,
-                fontSize = 9.sp,
-                color = StardewColors.BrickRed,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                text = fileName,
-                fontFamily = PixelBodyFont,
-                fontSize = 15.sp,
-                color = StardewColors.InkCoffee,
-                textAlign = TextAlign.Center,
-            )
+private fun <T> GridRows(
+    items: List<T>,
+    columns: Int,
+    itemContent: @Composable (T) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        items.chunked(columns).forEach { rowItems ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                rowItems.forEach { item ->
+                    Box(modifier = Modifier.weight(1f)) {
+                        itemContent(item)
+                    }
+                }
+                repeat(columns - rowItems.size) {
+                    Spacer(Modifier.weight(1f))
+                }
+            }
         }
     }
 }

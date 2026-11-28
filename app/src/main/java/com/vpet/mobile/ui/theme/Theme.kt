@@ -13,52 +13,41 @@ import androidx.compose.ui.unit.sp
 import com.vpet.mobile.R
 
 /**
- * Fixed 16-bit Stardew Valley / Cozy RPG color palette.
+ * Fixed 16-bit Stardew Valley / Cozy RPG color palette for Modular Paper Doll Creator.
  */
 object StardewColors {
-    // Outer backgrounds
     val OuterWood = Color(0xFF2E221B)
-    val OuterMoss = Color(0xFF2E221B)
 
-    // Parchment panels
-    val Parchment = Color(0xFFF5D7A1)
-    val ParchmentRecessed = Color(0xFFE4BE80)
-    val ParchmentLight = Color(0xFFFCE7BE)
+    // Warm Parchment surfaces
+    val Parchment = Color(0xFFF6E2B3)
+    val ParchmentRecessed = Color(0xFFE8C688)
+    val ParchmentLight = Color(0xFFFFF1CE)
 
-    // 3-layer wooden bevel borders
-    val WoodBorderOuter = Color(0xFF4A2511)
-    val WoodHighlight = Color(0xFFC97D42)
-    val WoodMid = Color(0xFFB86F39)
-    val WoodShadow = Color(0xFF7A3E1D)
-    val WoodPlaque = Color(0xFF9C592B)
+    // 3-layer wooden bevel borders (#5C2C16 outer -> #D98A4E highlight -> #8C4724 shadow)
+    val WoodBorderOuter = Color(0xFF5C2C16)
+    val WoodHighlight = Color(0xFFD98A4E)
+    val WoodShadow = Color(0xFF8C4724)
+    val WoodPlaque = Color(0xFFA65A2A)
 
     // Typography
     val InkCoffee = Color(0xFF3B1E0E)
     val InkMuted = Color(0xFF6B3E23)
-    val InkLight = Color(0xFFFFF5DF)
+    val InkLight = Color(0xFFFFF6E0)
 
-    // Accents & Active states
+    // Accents
     val BrickRed = Color(0xFFC84B31)
     val BrickRedHighlight = Color(0xFFE37056)
     val BrickRedShadow = Color(0xFF8C2D19)
-
     val GoldenStraw = Color(0xFFF4A261)
     val GoldenBright = Color(0xFFFFE066)
-
-    // Forest Green action button
     val ForestGreen = Color(0xFF4A7C59)
     val ForestGreenHighlight = Color(0xFF6FA87F)
     val ForestGreenShadow = Color(0xFF2E5238)
 
-    // Sky & Grass pedestal for Preview
+    // Cozy preview sky
     val SkyTop = Color(0xFF87CEEB)
     val SkyBottom = Color(0xFFA8D5BA)
     val CloudWhite = Color(0xFFEFF9FF)
-    val GrassTop = Color(0xFF5DA954)
-    val GrassHighlight = Color(0xFF82CA6E)
-    val GrassShadow = Color(0xFF3F7A39)
-    val DirtBase = Color(0xFF8B5A2B)
-    val DirtDark = Color(0xFF5E3A19)
 }
 
 val PixelBodyFont = FontFamily(
@@ -74,60 +63,11 @@ val PixelDisplayFont = FontFamily(
 )
 
 private val StardewTypography = Typography(
-    titleLarge = TextStyle(
-        fontFamily = PixelBodyFont,
-        fontSize = 26.sp,
-        lineHeight = 28.sp,
-        color = StardewColors.InkCoffee,
-    ),
-    titleMedium = TextStyle(
-        fontFamily = PixelBodyFont,
-        fontSize = 22.sp,
-        lineHeight = 24.sp,
-        color = StardewColors.InkCoffee,
-    ),
-    titleSmall = TextStyle(
-        fontFamily = PixelBodyFont,
-        fontSize = 19.sp,
-        lineHeight = 21.sp,
-        color = StardewColors.InkCoffee,
-    ),
-    bodyLarge = TextStyle(
-        fontFamily = PixelBodyFont,
-        fontSize = 20.sp,
-        lineHeight = 22.sp,
-        color = StardewColors.InkCoffee,
-    ),
-    bodyMedium = TextStyle(
-        fontFamily = PixelBodyFont,
-        fontSize = 18.sp,
-        lineHeight = 20.sp,
-        color = StardewColors.InkCoffee,
-    ),
-    bodySmall = TextStyle(
-        fontFamily = PixelBodyFont,
-        fontSize = 16.sp,
-        lineHeight = 18.sp,
-        color = StardewColors.InkMuted,
-    ),
-    labelLarge = TextStyle(
-        fontFamily = PixelBodyFont,
-        fontSize = 19.sp,
-        lineHeight = 20.sp,
-        color = StardewColors.InkCoffee,
-    ),
-    labelMedium = TextStyle(
-        fontFamily = PixelBodyFont,
-        fontSize = 17.sp,
-        lineHeight = 18.sp,
-        color = StardewColors.InkCoffee,
-    ),
-    labelSmall = TextStyle(
-        fontFamily = PixelBodyFont,
-        fontSize = 15.sp,
-        lineHeight = 16.sp,
-        color = StardewColors.InkMuted,
-    ),
+    titleMedium = TextStyle(fontFamily = PixelBodyFont, fontSize = 21.sp, color = StardewColors.InkCoffee),
+    bodyMedium = TextStyle(fontFamily = PixelBodyFont, fontSize = 18.sp, color = StardewColors.InkCoffee),
+    labelLarge = TextStyle(fontFamily = PixelBodyFont, fontSize = 18.sp, color = StardewColors.InkCoffee),
+    labelMedium = TextStyle(fontFamily = PixelBodyFont, fontSize = 16.sp, color = StardewColors.InkCoffee),
+    labelSmall = TextStyle(fontFamily = PixelBodyFont, fontSize = 14.sp, color = StardewColors.InkMuted),
 )
 
 private val StardewColorScheme = lightColorScheme(
@@ -135,7 +75,7 @@ private val StardewColorScheme = lightColorScheme(
     onPrimary = StardewColors.InkLight,
     secondary = StardewColors.ForestGreen,
     onSecondary = StardewColors.InkLight,
-    background = StardewColors.OuterMoss,
+    background = StardewColors.OuterWood,
     onBackground = StardewColors.InkCoffee,
     surface = StardewColors.Parchment,
     onSurface = StardewColors.InkCoffee,

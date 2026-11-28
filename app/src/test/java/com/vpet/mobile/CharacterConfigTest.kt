@@ -2,34 +2,55 @@ package com.vpet.mobile
 
 import com.vpet.mobile.model.AnimType
 import com.vpet.mobile.model.BodyType
-import com.vpet.mobile.model.CharacterConfig
+import com.vpet.mobile.model.BottomStyle
+import com.vpet.mobile.model.FaceType
 import com.vpet.mobile.model.Gender
+import com.vpet.mobile.model.GlassStyle
+import com.vpet.mobile.model.HairColor
 import com.vpet.mobile.model.HairStyle
+import com.vpet.mobile.model.HatStyle
+import com.vpet.mobile.model.ModularCharacterConfig
+import com.vpet.mobile.model.ShoeStyle
 import com.vpet.mobile.model.SkinTone
+import com.vpet.mobile.model.TopStyle
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class CharacterConfigTest {
     @Test
-    fun spritesheetFileNameMatchesVperConvention() {
-        val config = CharacterConfig(
+    fun modularLayerPathsFollow8LayerOrder() {
+        val cfg = ModularCharacterConfig(
             bodyType = BodyType.STANDARD,
             gender = Gender.FEMALE,
-            hairStyle = HairStyle.LONG,
             skinTone = SkinTone.LIGHT,
-            animType = AnimType.IDLE,
+            faceType = FaceType.ROUND,
+            shoeStyle = ShoeStyle.SNEAKERS,
+            bottomStyle = BottomStyle.PLEATED_SKIRT,
+            topStyle = TopStyle.HOODIE,
+            hairStyle = HairStyle.TWINTAILS,
+            hairColor = HairColor.BROWN,
+            glassStyle = GlassStyle.ROUND_GLASSES,
+            hatStyle = HatStyle.STRAW_HAT,
         )
-        assertEquals("standard_female_long_light_idle.png", config.spritesheetFileName())
-        assertEquals("standard_female_long_light_blink.png", config.spritesheetFileName(AnimType.BLINK))
-        assertEquals("standard_female_long_light_happy.png", config.spritesheetFileName(AnimType.HAPPY))
 
-        val maleTalk = CharacterConfig(
-            bodyType = BodyType.STANDARD,
-            gender = Gender.MALE,
-            hairStyle = HairStyle.SHORT,
-            skinTone = SkinTone.DARK,
-            animType = AnimType.TALK,
+        val paths = cfg.modularLayerPaths(AnimType.SLEEP)
+        assertEquals(8, paths.size)
+        assertEquals("modular/standard/01_body/female_light_sleep.png", paths[0])
+        assertEquals("modular/standard/02_face/round_light_sleep.png", paths[1])
+        assertEquals("modular/standard/03_shoes/sneakers_sleep.png", paths[2])
+        assertEquals("modular/standard/04_bottoms/pleated_skirt_sleep.png", paths[3])
+        assertEquals("modular/standard/05_tops/hoodie_sleep.png", paths[4])
+        assertEquals("modular/standard/06_hair/twintails_brown_sleep.png", paths[5])
+        assertEquals("modular/standard/07_glasses/round_glasses_sleep.png", paths[6])
+        assertEquals("modular/standard/08_hats/straw_hat_sleep.png", paths[7])
+    }
+
+    @Test
+    fun optionalAccessoriesOmittedWhenNone() {
+        val cfg = ModularCharacterConfig(
+            glassStyle = GlassStyle.NONE,
+            hatStyle = HatStyle.NONE,
         )
-        assertEquals("standard_male_short_dark_talk.png", maleTalk.spritesheetFileName())
+        assertEquals(6, cfg.modularLayerPaths(AnimType.IDLE).size)
     }
 }
