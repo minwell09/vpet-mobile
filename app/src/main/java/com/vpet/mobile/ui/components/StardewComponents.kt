@@ -29,7 +29,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -37,6 +36,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.vpet.mobile.model.AtlasThumbnail
 import com.vpet.mobile.ui.theme.PixelBodyFont
 import com.vpet.mobile.ui.theme.StardewColors
 
@@ -209,7 +209,7 @@ fun StardewWardrobeTile(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
-    thumbnail: ImageBitmap? = null,
+    thumbnail: AtlasThumbnail? = null,
     swatchColor: Color? = null,
     modifier: Modifier = Modifier,
 ) {
@@ -244,7 +244,9 @@ fun StardewWardrobeTile(
                 if (thumbnail != null) {
                     Canvas(modifier = Modifier.size(44.dp)) {
                         drawImage(
-                            image = thumbnail,
+                            image = thumbnail.atlasBitmap,
+                            srcOffset = IntOffset(thumbnail.x, thumbnail.y),
+                            srcSize = IntSize(thumbnail.frameWidth, thumbnail.frameHeight),
                             dstOffset = IntOffset.Zero,
                             dstSize = IntSize(size.width.toInt(), size.height.toInt()),
                             filterQuality = FilterQuality.None,

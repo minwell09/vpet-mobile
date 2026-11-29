@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.vpet.mobile.model.AnimType
+import com.vpet.mobile.model.LayerSlot
 import com.vpet.mobile.model.ModularRenderBundle
 import com.vpet.mobile.ui.theme.StardewColors
 import kotlinx.coroutines.delay
@@ -123,14 +124,24 @@ fun ModularCharacterCanvas(
             )
         }
 
-        // Draw all active modular layers from 01_body -> 08_hats in exact z-order
+        // Draw all active modular layers from 01_body -> 09_props with zero-allocation atlas cropping
         val drawLayers: DrawScope.() -> Unit = {
             for (layer in bundle.layers) {
                 if (layer.frameCount <= 0) continue
+                // Wakeup rule: hide glasses & hats during frames 0..1, reveal again on frames 2..5
+                if (activeAnim == AnimType.WAKEUP &&
+                    currentFrame in 0..1 &&
+                    (layer.slot == LayerSlot.GLASSES || layer.slot == LayerSlot.HATS)
+                ) {
+                    continue
+                }
                 val frameIdx = currentFrame.coerceIn(0, layer.frameCount - 1)
-                val frameBitmap = layer.frames[frameIdx]
+                val srcX = layer.rect.x + frameIdx * layer.frameWidth
+                val srcY = layer.rect.y
                 drawImage(
-                    image = frameBitmap,
+                    image = layer.atlasBitmap,
+                    srcOffset = IntOffset(srcX, srcY),
+                    srcSize = IntSize(layer.frameWidth, layer.frameHeight),
                     dstOffset = IntOffset(spriteLeft, spriteTop),
                     dstSize = IntSize(dstW, dstH),
                     filterQuality = FilterQuality.None,

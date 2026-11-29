@@ -1,8 +1,6 @@
 package com.vpet.mobile.model
 
-import android.graphics.Bitmap
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import org.json.JSONObject
 
 enum class BodyType(val key: String, val label: String) {
@@ -75,7 +73,12 @@ enum class HatStyle(val key: String, val label: String) {
     STRAW_HAT("straw_hat", "Mũ rơm"),
 }
 
-enum class AnimType(val key: String, val label: String, val defaultFps: Int) {
+enum class AnimType(
+    val key: String,
+    val label: String,
+    val defaultFps: Int,
+    val isLifestyle: Boolean = false,
+) {
     IDLE("idle", "Idle", 6),
     BLINK("blink", "Blink", 8),
     YAWN("yawn", "Yawn", 6),
@@ -88,9 +91,9 @@ enum class AnimType(val key: String, val label: String, val defaultFps: Int) {
     JUMP("jump", "Jump", 10),
     CLIMB("climb", "Climb", 8),
     DRAGGED("dragged", "Dragged", 10),
-    WORK("work", "Work", 6),
-    EAT("eat", "Eat", 6),
-    CHILL("chill", "Chill", 6),
+    WORK("work", "Work", 6, isLifestyle = true),
+    EAT("eat", "Eat", 6, isLifestyle = true),
+    CHILL("chill", "Chill", 6, isLifestyle = true),
 }
 
 enum class PropStyle(
@@ -106,6 +109,18 @@ enum class PropStyle(
     GAME_CONSOLE("game_console", "Máy game", AnimType.CHILL),
 }
 
+enum class LayerSlot(val folder: String) {
+    BODY("01_body"),
+    FACE("02_face"),
+    SHOES("03_shoes"),
+    BOTTOMS("04_bottoms"),
+    TOPS("05_tops"),
+    HAIR("06_hair"),
+    GLASSES("07_glasses"),
+    HATS("08_hats"),
+    PROPS("09_props"),
+}
+
 enum class WardrobeTab(val label: String, val icon: String) {
     BODY_SKIN("Cơ thể & Da", "☺"),
     FACE("Khuôn mặt", "◕"),
@@ -117,6 +132,12 @@ enum class WardrobeTab(val label: String, val icon: String) {
     HATS("Mũ", "🎩"),
     PROPS("Đạo cụ", "🎒"),
 }
+
+data class AtlasLayerSpec(
+    val slot: LayerSlot,
+    val packName: String,
+    val entryKey: String,
+)
 
 data class ModularCharacterConfig(
     val bodyType: BodyType = BodyType.STANDARD,
@@ -153,28 +174,31 @@ data class ModularCharacterConfig(
     }
 
     /**
-     * Ordered 9-layer modular spritesheet asset paths under `assets/modular/{body}/`
-     * from bottom (`01_body`) to top (`09_props`).
+     * Ordered 9-layer Texture Atlas lookup specs from bottom (`01_body`) to top (`09_props`):
+     * - 12 base animations route to `base_{chibi|standard|tall}`.
+     * - 3 lifestyle animations (`work`, `eat`, `chill`) route to `lifestyle_{chibi|standard|tall}`.
+     * - Layer 9 (`09_props`) routes to `props_all` with key `{body}/09_props/{prop}_{anim}`.
      */
-    fun modularLayerPaths(anim: AnimType, propOverride: PropStyle? = null): List<String> {
-        val base = "modular/${bodyType.key}"
+    fun atlasLayerSpecs(anim: AnimType, propOverride: PropStyle? = null): List<AtlasLayerSpec> {
+        val bodyKey = bodyType.key
+        val charPack = if (anim.isLifestyle) "lifestyle_$bodyKey" else "base_$bodyKey"
         val a = anim.key
         val activeProp = resolveActiveProp(anim, propOverride)
         return buildList {
-            add("$base/01_body/${gender.key}_${skinTone.key}_$a.png")
-            add("$base/02_face/${faceType.key}_${skinTone.key}_$a.png")
-            add("$base/03_shoes/${shoeStyle.key}_$a.png")
-            add("$base/04_bottoms/${bottomStyle.key}_$a.png")
-            add("$base/05_tops/${topStyle.key}_$a.png")
-            add("$base/06_hair/${hairStyle.key}_${hairColor.key}_$a.png")
+            add(AtlasLayerSpec(LayerSlot.BODY, charPack, "01_body/${gender.key}_${skinTone.key}_$a"))
+            add(AtlasLayerSpec(LayerSlot.FACE, charPack, "02_face/${faceType.key}_${skinTone.key}_$a"))
+            add(AtlasLayerSpec(LayerSlot.SHOES, charPack, "03_shoes/${shoeStyle.key}_$a"))
+            add(AtlasLayerSpec(LayerSlot.BOTTOMS, charPack, "04_bottoms/${bottomStyle.key}_$a"))
+            add(AtlasLayerSpec(LayerSlot.TOPS, charPack, "05_tops/${topStyle.key}_$a"))
+            add(AtlasLayerSpec(LayerSlot.HAIR, charPack, "06_hair/${hairStyle.key}_${hairColor.key}_$a"))
             if (glassStyle != GlassStyle.NONE) {
-                add("$base/07_glasses/${glassStyle.key}_$a.png")
+                add(AtlasLayerSpec(LayerSlot.GLASSES, charPack, "07_glasses/${glassStyle.key}_$a"))
             }
             if (hatStyle != HatStyle.NONE) {
-                add("$base/08_hats/${hatStyle.key}_$a.png")
+                add(AtlasLayerSpec(LayerSlot.HATS, charPack, "08_hats/${hatStyle.key}_$a"))
             }
             if (activeProp != PropStyle.NONE) {
-                add("$base/09_props/${activeProp.key}_$a.png")
+                add(AtlasLayerSpec(LayerSlot.PROPS, PROPS_ATLAS_PACK, "$bodyKey/09_props/${activeProp.key}_$a"))
             }
         }
     }
@@ -195,6 +219,8 @@ data class ModularCharacterConfig(
     }.toString()
 
     companion object {
+        const val PROPS_ATLAS_PACK = "props_all"
+
         fun fromJsonString(raw: String?): ModularCharacterConfig {
             if (raw.isNullOrBlank()) return ModularCharacterConfig()
             return try {
@@ -220,26 +246,41 @@ data class ModularCharacterConfig(
     }
 }
 
-class SpriteStrip(
-    val assetPath: String,
-    val bitmaps: List<Bitmap>,
-    val frameWidth: Int,
-    val frameHeight: Int,
+data class AtlasFrameRect(
+    val x: Int,
+    val y: Int,
+    val w: Int,
+    val h: Int,
+    val frames: Int,
 ) {
-    val frames: List<ImageBitmap> = bitmaps.map { it.asImageBitmap() }
-    val frameCount: Int get() = frames.size
-
-    fun recycle() {
-        bitmaps.forEach { bmp ->
-            if (!bmp.isRecycled) bmp.recycle()
-        }
-    }
+    val frameWidth: Int get() = if (frames > 0) (w / frames).coerceAtLeast(1) else 48
+    val frameHeight: Int get() = h.coerceAtLeast(1)
 }
 
+data class AtlasLayerDrawable(
+    val slot: LayerSlot,
+    val packName: String,
+    val entryKey: String,
+    val atlasBitmap: ImageBitmap,
+    val rect: AtlasFrameRect,
+) {
+    val frameCount: Int get() = rect.frames.coerceAtLeast(1)
+    val frameWidth: Int get() = rect.frameWidth
+    val frameHeight: Int get() = rect.frameHeight
+}
+
+data class AtlasThumbnail(
+    val atlasBitmap: ImageBitmap,
+    val x: Int,
+    val y: Int,
+    val frameWidth: Int = 48,
+    val frameHeight: Int = 48,
+)
+
 data class ModularRenderBundle(
-    val layers: List<SpriteStrip>,
+    val layers: List<AtlasLayerDrawable>,
     val frameCount: Int,
     val frameWidth: Int,
     val frameHeight: Int,
-    val isModularMode: Boolean,
+    val isModularMode: Boolean = true,
 )

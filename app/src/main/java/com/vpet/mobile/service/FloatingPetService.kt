@@ -44,8 +44,8 @@ import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.vpet.mobile.MainActivity
+import com.vpet.mobile.data.AtlasSpriteRepository
 import com.vpet.mobile.data.CharacterPreferencesStore
-import com.vpet.mobile.data.SpriteRepository
 import com.vpet.mobile.engine.ModularCharacterCanvas
 import com.vpet.mobile.model.AnimType
 import com.vpet.mobile.model.ModularCharacterConfig
@@ -230,7 +230,7 @@ class FloatingPetService : Service() {
 
     private lateinit var windowManager: WindowManager
     private lateinit var powerManager: PowerManager
-    private lateinit var spriteRepo: SpriteRepository
+    private lateinit var spriteRepo: AtlasSpriteRepository
     private lateinit var prefsStore: CharacterPreferencesStore
 
     private val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
@@ -263,7 +263,7 @@ class FloatingPetService : Service() {
         super.onCreate()
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         powerManager = getSystemService(POWER_SERVICE) as PowerManager
-        spriteRepo = SpriteRepository(applicationContext)
+        spriteRepo = AtlasSpriteRepository(applicationContext)
         prefsStore = CharacterPreferencesStore(applicationContext)
         lastInteractionMs = SystemClock.elapsedRealtime()
         createNotificationChannel()

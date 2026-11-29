@@ -1,12 +1,12 @@
 package com.vpet.mobile.viewmodel
 
 import android.app.Application
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.vpet.mobile.data.AtlasSpriteRepository
 import com.vpet.mobile.data.CharacterPreferencesStore
-import com.vpet.mobile.data.SpriteRepository
 import com.vpet.mobile.model.AnimType
+import com.vpet.mobile.model.AtlasThumbnail
 import com.vpet.mobile.model.BodyType
 import com.vpet.mobile.model.BottomStyle
 import com.vpet.mobile.model.FaceType
@@ -40,12 +40,12 @@ data class CharacterUiState(
     val reactionBadge: String? = null,
     val renderBundle: ModularRenderBundle? = null,
     val isLoading: Boolean = true,
-    val thumbnails: Map<String, ImageBitmap> = emptyMap(),
+    val thumbnails: Map<String, AtlasThumbnail> = emptyMap(),
 )
 
 class CharacterViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val spriteRepo = SpriteRepository(application.applicationContext)
+    private val spriteRepo = AtlasSpriteRepository(application.applicationContext)
     private val prefsStore = CharacterPreferencesStore(application.applicationContext)
 
     private val _uiState = MutableStateFlow(CharacterUiState())
@@ -206,28 +206,31 @@ class CharacterViewModel(application: Application) : AndroidViewModel(applicatio
     private fun preloadTabThumbnails(tab: WardrobeTab) {
         val cfg = _uiState.value.config
         val body = cfg.bodyType.key
-        val paths = when (tab) {
+        val basePack = "base_$body"
+        val requests: List<Pair<String, String>> = when (tab) {
             WardrobeTab.BODY_SKIN -> SkinTone.entries.map {
-                "modular/$body/01_body/${cfg.gender.key}_${it.key}_idle.png"
+                basePack to "01_body/${cfg.gender.key}_${it.key}_idle"
             } + BodyType.entries.map {
-                "modular/${it.key}/01_body/${cfg.gender.key}_${cfg.skinTone.key}_idle.png"
+                "base_${it.key}" to "01_body/${cfg.gender.key}_${cfg.skinTone.key}_idle"
             }
-            WardrobeTab.FACE -> FaceType.entries.map { "modular/$body/02_face/${it.key}_${cfg.skinTone.key}_idle.png" }
-            WardrobeTab.HAIR -> HairStyle.entries.map { "modular/$body/06_hair/${it.key}_${cfg.hairColor.key}_idle.png" }
-            WardrobeTab.TOPS -> TopStyle.entries.map { "modular/$body/05_tops/${it.key}_idle.png" }
-            WardrobeTab.BOTTOMS -> BottomStyle.entries.map { "modular/$body/04_bottoms/${it.key}_idle.png" }
-            WardrobeTab.SHOES -> ShoeStyle.entries.map { "modular/$body/03_shoes/${it.key}_idle.png" }
-            WardrobeTab.GLASSES -> GlassStyle.entries.filter { it != GlassStyle.NONE }.map { "modular/$body/07_glasses/${it.key}_idle.png" }
-            WardrobeTab.HATS -> HatStyle.entries.filter { it != HatStyle.NONE }.map { "modular/$body/08_hats/${it.key}_idle.png" }
+            WardrobeTab.FACE -> FaceType.entries.map { basePack to "02_face/${it.key}_${cfg.skinTone.key}_idle" }
+            WardrobeTab.HAIR -> HairStyle.entries.map { basePack to "06_hair/${it.key}_${cfg.hairColor.key}_idle" }
+            WardrobeTab.TOPS -> TopStyle.entries.map { basePack to "05_tops/${it.key}_idle" }
+            WardrobeTab.BOTTOMS -> BottomStyle.entries.map { basePack to "04_bottoms/${it.key}_idle" }
+            WardrobeTab.SHOES -> ShoeStyle.entries.map { basePack to "03_shoes/${it.key}_idle" }
+            WardrobeTab.GLASSES -> GlassStyle.entries.filter { it != GlassStyle.NONE }.map { basePack to "07_glasses/${it.key}_idle" }
+            WardrobeTab.HATS -> HatStyle.entries.filter { it != HatStyle.NONE }.map { basePack to "08_hats/${it.key}_idle" }
             WardrobeTab.PROPS -> PropStyle.entries.mapNotNull { prop ->
-                prop.compatibleAnim?.let { anim -> "modular/$body/09_props/${prop.key}_${anim.key}.png" }
+                prop.compatibleAnim?.let { anim ->
+                    ModularCharacterConfig.PROPS_ATLAS_PACK to "$body/09_props/${prop.key}_${anim.key}"
+                }
             }
         }
         viewModelScope.launch {
-            val loaded = mutableMapOf<String, ImageBitmap>()
-            for (path in paths) {
-                val bmp = spriteRepo.loadThumbnail(path)
-                if (bmp != null) loaded[path] = bmp
+            val loaded = mutableMapOf<String, AtlasThumbnail>()
+            for ((packName, entryKey) in requests) {
+                val thumb = spriteRepo.loadThumbnail(packName, entryKey)
+                if (thumb != null) loaded["$packName:$entryKey"] = thumb
             }
             if (loaded.isNotEmpty()) {
                 _uiState.update { cur -> cur.copy(thumbnails = cur.thumbnails + loaded) }

@@ -1,0 +1,72 @@
+{
+  "version": "2.1",
+  "build_time": "2026-11-29T09:15:13.096267+00:00",
+  "changed_files": [
+    "lifestyle_chibi.json",
+    "lifestyle_chibi.png",
+    "lifestyle_standard.json",
+    "lifestyle_standard.png",
+    "lifestyle_tall.json",
+    "lifestyle_tall.png",
+    "props_all.json",
+    "props_all.png"
+  ],
+  "files": {
+    "base_chibi.json": {
+      "sha256": "e659f6b020e106fb9f7e6dd249f656504a4d03633ce74d534ec4840cca47224c",
+      "bytes": 36709
+    },
+    "base_chibi.png": {
+      "sha256": "228d05362cdc0b95f8b16bb87d0a6d315088ec45aa85d5f2f796564c3653085e",
+      "bytes": 81761
+    },
+    "base_standard.json": {
+      "sha256": "761fb2a2db6e83d1f81b136c316e67ce13e6c7164f8d5b0c721ff23ee2b4692b",
+      "bytes": 36705
+    },
+    "base_standard.png": {
+      "sha256": "5d81c99a981025b066ca01f5aa0a846735748be825d5b3894d19dd8b01cc57e1",
+      "bytes": 86836
+    },
+    "base_tall.json": {
+      "sha256": "e2d907bc8276347784c10471164d7377ced4fb476c9b1595efc7e2de3864e759",
+      "bytes": 36699
+    },
+    "base_tall.png": {
+      "sha256": "f2bcd52ec5f172313b0bfeb177c80c5c318262984232d652c35f652fa4406d83",
+      "bytes": 87086
+    },
+    "lifestyle_chibi.json": {
+      "sha256": "0b152ce1917d07893e8acd4761a126fbd8b948b34825da72f2f33405854927af",
+      "bytes": 9005
+    },
+    "lifestyle_chibi.png": {
+      "sha256": "f1e4ea17a65a6019b3d0beb0395b532b07ec81546cc53945c4eda288ebeec708",
+      "bytes": 25055
+    },
+    "lifestyle_standard.json": {
+      "sha256": "2124bfd6ab9c1fb8e839dbc66f4820ed3f19a69e203ad97c4943945ac26dff37",
+      "bytes": 9005
+    },
+    "lifestyle_standard.png": {
+      "sha256": "6ba745e4c7b7780ba69a3fb859649daaa526cc54a66504701f49e822041f6161",
+      "bytes": 26359
+    },
+    "lifestyle_tall.json": {
+      "sha256": "0c0edad735a12eb5681689fde1683580b2315d4794d0ec9df8d956e18695366c",
+      "bytes": 9005
+    },
+    "lifestyle_tall.png": {
+      "sha256": "845d7519d0984b3eb64da796df8f20ddc8e542edc335967ce0ba2e37d864e763",
+      "bytes": 26732
+    },
+    "props_all.json": {
+      "sha256": "7b5772428357ef621ef039ae6c555f8754ad4bef2846bf491fb48f999768902c",
+      "bytes": 1144
+    },
+    "props_all.png": {
+      "sha256": "890f74f64ecea3fd9f68303048d1a796a2458fdcc6963f2c5be14135e5262fb0",
+      "bytes": 2384
+    }
+  }
+}

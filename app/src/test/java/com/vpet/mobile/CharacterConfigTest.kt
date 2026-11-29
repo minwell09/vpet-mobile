@@ -9,17 +9,20 @@ import com.vpet.mobile.model.GlassStyle
 import com.vpet.mobile.model.HairColor
 import com.vpet.mobile.model.HairStyle
 import com.vpet.mobile.model.HatStyle
+import com.vpet.mobile.model.LayerSlot
 import com.vpet.mobile.model.ModularCharacterConfig
 import com.vpet.mobile.model.PropStyle
 import com.vpet.mobile.model.ShoeStyle
 import com.vpet.mobile.model.SkinTone
 import com.vpet.mobile.model.TopStyle
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class CharacterConfigTest {
     @Test
-    fun modularLayerPathsFollow8LayerOrder() {
+    fun baseAtlasSpecsFollow8LayerOrder() {
         val cfg = ModularCharacterConfig(
             bodyType = BodyType.STANDARD,
             gender = Gender.FEMALE,
@@ -34,20 +37,21 @@ class CharacterConfigTest {
             hatStyle = HatStyle.STRAW_HAT,
         )
 
-        val paths = cfg.modularLayerPaths(AnimType.SLEEP)
-        assertEquals(8, paths.size)
-        assertEquals("modular/standard/01_body/female_light_sleep.png", paths[0])
-        assertEquals("modular/standard/02_face/round_light_sleep.png", paths[1])
-        assertEquals("modular/standard/03_shoes/sneakers_sleep.png", paths[2])
-        assertEquals("modular/standard/04_bottoms/pleated_skirt_sleep.png", paths[3])
-        assertEquals("modular/standard/05_tops/hoodie_sleep.png", paths[4])
-        assertEquals("modular/standard/06_hair/twintails_brown_sleep.png", paths[5])
-        assertEquals("modular/standard/07_glasses/round_glasses_sleep.png", paths[6])
-        assertEquals("modular/standard/08_hats/straw_hat_sleep.png", paths[7])
+        val specs = cfg.atlasLayerSpecs(AnimType.SLEEP)
+        assertEquals(8, specs.size)
+        assertTrue(specs.all { it.packName == "base_standard" })
+        assertEquals("01_body/female_light_sleep", specs[0].entryKey)
+        assertEquals("02_face/round_light_sleep", specs[1].entryKey)
+        assertEquals("03_shoes/sneakers_sleep", specs[2].entryKey)
+        assertEquals("04_bottoms/pleated_skirt_sleep", specs[3].entryKey)
+        assertEquals("05_tops/hoodie_sleep", specs[4].entryKey)
+        assertEquals("06_hair/twintails_brown_sleep", specs[5].entryKey)
+        assertEquals("07_glasses/round_glasses_sleep", specs[6].entryKey)
+        assertEquals("08_hats/straw_hat_sleep", specs[7].entryKey)
     }
 
     @Test
-    fun allThreeBodyTypesResolvePureModularPaths() {
+    fun allThreeBodyTypesRouteToBaseLifestyleAndPropsAtlases() {
         for (body in BodyType.entries) {
             val cfg = ModularCharacterConfig(
                 bodyType = body,
@@ -55,35 +59,42 @@ class CharacterConfigTest {
                 hatStyle = HatStyle.CAP,
             )
             for (anim in AnimType.entries) {
-                val paths = cfg.modularLayerPaths(anim)
-                val expectedSize = when (anim) {
-                    AnimType.WORK, AnimType.EAT, AnimType.CHILL -> 9
-                    else -> 8
+                val specs = cfg.atlasLayerSpecs(anim)
+                val expectedSize = if (anim.isLifestyle) 9 else 8
+                assertEquals(expectedSize, specs.size)
+
+                val expectedCharPack = if (anim.isLifestyle) "lifestyle_${body.key}" else "base_${body.key}"
+                val charLayers = specs.filter { it.slot != LayerSlot.PROPS }
+                assertTrue(charLayers.all { it.packName == expectedCharPack })
+
+                if (anim.isLifestyle) {
+                    val propLayer = specs.last()
+                    assertEquals(LayerSlot.PROPS, propLayer.slot)
+                    assertEquals("props_all", propLayer.packName)
+                    assertTrue(propLayer.entryKey.startsWith("${body.key}/09_props/"))
                 }
-                assertEquals(expectedSize, paths.size)
-                assertEquals(true, paths.all { it.startsWith("modular/${body.key}/") })
             }
         }
     }
 
     @Test
-    fun ninthPropLayerActivatesForWorkEatChill() {
+    fun ninthPropLayerResolvesExactKeysInPropsAll() {
         val cfg = ModularCharacterConfig(
             bodyType = BodyType.CHIBI,
             glassStyle = GlassStyle.ROUND_GLASSES,
             hatStyle = HatStyle.CAP,
         )
         assertEquals(
-            "modular/chibi/09_props/desk_laptop_work.png",
-            cfg.modularLayerPaths(AnimType.WORK).last(),
+            "chibi/09_props/desk_laptop_work",
+            cfg.atlasLayerSpecs(AnimType.WORK).last().entryKey,
         )
         assertEquals(
-            "modular/chibi/09_props/drink_boba_eat.png",
-            cfg.modularLayerPaths(AnimType.EAT, propOverride = PropStyle.DRINK_BOBA).last(),
+            "chibi/09_props/drink_boba_eat",
+            cfg.atlasLayerSpecs(AnimType.EAT, propOverride = PropStyle.DRINK_BOBA).last().entryKey,
         )
         assertEquals(
-            "modular/chibi/09_props/game_console_chill.png",
-            cfg.modularLayerPaths(AnimType.CHILL).last(),
+            "chibi/09_props/game_console_chill",
+            cfg.atlasLayerSpecs(AnimType.CHILL).last().entryKey,
         )
     }
 
@@ -93,6 +104,33 @@ class CharacterConfigTest {
             glassStyle = GlassStyle.NONE,
             hatStyle = HatStyle.NONE,
         )
-        assertEquals(6, cfg.modularLayerPaths(AnimType.IDLE).size)
+        assertEquals(6, cfg.atlasLayerSpecs(AnimType.IDLE).size)
+    }
+
+    @Test
+    fun allGeneratedAtlasKeysExistInDistJsonAssets() {
+        val distDir = File("src/main/assets/dist")
+        assertTrue("Expected assets/dist directory at ${distDir.absolutePath}", distDir.isDirectory)
+
+        val jsonCache = mutableMapOf<String, String>()
+        fun packJson(packName: String): String =
+            jsonCache.getOrPut(packName) { File(distDir, "$packName.json").readText() }
+
+        for (body in BodyType.entries) {
+            val cfg = ModularCharacterConfig(
+                bodyType = body,
+                glassStyle = GlassStyle.ROUND_GLASSES,
+                hatStyle = HatStyle.STRAW_HAT,
+            )
+            for (anim in AnimType.entries) {
+                for (spec in cfg.atlasLayerSpecs(anim)) {
+                    val raw = packJson(spec.packName)
+                    assertTrue(
+                        "Missing key '${spec.entryKey}' in ${spec.packName}.json",
+                        raw.contains("\"${spec.entryKey}\":"),
+                    )
+                }
+            }
+        }
     }
 }

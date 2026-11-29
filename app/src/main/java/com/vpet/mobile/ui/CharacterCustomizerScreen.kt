@@ -42,6 +42,7 @@ import com.vpet.mobile.model.GlassStyle
 import com.vpet.mobile.model.HairColor
 import com.vpet.mobile.model.HairStyle
 import com.vpet.mobile.model.HatStyle
+import com.vpet.mobile.model.ModularCharacterConfig
 import com.vpet.mobile.model.PropStyle
 import com.vpet.mobile.model.ShoeStyle
 import com.vpet.mobile.model.SkinTone
@@ -382,27 +383,28 @@ private fun WardrobeTabContent(
 ) {
     val cfg = state.config
     val body = cfg.bodyType.key
+    val basePack = "base_$body"
 
     when (state.selectedTab) {
         WardrobeTab.BODY_SKIN -> {
             StardewSectionHeader("Màu da")
             GridRows(items = SkinTone.entries, columns = 3) { skin ->
-                val path = "modular/$body/01_body/${cfg.gender.key}_${skin.key}_idle.png"
+                val thumbKey = "$basePack:01_body/${cfg.gender.key}_${skin.key}_idle"
                 StardewWardrobeTile(
                     label = skin.label,
                     selected = cfg.skinTone == skin,
-                    thumbnail = state.thumbnails[path],
+                    thumbnail = state.thumbnails[thumbKey],
                     swatchColor = Color(skin.swatchColor),
                     onClick = { vm.updateSkinTone(skin) },
                 )
             }
             StardewSectionHeader("Dáng người")
             GridRows(items = BodyType.entries, columns = 3) { b ->
-                val path = "modular/${b.key}/01_body/${cfg.gender.key}_${cfg.skinTone.key}_idle.png"
+                val thumbKey = "base_${b.key}:01_body/${cfg.gender.key}_${cfg.skinTone.key}_idle"
                 StardewWardrobeTile(
                     label = b.label,
                     selected = cfg.bodyType == b,
-                    thumbnail = state.thumbnails[path],
+                    thumbnail = state.thumbnails[thumbKey],
                     onClick = { vm.updateBodyType(b) },
                 )
             }
@@ -411,11 +413,11 @@ private fun WardrobeTabContent(
         WardrobeTab.FACE -> {
             StardewSectionHeader("Khuôn mặt")
             GridRows(items = FaceType.entries, columns = 3) { face ->
-                val path = "modular/$body/02_face/${face.key}_${cfg.skinTone.key}_idle.png"
+                val thumbKey = "$basePack:02_face/${face.key}_${cfg.skinTone.key}_idle"
                 StardewWardrobeTile(
                     label = face.label,
                     selected = cfg.faceType == face,
-                    thumbnail = state.thumbnails[path],
+                    thumbnail = state.thumbnails[thumbKey],
                     onClick = { vm.updateFaceType(face) },
                 )
             }
@@ -433,11 +435,11 @@ private fun WardrobeTabContent(
             }
             StardewSectionHeader("Kiểu tóc")
             GridRows(items = HairStyle.entries, columns = 3) { hair ->
-                val path = "modular/$body/06_hair/${hair.key}_${cfg.hairColor.key}_idle.png"
+                val thumbKey = "$basePack:06_hair/${hair.key}_${cfg.hairColor.key}_idle"
                 StardewWardrobeTile(
                     label = hair.label,
                     selected = cfg.hairStyle == hair,
-                    thumbnail = state.thumbnails[path],
+                    thumbnail = state.thumbnails[thumbKey],
                     onClick = { vm.updateHairStyle(hair) },
                 )
             }
@@ -446,11 +448,11 @@ private fun WardrobeTabContent(
         WardrobeTab.TOPS -> {
             StardewSectionHeader("Áo")
             GridRows(items = TopStyle.entries, columns = 3) { top ->
-                val path = "modular/$body/05_tops/${top.key}_idle.png"
+                val thumbKey = "$basePack:05_tops/${top.key}_idle"
                 StardewWardrobeTile(
                     label = top.label,
                     selected = cfg.topStyle == top,
-                    thumbnail = state.thumbnails[path],
+                    thumbnail = state.thumbnails[thumbKey],
                     onClick = { vm.updateTopStyle(top) },
                 )
             }
@@ -459,11 +461,11 @@ private fun WardrobeTabContent(
         WardrobeTab.BOTTOMS -> {
             StardewSectionHeader("Quần / Váy")
             GridRows(items = BottomStyle.entries, columns = 3) { bottom ->
-                val path = "modular/$body/04_bottoms/${bottom.key}_idle.png"
+                val thumbKey = "$basePack:04_bottoms/${bottom.key}_idle"
                 StardewWardrobeTile(
                     label = bottom.label,
                     selected = cfg.bottomStyle == bottom,
-                    thumbnail = state.thumbnails[path],
+                    thumbnail = state.thumbnails[thumbKey],
                     onClick = { vm.updateBottomStyle(bottom) },
                 )
             }
@@ -472,11 +474,11 @@ private fun WardrobeTabContent(
         WardrobeTab.SHOES -> {
             StardewSectionHeader("Giày")
             GridRows(items = ShoeStyle.entries, columns = 3) { shoe ->
-                val path = "modular/$body/03_shoes/${shoe.key}_idle.png"
+                val thumbKey = "$basePack:03_shoes/${shoe.key}_idle"
                 StardewWardrobeTile(
                     label = shoe.label,
                     selected = cfg.shoeStyle == shoe,
-                    thumbnail = state.thumbnails[path],
+                    thumbnail = state.thumbnails[thumbKey],
                     onClick = { vm.updateShoeStyle(shoe) },
                 )
             }
@@ -485,11 +487,11 @@ private fun WardrobeTabContent(
         WardrobeTab.GLASSES -> {
             StardewSectionHeader("Kính mắt")
             GridRows(items = GlassStyle.entries, columns = 2) { glass ->
-                val path = if (glass == GlassStyle.NONE) "" else "modular/$body/07_glasses/${glass.key}_idle.png"
+                val thumbKey = if (glass == GlassStyle.NONE) "" else "$basePack:07_glasses/${glass.key}_idle"
                 StardewWardrobeTile(
                     label = glass.label,
                     selected = cfg.glassStyle == glass,
-                    thumbnail = state.thumbnails[path],
+                    thumbnail = state.thumbnails[thumbKey],
                     onClick = { vm.updateGlassStyle(glass) },
                 )
             }
@@ -498,11 +500,11 @@ private fun WardrobeTabContent(
         WardrobeTab.HATS -> {
             StardewSectionHeader("Mũ & Phụ kiện đầu")
             GridRows(items = HatStyle.entries, columns = 3) { hat ->
-                val path = if (hat == HatStyle.NONE) "" else "modular/$body/08_hats/${hat.key}_idle.png"
+                val thumbKey = if (hat == HatStyle.NONE) "" else "$basePack:08_hats/${hat.key}_idle"
                 StardewWardrobeTile(
                     label = hat.label,
                     selected = cfg.hatStyle == hat,
-                    thumbnail = state.thumbnails[path],
+                    thumbnail = state.thumbnails[thumbKey],
                     onClick = { vm.updateHatStyle(hat) },
                 )
             }
@@ -511,13 +513,13 @@ private fun WardrobeTabContent(
         WardrobeTab.PROPS -> {
             StardewSectionHeader("Đạo cụ hoạt động (Lớp 9)")
             GridRows(items = PropStyle.entries, columns = 3) { prop ->
-                val path = prop.compatibleAnim?.let { anim ->
-                    "modular/$body/09_props/${prop.key}_${anim.key}.png"
+                val thumbKey = prop.compatibleAnim?.let { anim ->
+                    "${ModularCharacterConfig.PROPS_ATLAS_PACK}:$body/09_props/${prop.key}_${anim.key}"
                 } ?: ""
                 StardewWardrobeTile(
                     label = prop.label,
                     selected = cfg.propStyle == prop,
-                    thumbnail = state.thumbnails[path],
+                    thumbnail = state.thumbnails[thumbKey],
                     onClick = { vm.updatePropStyle(prop) },
                 )
             }
