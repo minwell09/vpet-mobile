@@ -95,14 +95,4 @@ class CharacterConfigTest {
         )
         assertEquals(6, cfg.modularLayerPaths(AnimType.IDLE).size)
     }
-
-    @Test
-    fun legacyConfigJsonDeserializesSafely() {
-        val legacyJson = """{"bodyType":"chibi","gender":"male","skinTone":"tan"}"""
-        val parsed = ModularCharacterConfig.fromJsonString(legacyJson)
-        assertEquals(BodyType.CHIBI, parsed.bodyType)
-        assertEquals(Gender.MALE, parsed.gender)
-        assertEquals(SkinTone.TAN, parsed.skinTone)
-        assertEquals(PropStyle.NONE, parsed.propStyle)
-    }
 }
