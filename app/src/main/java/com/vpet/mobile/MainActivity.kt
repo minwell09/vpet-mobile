@@ -27,8 +27,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.vpet.mobile.model.MainSectionTab
 import com.vpet.mobile.service.FloatingPetService
-import com.vpet.mobile.ui.CharacterCustomizerScreen
+import com.vpet.mobile.ui.MainScreen
 import com.vpet.mobile.ui.theme.VPetMobileTheme
 import com.vpet.mobile.viewmodel.CharacterViewModel
 import kotlinx.coroutines.launch
@@ -45,7 +46,7 @@ class MainActivity : ComponentActivity() {
         } else {
             Toast.makeText(
                 this,
-                "Cần cấp quyền Hiển thị trên ứng dụng khác để thả nhân vật ra màn hình.",
+                "Please grant \"Display over other apps\" permission to summon your pet.",
                 Toast.LENGTH_LONG,
             ).show()
         }
@@ -54,8 +55,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        // Hide floating overlay while the user is customizing in the editor
+        // Hide floating overlay while the user is in the main app
         FloatingPetService.stop(this)
+        handleTargetSectionIntent(intent)
 
         val previousCrash = VPetApplication.readAndClearCrashReport(this)
 
@@ -64,16 +66,16 @@ class MainActivity : ComponentActivity() {
                 val uiState by vm.uiState.collectAsStateWithLifecycle()
                 var crashLog by remember { mutableStateOf(previousCrash) }
 
-                CharacterCustomizerScreen(
+                MainScreen(
                     state = uiState,
                     vm = vm,
-                    onReleaseToScreen = ::onReleaseToScreenClicked,
+                    onSummonPet = ::onSummonPetClicked,
                 )
 
                 crashLog?.let { report ->
                     AlertDialog(
                         onDismissRequest = { crashLog = null },
-                        title = { Text("Báo cáo lỗi lần chạy trước") },
+                        title = { Text("Previous Crash Report") },
                         text = {
                             Text(
                                 text = report,
@@ -88,16 +90,16 @@ class MainActivity : ComponentActivity() {
                                 onClick = {
                                     val cm = getSystemService(ClipboardManager::class.java)
                                     cm.setPrimaryClip(ClipData.newPlainText("VPet Crash", report))
-                                    Toast.makeText(this@MainActivity, "Đã copy log lỗi!", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(this@MainActivity, "Crash log copied!", Toast.LENGTH_SHORT).show()
                                     crashLog = null
                                 },
                             ) {
-                                Text("Copy lỗi")
+                                Text("Copy Log")
                             }
                         },
                         dismissButton = {
                             TextButton(onClick = { crashLog = null }) {
-                                Text("Đóng")
+                                Text("Close")
                             }
                         },
                     )
@@ -106,15 +108,31 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun onReleaseToScreenClicked() {
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        FloatingPetService.stop(this)
+        vm.reloadFromStore()
+        handleTargetSectionIntent(intent)
+    }
+
+    private fun handleTargetSectionIntent(intent: Intent?) {
+        when (intent?.getStringExtra(EXTRA_INITIAL_SECTION)) {
+            SECTION_SHOP -> vm.selectSection(MainSectionTab.SHOP)
+            SECTION_INTERACT -> vm.selectSection(MainSectionTab.INTERACT)
+            SECTION_WARDROBE -> vm.selectSection(MainSectionTab.WARDROBE)
+        }
+    }
+
+    private fun onSummonPetClicked() {
         lifecycleScope.launch {
-            vm.persistCurrentConfig()
+            vm.persistAll()
             if (Settings.canDrawOverlays(this@MainActivity)) {
                 launchFloatingPetAndMinimize()
             } else {
                 Toast.makeText(
                     this@MainActivity,
-                    "Hãy bật quyền \"Hiển thị trên các ứng dụng khác\" cho VPet.",
+                    "Enable \"Display over other apps\" for VPet Mobile.",
                     Toast.LENGTH_LONG,
                 ).show()
                 val intent = Intent(
@@ -129,5 +147,12 @@ class MainActivity : ComponentActivity() {
     private fun launchFloatingPetAndMinimize() {
         FloatingPetService.start(this)
         finishAndRemoveTask()
+    }
+
+    companion object {
+        const val EXTRA_INITIAL_SECTION = "extra_initial_section"
+        const val SECTION_WARDROBE = "wardrobe"
+        const val SECTION_SHOP = "shop"
+        const val SECTION_INTERACT = "interact"
     }
 }

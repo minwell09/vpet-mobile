@@ -41,8 +41,10 @@ private class LoadedAtlasPack(
  * Zero-allocation Texture Atlas repository reading split packs from `assets/dist/`:
  * - `manifest.json` (version & SHA-256 metadata)
  * - `base_{chibi|standard|tall}.{png,json}` (12 base animations, layers 01..08)
- * - `lifestyle_{chibi|standard|tall}.{png,json}` (work/eat/chill/watch_movie animations, layers 01..08)
- * - `props_all.{png,json}` (layer 09_props across all 3 body types)
+ * - `lifestyle_{chibi|standard|tall}.{png,json}` (work/eat/chill/watch_movie/heal animations, layers 01..08)
+ * - `vn_outfits_{chibi|standard|tall}.{png,json}` (special outfits & hats across all 17 animations)
+ * - `props_all.{png,json}` (built-in lifestyle props across all 3 body types)
+ * - `vn_props_48.{png,json}` (48 consumable props + thumbnails across all 3 body types)
  *
  * Each PNG atlas is decoded once into an `ImageBitmap` and cached in `LruCache`.
  * Frame slicing happens directly on the GPU via `srcOffset`/`srcSize` in `Canvas.drawImage`.
@@ -66,6 +68,7 @@ class AtlasSpriteRepository(private val appContext: Context) {
         config: ModularCharacterConfig,
         anim: AnimType,
         propOverride: PropStyle? = null,
+        customVnPropId: String? = null,
     ): ModularRenderBundle? = withContext(Dispatchers.IO) {
         if (cachedManifest == null) {
             getManifest()?.let { m ->
@@ -73,7 +76,7 @@ class AtlasSpriteRepository(private val appContext: Context) {
             }
         }
 
-        val specs = config.atlasLayerSpecs(anim, propOverride)
+        val specs = config.atlasLayerSpecs(anim, propOverride, customVnPropId)
         val drawables = ArrayList<AtlasLayerDrawable>(specs.size)
 
         for (spec in specs) {

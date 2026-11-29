@@ -211,6 +211,10 @@ fun StardewWardrobeTile(
     onClick: () -> Unit,
     thumbnail: AtlasThumbnail? = null,
     swatchColor: Color? = null,
+    subtitle: String? = null,
+    badgeText: String? = null,
+    badgeColor: Color = StardewColors.WoodBorderOuter,
+    locked: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -227,22 +231,26 @@ fun StardewWardrobeTile(
     ) {
         StardewPanel(
             modifier = Modifier.fillMaxWidth(),
-            backgroundColor = if (selected) StardewColors.ParchmentLight else StardewColors.ParchmentRecessed,
+            backgroundColor = when {
+                selected -> StardewColors.ParchmentLight
+                locked -> StardewColors.ParchmentRecessed.copy(alpha = 0.72f)
+                else -> StardewColors.ParchmentRecessed
+            },
             outerBorderColor = if (selected) StardewColors.BrickRed else StardewColors.WoodBorderOuter,
             highlightColor = if (selected) StardewColors.GoldenBright else StardewColors.ParchmentLight,
             shadowColor = if (selected) StardewColors.BrickRedHighlight else StardewColors.WoodShadow,
             outerWidth = if (selected) 3.dp else 2.dp,
             bevelWidth = 2.dp,
             inverted = isPressed,
-            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp),
+            contentPadding = PaddingValues(horizontal = 5.dp, vertical = 5.dp),
             contentAlignment = Alignment.Center,
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 if (thumbnail != null) {
-                    Canvas(modifier = Modifier.size(44.dp)) {
+                    Canvas(modifier = Modifier.size(42.dp)) {
                         drawImage(
                             image = thumbnail.atlasBitmap,
                             srcOffset = IntOffset(thumbnail.x, thumbnail.y),
@@ -255,7 +263,7 @@ fun StardewWardrobeTile(
                 } else if (swatchColor != null) {
                     Box(
                         modifier = Modifier
-                            .size(44.dp)
+                            .size(42.dp)
                             .padding(4.dp)
                             .stardewFrame(
                                 backgroundColor = swatchColor,
@@ -267,7 +275,7 @@ fun StardewWardrobeTile(
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
-                            .size(44.dp)
+                            .size(42.dp)
                             .stardewFrame(
                                 backgroundColor = StardewColors.Parchment,
                                 outerWidth = 2.dp,
@@ -276,9 +284,9 @@ fun StardewWardrobeTile(
                             ),
                     ) {
                         Text(
-                            text = "∅",
+                            text = if (locked) "🔒" else "∅",
                             fontFamily = PixelBodyFont,
-                            fontSize = 20.sp,
+                            fontSize = 18.sp,
                             color = StardewColors.InkMuted,
                         )
                     }
@@ -287,12 +295,45 @@ fun StardewWardrobeTile(
                 Text(
                     text = label,
                     fontFamily = PixelBodyFont,
-                    fontSize = 17.sp,
-                    color = if (selected) StardewColors.BrickRed else StardewColors.InkCoffee,
+                    fontSize = 15.sp,
+                    color = when {
+                        selected -> StardewColors.BrickRed
+                        locked -> StardewColors.InkMuted
+                        else -> StardewColors.InkCoffee
+                    },
                     textAlign = TextAlign.Center,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+
+                if (subtitle != null) {
+                    Text(
+                        text = subtitle,
+                        fontFamily = PixelBodyFont,
+                        fontSize = 13.sp,
+                        color = if (locked) StardewColors.BrickRed else StardewColors.ForestGreen,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+
+            if (badgeText != null) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .background(badgeColor)
+                        .padding(horizontal = 4.dp, vertical = 1.dp),
+                ) {
+                    Text(
+                        text = badgeText,
+                        fontFamily = PixelBodyFont,
+                        fontSize = 12.sp,
+                        color = StardewColors.InkLight,
+                        maxLines = 1,
+                    )
+                }
             }
         }
     }

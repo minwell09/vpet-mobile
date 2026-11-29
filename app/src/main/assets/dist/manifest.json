@@ -1,15 +1,15 @@
 {
-  "version": "2.1",
-  "build_time": "2026-11-29T09:36:57.481273+00:00",
+  "version": "3.0-vn64",
+  "build_time": "2026-11-29T09:58:02.372274+00:00",
   "changed_files": [
-    "lifestyle_chibi.json",
-    "lifestyle_chibi.png",
-    "lifestyle_standard.json",
-    "lifestyle_standard.png",
-    "lifestyle_tall.json",
-    "lifestyle_tall.png",
-    "props_all.json",
-    "props_all.png"
+    "vn_outfits_chibi.json",
+    "vn_outfits_chibi.png",
+    "vn_outfits_standard.json",
+    "vn_outfits_standard.png",
+    "vn_outfits_tall.json",
+    "vn_outfits_tall.png",
+    "vn_props_48.json",
+    "vn_props_48.png"
   ],
   "files": {
     "base_chibi.json": {
@@ -37,28 +37,28 @@
       "bytes": 87086
     },
     "lifestyle_chibi.json": {
-      "sha256": "67366e772f7cdace7009571b0113478a6103574480bf4a64be00cf2beecdc238",
-      "bytes": 12341
+      "sha256": "f690c37a45eac2d9bda40112e722961b5a98c455c895ffa7067fde4f38c93080",
+      "bytes": 15368
     },
     "lifestyle_chibi.png": {
-      "sha256": "c24b366f1fae2d840faa4a3c04ffaa149702b1e3609f6b3dd633b65c0bc60d5c",
-      "bytes": 34171
+      "sha256": "f96b24c955419c86b9662f9063f722063f539a5c0ca6810e30e2516d9bd7f7a4",
+      "bytes": 42536
     },
     "lifestyle_standard.json": {
-      "sha256": "b4fc12e6830018002f3a85ff8cd98afc08cd6aedc93de14747a505d49a16cb7c",
-      "bytes": 12341
+      "sha256": "ed85b6e58e4cf0d7af51df0647e244aae5efdf12d37a21e9ca17d60a50baa3bc",
+      "bytes": 15368
     },
     "lifestyle_standard.png": {
-      "sha256": "e4020bedd5e89f95cf84f70fe39dcae65b526b666d3ba002696afce175e66514",
-      "bytes": 35658
+      "sha256": "4b4d29afa0cd86113095b92cf359a80f3c0ac2640ab6c48a436e6e200858e7a5",
+      "bytes": 44644
     },
     "lifestyle_tall.json": {
-      "sha256": "c01825be5a84fcf531a68089da14938575538ba66c47a66bc20784dd563bb326",
-      "bytes": 12337
+      "sha256": "d8cdea0bf35140e389abb719c247870a9a04d066310d52945c6f8a1f5089ca77",
+      "bytes": 15364
     },
     "lifestyle_tall.png": {
-      "sha256": "19950de382cffc52016888007140c421dd67913282b79c9115166fe603e6e6bb",
-      "bytes": 36434
+      "sha256": "eeebcc06ffe5f27efd873d6b402944dab5fb33a5f2a4a36fa7c0f8991d9c20ee",
+      "bytes": 45621
     },
     "props_all.json": {
       "sha256": "fc0dd6d18d293b838709b6afce24f9ee984da23d88dc1f97e5943e9533005b16",
@@ -67,6 +67,38 @@
     "props_all.png": {
       "sha256": "5c8fa07daa5fccbba7dde790be14bc50f022c79e584424ae4c8c234e8ae73cda",
       "bytes": 2732
+    },
+    "vn_outfits_chibi.json": {
+      "sha256": "8cd7bfd1eb0132f50d3f11431f832d5f7e993c0dc77c6680aca519eb7a8a74ec",
+      "bytes": 30930
+    },
+    "vn_outfits_chibi.png": {
+      "sha256": "bd5fe1d824ea4ccc961148a6a0b54c054a4ff16dc0fe6fa532f1543234f056dc",
+      "bytes": 25318
+    },
+    "vn_outfits_standard.json": {
+      "sha256": "66dff4ecc630a8421f8ebfa3634ccedc834cc048aaf3bb4f262816c042af86ac",
+      "bytes": 30920
+    },
+    "vn_outfits_standard.png": {
+      "sha256": "f56cfffb1574196d4e4529b06d04d33d987a1559f2ea738f8df634e3516cb77d",
+      "bytes": 29527
+    },
+    "vn_outfits_tall.json": {
+      "sha256": "778df68b93557e44bc8da2afff4f560008cd55d1b8d6823f4a8b5ed5db0fd143",
+      "bytes": 30908
+    },
+    "vn_outfits_tall.png": {
+      "sha256": "f304b70aa3879bdc3acb9afe3468ef72bd414436f9221ab7ccfe2951bec71063",
+      "bytes": 30203
+    },
+    "vn_props_48.json": {
+      "sha256": "a51683adfdc39cc86f51581e8d7904317c6ac81df246cfec64ff4b8ddbc605e2",
+      "bytes": 15249
+    },
+    "vn_props_48.png": {
+      "sha256": "3bf158fba948c8d1f4aa01d3a72983f2343bc5c465e3e77ec6a3e88bc65addb9",
+      "bytes": 13188
     }
   }
 }

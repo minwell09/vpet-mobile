@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.vpet.mobile.model.GameSaveData
 import com.vpet.mobile.model.ModularCharacterConfig
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -21,6 +22,10 @@ class CharacterPreferencesStore(private val context: Context) {
         ModularCharacterConfig.fromJsonString(prefs[KEY_CONFIG_JSON])
     }
 
+    val gameSaveFlow: Flow<GameSaveData> = context.characterDataStore.data.map { prefs ->
+        GameSaveData.fromJsonString(prefs[KEY_GAME_STATE_JSON])
+    }
+
     suspend fun loadConfig(): ModularCharacterConfig = configFlow.first()
 
     suspend fun saveConfig(config: ModularCharacterConfig) {
@@ -29,7 +34,16 @@ class CharacterPreferencesStore(private val context: Context) {
         }
     }
 
+    suspend fun loadGameSave(): GameSaveData = gameSaveFlow.first()
+
+    suspend fun saveGameSave(save: GameSaveData) {
+        context.characterDataStore.edit { prefs ->
+            prefs[KEY_GAME_STATE_JSON] = save.toJsonString()
+        }
+    }
+
     companion object {
         private val KEY_CONFIG_JSON = stringPreferencesKey("modular_config_json")
+        private val KEY_GAME_STATE_JSON = stringPreferencesKey("vpet_game_save_json")
     }
 }

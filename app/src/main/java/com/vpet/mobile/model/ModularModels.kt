@@ -3,27 +3,27 @@ package com.vpet.mobile.model
 import androidx.compose.ui.graphics.ImageBitmap
 import org.json.JSONObject
 
-enum class BodyType(val key: String, val label: String) {
-    CHIBI("chibi", "Chibi"),
-    STANDARD("standard", "Standard"),
-    TALL("tall", "Tall"),
+enum class BodyType(val key: String, val label: String, val shortLabel: String) {
+    CHIBI("chibi", "Chibi", "Chibi"),
+    STANDARD("standard", "Standard", "Std"),
+    TALL("tall", "Tall", "Tall"),
 }
 
 enum class Gender(val key: String, val label: String, val symbol: String) {
-    FEMALE("female", "Nữ", "♀"),
-    MALE("male", "Nam", "♂"),
+    FEMALE("female", "Female", "♀"),
+    MALE("male", "Male", "♂"),
 }
 
 enum class SkinTone(val key: String, val label: String, val swatchColor: Long) {
-    LIGHT("light", "Sáng", 0xFFFFE2D1L),
-    TAN("tan", "Ngăm", 0xFFB57C58L),
-    DARK("dark", "Nâu", 0xFF634133L),
+    LIGHT("light", "Light", 0xFFFFE2D1L),
+    TAN("tan", "Tan", 0xFFB57C58L),
+    DARK("dark", "Dark", 0xFF634133L),
 }
 
 enum class FaceType(val key: String, val label: String) {
-    ROUND("round", "Tròn"),
-    SHARP("sharp", "Sắc"),
-    SOFT("soft", "Mềm"),
+    ROUND("round", "Round"),
+    SHARP("sharp", "Sharp"),
+    SOFT("soft", "Soft"),
 }
 
 enum class ShoeStyle(val key: String, val label: String) {
@@ -32,45 +32,81 @@ enum class ShoeStyle(val key: String, val label: String) {
     LOAFERS("loafers", "Loafers"),
 }
 
-enum class BottomStyle(val key: String, val label: String) {
-    PLEATED_SKIRT("pleated_skirt", "Váy xếp"),
+enum class BottomStyle(
+    val key: String,
+    val label: String,
+    val isVnOutfit: Boolean = false,
+) {
+    PLEATED_SKIRT("pleated_skirt", "Pleated Skirt"),
     JEANS("jeans", "Jeans"),
     SHORTS("shorts", "Shorts"),
+    AO_DAI_TRANG("ao_dai_trang", "White Ao Dai Pants", isVnOutfit = true),
+    AO_DAI_DO_TET("ao_dai_do_tet", "Red Tet Ao Dai Pants", isVnOutfit = true),
+    AO_BA_BA_NAU("ao_ba_ba_nau", "Brown Ao Ba Ba Pants", isVnOutfit = true),
+    AO_BA_BA_HONG("ao_ba_ba_hong", "Pink Ao Ba Ba Pants", isVnOutfit = true),
+    AO_CO_DO_SAO_VANG("ao_co_do_sao_vang", "Red Star Set Shorts", isVnOutfit = true),
+    AO_DOAN_THANH_NIEN("ao_doan_thanh_nien", "Youth Union Pants", isVnOutfit = true),
+    AO_TU_THAN("ao_tu_than", "Four-Panel Skirt", isVnOutfit = true),
+    DONG_PHUC_HOC_SINH_VN("dong_phuc_hoc_sinh_vn", "School Uniform Bottom", isVnOutfit = true),
 }
 
-enum class TopStyle(val key: String, val label: String) {
-    SHIRT("shirt", "Sơ mi"),
+enum class TopStyle(
+    val key: String,
+    val label: String,
+    val isVnOutfit: Boolean = false,
+) {
+    SHIRT("shirt", "Basic Shirt"),
     HOODIE("hoodie", "Hoodie"),
-    JACKET("jacket", "Áo khoác"),
+    JACKET("jacket", "Jacket"),
+    AO_DAI_TRANG("ao_dai_trang", "White Ao Dai", isVnOutfit = true),
+    AO_DAI_DO_TET("ao_dai_do_tet", "Red Tet Ao Dai", isVnOutfit = true),
+    AO_BA_BA_NAU("ao_ba_ba_nau", "Brown Ao Ba Ba", isVnOutfit = true),
+    AO_BA_BA_HONG("ao_ba_ba_hong", "Pink Ao Ba Ba", isVnOutfit = true),
+    AO_CO_DO_SAO_VANG("ao_co_do_sao_vang", "Red Star Tee", isVnOutfit = true),
+    AO_DOAN_THANH_NIEN("ao_doan_thanh_nien", "Youth Union Shirt", isVnOutfit = true),
+    AO_TU_THAN("ao_tu_than", "Four-Panel Dress", isVnOutfit = true),
+    DONG_PHUC_HOC_SINH_VN("dong_phuc_hoc_sinh_vn", "School Uniform", isVnOutfit = true),
 }
 
 enum class HairStyle(val key: String, val label: String) {
-    BOB("bob", "Bob"),
-    PONYTAIL("ponytail", "Đuôi ngựa"),
-    TWINTAILS("twintails", "Hai bím"),
-    SPIKY("spiky", "Tóc dựng"),
-    PARTED("parted", "Rẽ ngôi"),
-    WAVY("wavy", "Xoăn sóng"),
+    BOB("bob", "Short Bob"),
+    PONYTAIL("ponytail", "Ponytail"),
+    TWINTAILS("twintails", "Twintails"),
+    SPIKY("spiky", "Spiky"),
+    PARTED("parted", "Parted"),
+    WAVY("wavy", "Wavy"),
 }
 
 enum class HairColor(val key: String, val label: String, val swatchColor: Long) {
-    BROWN("brown", "Nâu", 0xFF6B4226L),
-    BLACK("black", "Đen", 0xFF232026L),
+    BROWN("brown", "Brown", 0xFF6B4226L),
+    BLACK("black", "Black", 0xFF232026L),
 }
 
 enum class GlassStyle(val key: String, val label: String) {
-    NONE("none", "Không"),
-    ROUND_GLASSES("round_glasses", "Kính tròn"),
-    SQUARE_GLASSES("square_glasses", "Kính vuông"),
-    SUNGLASSES("sunglasses", "Kính râm"),
+    NONE("none", "None"),
+    ROUND_GLASSES("round_glasses", "Round Glasses"),
+    SQUARE_GLASSES("square_glasses", "Square Glasses"),
+    SUNGLASSES("sunglasses", "Sunglasses"),
 }
 
-enum class HatStyle(val key: String, val label: String) {
-    NONE("none", "Không"),
-    CAP("cap", "Lưỡi trai"),
-    BEANIE("beanie", "Mũ len"),
-    RIBBON("ribbon", "Nơ tóc"),
-    STRAW_HAT("straw_hat", "Mũ rơm"),
+enum class HatStyle(
+    val key: String,
+    val label: String,
+    val isVnOutfit: Boolean = false,
+) {
+    NONE("none", "None"),
+    CAP("cap", "Cap"),
+    BEANIE("beanie", "Beanie"),
+    RIBBON("ribbon", "Ribbon"),
+    STRAW_HAT("straw_hat", "Straw Hat"),
+    NON_LA("non_la", "Conical Hat", isVnOutfit = true),
+    MU_COI("mu_coi", "Pith Helmet", isVnOutfit = true),
+    KHAN_DONG_TET("khan_dong_tet", "Tet Headwrap", isVnOutfit = true),
+    KHAN_RAN_NAM_BO("khan_ran_nam_bo", "Checkered Scarf", isVnOutfit = true),
+    MU_LEN_HOA_CUC("mu_len_hoa_cuc", "Daisy Beanie", isVnOutfit = true),
+    MU_TAI_BEO("mu_tai_beo", "Bucket Hat", isVnOutfit = true),
+    NON_BAO_HIEM_XE_OM("non_bao_hiem_xe_om", "Scooter Helmet", isVnOutfit = true),
+    NON_QUAI_THAO("non_quai_thao", "Flat Palm Hat", isVnOutfit = true),
 }
 
 enum class AnimType(
@@ -95,6 +131,7 @@ enum class AnimType(
     EAT("eat", "Eat", 6, isLifestyle = true),
     CHILL("chill", "PC Gaming", 10, isLifestyle = true),
     WATCH_MOVIE("watch_movie", "Watch Movie", 6, isLifestyle = true),
+    HEAL("heal", "Heal", 6, isLifestyle = true),
 }
 
 enum class PropStyle(
@@ -102,13 +139,13 @@ enum class PropStyle(
     val label: String,
     val compatibleAnim: AnimType?,
 ) {
-    NONE("none", "Không", null),
-    DESK_LAPTOP("desk_laptop", "Bàn Laptop", AnimType.WORK),
-    DESK_BOOK("desk_book", "Bàn Sách", AnimType.WORK),
+    NONE("none", "None", null),
+    DESK_LAPTOP("desk_laptop", "Laptop Desk", AnimType.WORK),
+    DESK_BOOK("desk_book", "Study Desk", AnimType.WORK),
     FOOD_BURGER("food_burger", "Burger", AnimType.EAT),
-    DRINK_BOBA("drink_boba", "Trà sữa", AnimType.EAT),
+    DRINK_BOBA("drink_boba", "Boba Tea", AnimType.EAT),
     PC_GAMING("pc_gaming", "PC Gaming", AnimType.CHILL),
-    CINEMA_SEAT("cinema_seat", "Ghế Rạp Phim", AnimType.WATCH_MOVIE),
+    CINEMA_SEAT("cinema_seat", "Cinema Seat", AnimType.WATCH_MOVIE),
 }
 
 enum class LayerSlot(val folder: String) {
@@ -123,18 +160,6 @@ enum class LayerSlot(val folder: String) {
     PROPS("09_props"),
 }
 
-enum class WardrobeTab(val label: String, val icon: String) {
-    BODY_SKIN("Cơ thể & Da", "☺"),
-    FACE("Khuôn mặt", "◕"),
-    HAIR("Tóc", "✿"),
-    TOPS("Áo", "👕"),
-    BOTTOMS("Quần/Váy", "👖"),
-    SHOES("Giày", "👟"),
-    GLASSES("Kính", "👓"),
-    HATS("Mũ", "🎩"),
-    PROPS("Đạo cụ", "🎒"),
-}
-
 data class AtlasLayerSpec(
     val slot: LayerSlot,
     val packName: String,
@@ -147,7 +172,7 @@ data class ModularCharacterConfig(
     val skinTone: SkinTone = SkinTone.LIGHT,
     val faceType: FaceType = FaceType.ROUND,
     val shoeStyle: ShoeStyle = ShoeStyle.SNEAKERS,
-    val bottomStyle: BottomStyle = BottomStyle.PLEATED_SKIRT,
+    val bottomStyle: BottomStyle = BottomStyle.JEANS,
     val topStyle: TopStyle = TopStyle.SHIRT,
     val hairStyle: HairStyle = HairStyle.BOB,
     val hairColor: HairColor = HairColor.BROWN,
@@ -156,8 +181,8 @@ data class ModularCharacterConfig(
     val propStyle: PropStyle = PropStyle.NONE,
 ) {
     /**
-     * Resolves which 9th-layer prop (`09_props`) should render for the given animation.
-     * Automatically activates matching props for `work`, `eat`, `chill`, and `watch_movie` states.
+     * Resolves which built-in 9th-layer prop (`props_all`) should render for the given animation
+     * when no custom VN consumable prop is active.
      */
     fun resolveActiveProp(anim: AnimType, propOverride: PropStyle? = null): PropStyle {
         if (propOverride != null) {
@@ -179,28 +204,42 @@ data class ModularCharacterConfig(
     /**
      * Ordered 9-layer Texture Atlas lookup specs from bottom (`01_body`) to top (`09_props`):
      * - 12 base animations route to `base_{chibi|standard|tall}`.
-     * - 4 lifestyle animations (`work`, `eat`, `chill`, `watch_movie`) route to `lifestyle_{chibi|standard|tall}`.
-     * - Layer 9 (`09_props`) routes to `props_all` with key `{body}/09_props/{prop}_{anim}`.
+     * - 5 lifestyle animations (`work`, `eat`, `chill`, `watch_movie`, `heal`) route to `lifestyle_{chibi|standard|tall}`.
+     * - Special VN outfits/hats route their specific layer to `vn_outfits_{chibi|standard|tall}`.
+     * - Layer 9 (`09_props`) routes to `vn_props_48` when [customVnPropId] is provided,
+     *   or `props_all` for built-in lifestyle props.
      */
-    fun atlasLayerSpecs(anim: AnimType, propOverride: PropStyle? = null): List<AtlasLayerSpec> {
+    fun atlasLayerSpecs(
+        anim: AnimType,
+        propOverride: PropStyle? = null,
+        customVnPropId: String? = null,
+    ): List<AtlasLayerSpec> {
         val bodyKey = bodyType.key
         val charPack = if (anim.isLifestyle) "lifestyle_$bodyKey" else "base_$bodyKey"
+        val vnOutfitPack = "vn_outfits_$bodyKey"
         val a = anim.key
-        val activeProp = resolveActiveProp(anim, propOverride)
+        val activeProp = if (customVnPropId != null) PropStyle.NONE else resolveActiveProp(anim, propOverride)
+
+        val bottomsPack = if (bottomStyle.isVnOutfit) vnOutfitPack else charPack
+        val topsPack = if (topStyle.isVnOutfit) vnOutfitPack else charPack
+        val hatsPack = if (hatStyle.isVnOutfit) vnOutfitPack else charPack
+
         return buildList {
             add(AtlasLayerSpec(LayerSlot.BODY, charPack, "01_body/${gender.key}_${skinTone.key}_$a"))
             add(AtlasLayerSpec(LayerSlot.FACE, charPack, "02_face/${faceType.key}_${skinTone.key}_$a"))
             add(AtlasLayerSpec(LayerSlot.SHOES, charPack, "03_shoes/${shoeStyle.key}_$a"))
-            add(AtlasLayerSpec(LayerSlot.BOTTOMS, charPack, "04_bottoms/${bottomStyle.key}_$a"))
-            add(AtlasLayerSpec(LayerSlot.TOPS, charPack, "05_tops/${topStyle.key}_$a"))
+            add(AtlasLayerSpec(LayerSlot.BOTTOMS, bottomsPack, "04_bottoms/${bottomStyle.key}_$a"))
+            add(AtlasLayerSpec(LayerSlot.TOPS, topsPack, "05_tops/${topStyle.key}_$a"))
             add(AtlasLayerSpec(LayerSlot.HAIR, charPack, "06_hair/${hairStyle.key}_${hairColor.key}_$a"))
             if (glassStyle != GlassStyle.NONE) {
                 add(AtlasLayerSpec(LayerSlot.GLASSES, charPack, "07_glasses/${glassStyle.key}_$a"))
             }
             if (hatStyle != HatStyle.NONE) {
-                add(AtlasLayerSpec(LayerSlot.HATS, charPack, "08_hats/${hatStyle.key}_$a"))
+                add(AtlasLayerSpec(LayerSlot.HATS, hatsPack, "08_hats/${hatStyle.key}_$a"))
             }
-            if (activeProp != PropStyle.NONE) {
+            if (!customVnPropId.isNullOrBlank() && (anim == AnimType.EAT || anim == AnimType.HEAL)) {
+                add(AtlasLayerSpec(LayerSlot.PROPS, VN_PROPS_ATLAS_PACK, "$bodyKey/09_props/${customVnPropId}_$a"))
+            } else if (activeProp != PropStyle.NONE) {
                 add(AtlasLayerSpec(LayerSlot.PROPS, PROPS_ATLAS_PACK, "$bodyKey/09_props/${activeProp.key}_$a"))
             }
         }
@@ -223,6 +262,7 @@ data class ModularCharacterConfig(
 
     companion object {
         const val PROPS_ATLAS_PACK = "props_all"
+        const val VN_PROPS_ATLAS_PACK = "vn_props_48"
 
         fun fromJsonString(raw: String?): ModularCharacterConfig {
             if (raw.isNullOrBlank()) return ModularCharacterConfig()
@@ -234,7 +274,7 @@ data class ModularCharacterConfig(
                     skinTone = SkinTone.entries.firstOrNull { it.key == obj.optString("skinTone") } ?: SkinTone.LIGHT,
                     faceType = FaceType.entries.firstOrNull { it.key == obj.optString("faceType") } ?: FaceType.ROUND,
                     shoeStyle = ShoeStyle.entries.firstOrNull { it.key == obj.optString("shoeStyle") } ?: ShoeStyle.SNEAKERS,
-                    bottomStyle = BottomStyle.entries.firstOrNull { it.key == obj.optString("bottomStyle") } ?: BottomStyle.PLEATED_SKIRT,
+                    bottomStyle = BottomStyle.entries.firstOrNull { it.key == obj.optString("bottomStyle") } ?: BottomStyle.JEANS,
                     topStyle = TopStyle.entries.firstOrNull { it.key == obj.optString("topStyle") } ?: TopStyle.SHIRT,
                     hairStyle = HairStyle.entries.firstOrNull { it.key == obj.optString("hairStyle") } ?: HairStyle.BOB,
                     hairColor = HairColor.entries.firstOrNull { it.key == obj.optString("hairColor") } ?: HairColor.BROWN,
