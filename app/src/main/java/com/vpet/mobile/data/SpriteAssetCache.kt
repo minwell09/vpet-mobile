@@ -80,6 +80,6 @@ class SpriteAssetCache(private val appContext: Context) {
     }
 
     companion object {
-        private const val MAX_CACHED_STRIPS = 128
+        private const val MAX_CACHED_STRIPS = 192
     }
 }

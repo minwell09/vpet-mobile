@@ -77,17 +77,33 @@ enum class HatStyle(val key: String, val label: String) {
 
 enum class AnimType(val key: String, val label: String, val defaultFps: Int) {
     IDLE("idle", "Idle", 6),
-    HAPPY("happy", "Happy", 8),
-    SLEEP("sleep", "Sleep", 6),
+    BLINK("blink", "Blink", 8),
     YAWN("yawn", "Yawn", 6),
+    SLEEP("sleep", "Sleep", 6),
     WAKEUP("wakeup", "Wakeup", 8),
-    DRAGGED("dragged", "Dragged", 8),
-    WALK("walk", "Walk", 8),
-    JUMP("jump", "Jump", 10),
+    HAPPY("happy", "Happy", 8),
     SAD("sad", "Sad", 5),
     TALK("talk", "Talk", 8),
+    WALK("walk", "Walk", 8),
+    JUMP("jump", "Jump", 10),
     CLIMB("climb", "Climb", 8),
-    BLINK("blink", "Blink", 8),
+    DRAGGED("dragged", "Dragged", 10),
+    WORK("work", "Work", 6),
+    EAT("eat", "Eat", 6),
+    CHILL("chill", "Chill", 6),
+}
+
+enum class PropStyle(
+    val key: String,
+    val label: String,
+    val compatibleAnim: AnimType?,
+) {
+    NONE("none", "Không", null),
+    DESK_LAPTOP("desk_laptop", "Bàn Laptop", AnimType.WORK),
+    DESK_BOOK("desk_book", "Bàn Sách", AnimType.WORK),
+    FOOD_BURGER("food_burger", "Burger", AnimType.EAT),
+    DRINK_BOBA("drink_boba", "Trà sữa", AnimType.EAT),
+    GAME_CONSOLE("game_console", "Máy game", AnimType.CHILL),
 }
 
 enum class WardrobeTab(val label: String, val icon: String) {
@@ -99,6 +115,7 @@ enum class WardrobeTab(val label: String, val icon: String) {
     SHOES("Giày", "👟"),
     GLASSES("Kính", "👓"),
     HATS("Mũ", "🎩"),
+    PROPS("Đạo cụ", "🎒"),
 }
 
 data class ModularCharacterConfig(
@@ -113,14 +130,36 @@ data class ModularCharacterConfig(
     val hairColor: HairColor = HairColor.BROWN,
     val glassStyle: GlassStyle = GlassStyle.NONE,
     val hatStyle: HatStyle = HatStyle.NONE,
+    val propStyle: PropStyle = PropStyle.NONE,
 ) {
     /**
-     * Ordered 8-layer modular spritesheet asset paths under `assets/modular/{body}/`
-     * from bottom (`01_body`) to top (`08_hats`).
+     * Resolves which 9th-layer prop (`09_props`) should render for the given animation.
+     * Automatically activates matching props for `work`, `eat`, and `chill` states.
      */
-    fun modularLayerPaths(anim: AnimType): List<String> {
+    fun resolveActiveProp(anim: AnimType, propOverride: PropStyle? = null): PropStyle {
+        if (propOverride != null) {
+            return if (propOverride != PropStyle.NONE && propOverride.compatibleAnim == anim) {
+                propOverride
+            } else {
+                PropStyle.NONE
+            }
+        }
+        return when (anim) {
+            AnimType.WORK -> if (propStyle.compatibleAnim == AnimType.WORK) propStyle else PropStyle.DESK_LAPTOP
+            AnimType.EAT -> if (propStyle.compatibleAnim == AnimType.EAT) propStyle else PropStyle.FOOD_BURGER
+            AnimType.CHILL -> PropStyle.GAME_CONSOLE
+            else -> PropStyle.NONE
+        }
+    }
+
+    /**
+     * Ordered 9-layer modular spritesheet asset paths under `assets/modular/{body}/`
+     * from bottom (`01_body`) to top (`09_props`).
+     */
+    fun modularLayerPaths(anim: AnimType, propOverride: PropStyle? = null): List<String> {
         val base = "modular/${bodyType.key}"
         val a = anim.key
+        val activeProp = resolveActiveProp(anim, propOverride)
         return buildList {
             add("$base/01_body/${gender.key}_${skinTone.key}_$a.png")
             add("$base/02_face/${faceType.key}_${skinTone.key}_$a.png")
@@ -133,6 +172,9 @@ data class ModularCharacterConfig(
             }
             if (hatStyle != HatStyle.NONE) {
                 add("$base/08_hats/${hatStyle.key}_$a.png")
+            }
+            if (activeProp != PropStyle.NONE) {
+                add("$base/09_props/${activeProp.key}_$a.png")
             }
         }
     }
@@ -149,6 +191,7 @@ data class ModularCharacterConfig(
         put("hairColor", hairColor.key)
         put("glassStyle", glassStyle.key)
         put("hatStyle", hatStyle.key)
+        put("propStyle", propStyle.key)
     }.toString()
 
     companion object {
@@ -168,6 +211,7 @@ data class ModularCharacterConfig(
                     hairColor = HairColor.entries.firstOrNull { it.key == obj.optString("hairColor") } ?: HairColor.BROWN,
                     glassStyle = GlassStyle.entries.firstOrNull { it.key == obj.optString("glassStyle") } ?: GlassStyle.NONE,
                     hatStyle = HatStyle.entries.firstOrNull { it.key == obj.optString("hatStyle") } ?: HatStyle.NONE,
+                    propStyle = PropStyle.entries.firstOrNull { it.key == obj.optString("propStyle") } ?: PropStyle.NONE,
                 )
             } catch (_: Exception) {
                 ModularCharacterConfig()

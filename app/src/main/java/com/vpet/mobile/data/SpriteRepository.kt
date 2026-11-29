@@ -6,13 +6,15 @@ import androidx.compose.ui.graphics.ImageBitmap
 import com.vpet.mobile.model.AnimType
 import com.vpet.mobile.model.ModularCharacterConfig
 import com.vpet.mobile.model.ModularRenderBundle
+import com.vpet.mobile.model.PropStyle
 import com.vpet.mobile.model.SpriteStrip
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Pure 8-layer Modular Paper Doll repository for `chibi`, `standard`, and `tall`.
- * No legacy composite fallback — all 3 body types load identically from `assets/modular/{body}/`.
+ * Pure 9-layer Modular Paper Doll repository for `chibi`, `standard`, and `tall`.
+ * No legacy composite fallback — all 3 body types load identically from `assets/modular/{body}/`,
+ * including the 9th prop layer (`09_props`) for `work`, `eat`, and `chill` states.
  */
 class SpriteRepository(appContext: Context) {
 
@@ -21,8 +23,9 @@ class SpriteRepository(appContext: Context) {
     suspend fun loadModularBundle(
         config: ModularCharacterConfig,
         anim: AnimType,
+        propOverride: PropStyle? = null,
     ): ModularRenderBundle? = withContext(Dispatchers.IO) {
-        val layerPaths = config.modularLayerPaths(anim)
+        val layerPaths = config.modularLayerPaths(anim, propOverride)
         val loadedLayers = ArrayList<SpriteStrip>(layerPaths.size)
 
         for (path in layerPaths) {

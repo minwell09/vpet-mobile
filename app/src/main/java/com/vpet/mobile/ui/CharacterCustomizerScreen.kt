@@ -42,6 +42,7 @@ import com.vpet.mobile.model.GlassStyle
 import com.vpet.mobile.model.HairColor
 import com.vpet.mobile.model.HairStyle
 import com.vpet.mobile.model.HatStyle
+import com.vpet.mobile.model.PropStyle
 import com.vpet.mobile.model.ShoeStyle
 import com.vpet.mobile.model.SkinTone
 import com.vpet.mobile.model.TopStyle
@@ -259,7 +260,7 @@ fun CharacterCustomizerScreen(
                     }
                 }
 
-                // Row 3 (44dp): Horizontal LazyRow with all 9 action buttons
+                // Row 3 (44dp): Horizontal LazyRow with all 15 animation test buttons
                 LazyRow(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -273,7 +274,8 @@ fun CharacterCustomizerScreen(
                             onClick = { vm.selectAnim(anim) },
                             selected = active,
                             style = when {
-                                active && anim == AnimType.SLEEP -> StardewButtonStyle.FOREST_GREEN
+                                active && (anim == AnimType.SLEEP || anim == AnimType.WORK || anim == AnimType.EAT || anim == AnimType.CHILL) ->
+                                    StardewButtonStyle.FOREST_GREEN
                                 active -> StardewButtonStyle.ACTIVE_GOLD
                                 else -> StardewButtonStyle.WOOD_DARK
                             },
@@ -282,11 +284,13 @@ fun CharacterCustomizerScreen(
                                 .widthIn(min = 66.dp),
                             contentPadding = PaddingValues(vertical = 3.dp, horizontal = 8.dp),
                         ) {
+                            val isDarkActive = active &&
+                                (anim == AnimType.SLEEP || anim == AnimType.WORK || anim == AnimType.EAT || anim == AnimType.CHILL)
                             Text(
                                 text = anim.label,
                                 fontFamily = PixelBodyFont,
                                 fontSize = 16.sp,
-                                color = if (active && anim != AnimType.SLEEP) StardewColors.InkCoffee else StardewColors.InkLight,
+                                color = if (active && !isDarkActive) StardewColors.InkCoffee else StardewColors.InkLight,
                                 textAlign = TextAlign.Center,
                                 maxLines = 1,
                                 softWrap = false,
@@ -500,6 +504,21 @@ private fun WardrobeTabContent(
                     selected = cfg.hatStyle == hat,
                     thumbnail = state.thumbnails[path],
                     onClick = { vm.updateHatStyle(hat) },
+                )
+            }
+        }
+
+        WardrobeTab.PROPS -> {
+            StardewSectionHeader("Đạo cụ hoạt động (Lớp 9)")
+            GridRows(items = PropStyle.entries, columns = 3) { prop ->
+                val path = prop.compatibleAnim?.let { anim ->
+                    "modular/$body/09_props/${prop.key}_${anim.key}.png"
+                } ?: ""
+                StardewWardrobeTile(
+                    label = prop.label,
+                    selected = cfg.propStyle == prop,
+                    thumbnail = state.thumbnails[path],
+                    onClick = { vm.updatePropStyle(prop) },
                 )
             }
         }

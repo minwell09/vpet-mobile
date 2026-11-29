@@ -128,6 +128,6 @@ class MainActivity : ComponentActivity() {
 
     private fun launchFloatingPetAndMinimize() {
         FloatingPetService.start(this)
-        moveTaskToBack(true)
+        finishAndRemoveTask()
     }
 }

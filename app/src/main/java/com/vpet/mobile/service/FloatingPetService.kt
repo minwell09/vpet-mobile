@@ -13,6 +13,7 @@ import android.graphics.Canvas
 import android.graphics.Color as AndroidColor
 import android.graphics.Paint
 import android.graphics.PixelFormat
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.Build
 import android.os.IBinder
@@ -49,6 +50,7 @@ import com.vpet.mobile.engine.ModularCharacterCanvas
 import com.vpet.mobile.model.AnimType
 import com.vpet.mobile.model.ModularCharacterConfig
 import com.vpet.mobile.model.ModularRenderBundle
+import com.vpet.mobile.model.PropStyle
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -59,13 +61,22 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.Calendar
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
+private enum class PetQuickAction(val icon: String) {
+    EAT("🍔"),
+    WORK("💻"),
+    CHILL("🎮"),
+    WARDROBE("🎨"),
+}
+
 private data class FloatingPetUiState(
     val config: ModularCharacterConfig = ModularCharacterConfig(),
     val activeAnim: AnimType = AnimType.IDLE,
+    val activeProp: PropStyle? = null,
     val isOneShot: Boolean = false,
     val playbackNonce: Int = 0,
     val flipHorizontal: Boolean = false,
@@ -115,13 +126,105 @@ private class DismissTargetView(context: Context) : View(context) {
 }
 
 /**
- * Frameless 100% transparent Floating Overlay Pet Service with full Phase 4 interactions & AI:
- * - Drag freely anywhere on screen (`jump` / `climb` animation while dragging) + bottom `✕` circle to dismiss.
- * - Single Tap: wakes from `sleep` or celebrates with 1 cycle of `happy` then returns to `idle`.
- * - Double Tap: re-opens `MainActivity` (Character Creator) and hides overlay.
- * - Autonomous AI: periodic `blink`, spontaneous `walk` with horizontal flip (`scaleX = -1f` left),
- *   and auto `sleep` (14-frame pillow & blanket sequence + breathing loop) after 60s of inactivity.
- * - Screen-off aware: pauses autonomous timers & WindowManager layout updates when screen is off.
+ * Compact 4-bubble pixel-art floating quick-action menu (`🍔`, `💻`, `🎮`, `🎨`)
+ * displayed above/around the pet for 4 seconds on single tap.
+ */
+@SuppressLint("ViewConstructor")
+private class ActionBubbleMenuView(
+    context: Context,
+    private val onActionSelected: (PetQuickAction) -> Unit,
+) : View(context) {
+    private val density = context.resources.displayMetrics.density
+    private val actions = PetQuickAction.entries
+    private val bubbleRects = Array(actions.size) { RectF() }
+
+    private val outerBorderPaint = Paint().apply {
+        style = Paint.Style.FILL
+        color = 0xFF3B1E0E.toInt()
+        isAntiAlias = false
+    }
+    private val bevelPaint = Paint().apply {
+        style = Paint.Style.FILL
+        color = 0xFFFFD86B.toInt()
+        isAntiAlias = false
+    }
+    private val fillPaint = Paint().apply {
+        style = Paint.Style.FILL
+        color = 0xFFF6E2B3.toInt()
+        isAntiAlias = false
+    }
+    private val iconPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.CENTER
+        textSize = 19f * density
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        val gap = 6f * density
+        val bubbleSize = 38f * density
+        val totalW = actions.size * bubbleSize + (actions.size - 1) * gap
+        val startX = (w - totalW) / 2f
+        val topY = (h - bubbleSize) / 2f
+        for (i in actions.indices) {
+            val left = startX + i * (bubbleSize + gap)
+            bubbleRects[i].set(left, topY, left + bubbleSize, topY + bubbleSize)
+        }
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        val border = 2.5f * density
+        val bevel = 1.5f * density
+        for (i in actions.indices) {
+            val r = bubbleRects[i]
+            canvas.drawRect(r, outerBorderPaint)
+            canvas.drawRect(
+                r.left + border,
+                r.top + border,
+                r.right - border,
+                r.bottom - border,
+                bevelPaint,
+            )
+            canvas.drawRect(
+                r.left + border + bevel,
+                r.top + border + bevel,
+                r.right - border - bevel,
+                r.bottom - border - bevel,
+                fillPaint,
+            )
+            val cx = r.centerX()
+            val cy = r.centerY() - (iconPaint.descent() + iconPaint.ascent()) / 2f
+            canvas.drawText(actions[i].icon, cx, cy, iconPaint)
+        }
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_UP) {
+            val tx = event.x
+            val ty = event.y
+            for (i in actions.indices) {
+                if (bubbleRects[i].contains(tx, ty)) {
+                    onActionSelected(actions[i])
+                    return true
+                }
+            }
+        }
+        return true
+    }
+}
+
+/**
+ * Frameless 100% transparent Floating Overlay Pet Service with 9-layer props & Time-of-Day AI:
+ * - Zero background/card/border/shadow: renders only `ModularCharacterCanvas` (`104.dp`).
+ * - Drag freely anywhere on screen (`dragged` animation, `climb` at screen edge) + bottom `✕` dismiss circle.
+ * - Single Tap:
+ *   - If sleeping: runs 1 cycle of `wakeup` then returns to `idle`.
+ *   - If awake: pops 4 small pixel icon bubbles for 4 seconds (`🍔` eat 12s, `💻` work, `🎮` chill, `🎨` wardrobe).
+ * - Double Tap: re-opens `MainActivity` (Character Creator) immediately.
+ * - Time-of-Day AI: periodic `blink` & `walk` (flipped `scaleX = -1f` when walking left),
+ *   prioritizes `eat` around lunch/dinner, `work` during working hours, `chill` in the evening,
+ *   and after 23:00 or 60s of inactivity runs 1 cycle of `yawn` then transitions into `sleep`.
  */
 class FloatingPetService : Service() {
 
@@ -141,14 +244,18 @@ class FloatingPetService : Service() {
     private var lifecycleOwner: OverlayLifecycleOwner? = null
 
     private var dismissView: DismissTargetView? = null
+    private var actionMenuView: ActionBubbleMenuView? = null
 
     private var animLoadJob: Job? = null
     private var autonomousJob: Job? = null
     private var walkJob: Job? = null
+    private var activityTimerJob: Job? = null
+    private var actionMenuTimeoutJob: Job? = null
     private var pendingSingleTapJob: Job? = null
 
     private var isDragging = false
     private var overDismissZone = false
+    private var pendingSleepAfterYawn = false
     private var lastInteractionMs = 0L
     private var lastTapUpMs = 0L
 
@@ -175,6 +282,7 @@ class FloatingPetService : Service() {
         }
 
         lastInteractionMs = SystemClock.elapsedRealtime()
+        pendingSleepAfterYawn = false
         startForegroundCompat()
         attachOverlayIfNeeded()
         reloadSavedCharacter()
@@ -186,9 +294,12 @@ class FloatingPetService : Service() {
 
     override fun onDestroy() {
         pendingSingleTapJob?.cancel()
+        actionMenuTimeoutJob?.cancel()
+        activityTimerJob?.cancel()
         walkJob?.cancel()
         autonomousJob?.cancel()
         animLoadJob?.cancel()
+        hideActionMenu()
         hideDismissTarget()
         detachOverlay()
         spriteRepo.clear()
@@ -274,15 +385,14 @@ class FloatingPetService : Service() {
                         val dy = event.rawY - downRawY
                         if (!isDragging && hypot(dx.toDouble(), dy.toDouble()) > touchSlop) {
                             isDragging = true
+                            pendingSleepAfterYawn = false
                             pendingSingleTapJob?.cancel()
                             walkJob?.cancel()
+                            activityTimerJob?.cancel()
+                            hideActionMenu()
                             showDismissTarget()
-                            dragAnimType = if (startWinX <= 24 || startWinX >= maxX - 24) {
-                                AnimType.CLIMB
-                            } else {
-                                AnimType.DRAGGED
-                            }
-                            loadAnim(dragAnimType, oneShot = false)
+                            dragAnimType = AnimType.DRAGGED
+                            loadAnim(dragAnimType, oneShot = false, propOverride = PropStyle.NONE)
                         }
                         if (isDragging) {
                             lastInteractionMs = SystemClock.elapsedRealtime()
@@ -292,12 +402,12 @@ class FloatingPetService : Service() {
                             curParams.y = nextY
                             updateOverlayLayoutSafe()
 
-                            val edgeThreshold = (18 * dm.density).roundToInt()
+                            val edgeThreshold = (10 * dm.density).roundToInt()
                             val nearEdge = nextX <= edgeThreshold || nextX >= maxX - edgeThreshold
                             val desiredDragAnim = if (nearEdge) AnimType.CLIMB else AnimType.DRAGGED
                             if (desiredDragAnim != dragAnimType) {
                                 dragAnimType = desiredDragAnim
-                                loadAnim(dragAnimType, oneShot = false)
+                                loadAnim(dragAnimType, oneShot = false, propOverride = PropStyle.NONE)
                             }
 
                             val petCenterX = nextX + curParams.width / 2f
@@ -325,7 +435,7 @@ class FloatingPetService : Service() {
                             if (shouldDismiss) {
                                 stopSelf()
                             } else {
-                                loadAnim(AnimType.IDLE, oneShot = false)
+                                loadAnim(AnimType.IDLE, oneShot = false, propOverride = PropStyle.NONE)
                             }
                         } else if (event.actionMasked == MotionEvent.ACTION_UP) {
                             handlePetTap()
@@ -355,19 +465,129 @@ class FloatingPetService : Service() {
         if (now - lastTapUpMs <= DOUBLE_TAP_WINDOW_MS) {
             pendingSingleTapJob?.cancel()
             lastTapUpMs = 0L
+            hideActionMenu()
             openCreatorAndHideOverlay()
         } else {
             lastTapUpMs = now
             pendingSingleTapJob?.cancel()
             pendingSingleTapJob = serviceScope.launch {
                 delay(DOUBLE_TAP_WINDOW_MS)
+                pendingSleepAfterYawn = false
                 walkJob?.cancel()
                 val curAnim = petState.value.activeAnim
                 if (curAnim == AnimType.SLEEP) {
-                    loadAnim(AnimType.WAKEUP, oneShot = true)
+                    hideActionMenu()
+                    activityTimerJob?.cancel()
+                    loadAnim(AnimType.WAKEUP, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
+                } else if (actionMenuView != null) {
+                    hideActionMenu()
                 } else {
-                    loadAnim(AnimType.HAPPY, oneShot = true)
+                    showActionMenu()
                 }
+            }
+        }
+    }
+
+    private fun showActionMenu() {
+        hideActionMenu()
+        val petParams = overlayParams ?: return
+        val dm = resources.displayMetrics
+        val density = dm.density
+
+        val menuW = (ACTION_MENU_WIDTH_DP * density).roundToInt()
+        val menuH = (ACTION_MENU_HEIGHT_DP * density).roundToInt()
+        val gapPx = (4 * density).roundToInt()
+        val marginPx = (8 * density).roundToInt()
+
+        val petCenterX = petParams.x + petParams.width / 2
+        val menuX = (petCenterX - menuW / 2).coerceIn(marginPx, (dm.widthPixels - menuW - marginPx).coerceAtLeast(marginPx))
+        val aboveY = petParams.y - menuH - gapPx
+        val belowY = petParams.y + petParams.height + gapPx
+        val menuY = if (aboveY >= marginPx) {
+            aboveY
+        } else {
+            belowY.coerceAtMost((dm.heightPixels - menuH - marginPx).coerceAtLeast(marginPx))
+        }
+
+        val menuParams = WindowManager.LayoutParams(
+            menuW,
+            menuH,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = menuX
+            y = menuY
+        }
+
+        val view = ActionBubbleMenuView(this) { action ->
+            onQuickActionSelected(action)
+        }
+        actionMenuView = view
+        try {
+            windowManager.addView(view, menuParams)
+            actionMenuTimeoutJob?.cancel()
+            actionMenuTimeoutJob = serviceScope.launch {
+                delay(ACTION_MENU_TIMEOUT_MS)
+                hideActionMenu()
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Error showing action bubble menu", e)
+            actionMenuView = null
+        }
+    }
+
+    private fun hideActionMenu() {
+        actionMenuTimeoutJob?.cancel()
+        actionMenuTimeoutJob = null
+        actionMenuView?.let { view ->
+            if (view.isAttachedToWindow) {
+                try {
+                    windowManager.removeView(view)
+                } catch (e: Exception) {
+                    Log.w(TAG, "Error removing action bubble menu", e)
+                }
+            }
+        }
+        actionMenuView = null
+    }
+
+    private fun onQuickActionSelected(action: PetQuickAction) {
+        lastInteractionMs = SystemClock.elapsedRealtime()
+        pendingSleepAfterYawn = false
+        hideActionMenu()
+        walkJob?.cancel()
+
+        when (action) {
+            PetQuickAction.EAT -> {
+                val prop = if (Random.nextBoolean()) PropStyle.FOOD_BURGER else PropStyle.DRINK_BOBA
+                startTimedActivity(AnimType.EAT, prop, EAT_DURATION_MS)
+            }
+
+            PetQuickAction.WORK -> {
+                val prop = if (Random.nextFloat() < 0.75f) PropStyle.DESK_LAPTOP else PropStyle.DESK_BOOK
+                startTimedActivity(AnimType.WORK, prop, WORK_DURATION_MS)
+            }
+
+            PetQuickAction.CHILL -> {
+                startTimedActivity(AnimType.CHILL, PropStyle.GAME_CONSOLE, CHILL_DURATION_MS)
+            }
+
+            PetQuickAction.WARDROBE -> {
+                openCreatorAndHideOverlay()
+            }
+        }
+    }
+
+    private fun startTimedActivity(anim: AnimType, prop: PropStyle, durationMs: Long) {
+        activityTimerJob?.cancel()
+        loadAnim(anim, oneShot = false, flipHorizontal = false, propOverride = prop)
+        activityTimerJob = serviceScope.launch {
+            delay(durationMs)
+            if (!isDragging && petState.value.activeAnim == anim) {
+                loadAnim(AnimType.IDLE, oneShot = false, propOverride = PropStyle.NONE)
             }
         }
     }
@@ -452,19 +672,25 @@ class FloatingPetService : Service() {
         serviceScope.launch {
             val saved = prefsStore.loadConfig()
             petState.update { it.copy(config = saved) }
-            loadAnim(AnimType.IDLE, oneShot = false)
+            loadAnim(AnimType.IDLE, oneShot = false, propOverride = PropStyle.NONE)
         }
     }
 
-    private fun loadAnim(anim: AnimType, oneShot: Boolean, flipHorizontal: Boolean? = null) {
+    private fun loadAnim(
+        anim: AnimType,
+        oneShot: Boolean,
+        flipHorizontal: Boolean? = null,
+        propOverride: PropStyle? = null,
+    ) {
         animLoadJob?.cancel()
         val cfg = petState.value.config
         animLoadJob = serviceScope.launch {
-            val bundle = spriteRepo.loadModularBundle(cfg, anim)
-                ?: spriteRepo.loadModularBundle(cfg, AnimType.IDLE)
+            val bundle = spriteRepo.loadModularBundle(cfg, anim, propOverride)
+                ?: spriteRepo.loadModularBundle(cfg, AnimType.IDLE, PropStyle.NONE)
             petState.update { cur ->
                 cur.copy(
                     activeAnim = anim,
+                    activeProp = propOverride,
                     isOneShot = oneShot,
                     playbackNonce = cur.playbackNonce + 1,
                     flipHorizontal = flipHorizontal ?: cur.flipHorizontal,
@@ -474,36 +700,60 @@ class FloatingPetService : Service() {
         }
     }
 
+    private fun triggerYawnThenSleep() {
+        if (petState.value.activeAnim == AnimType.SLEEP || pendingSleepAfterYawn) return
+        walkJob?.cancel()
+        activityTimerJob?.cancel()
+        hideActionMenu()
+        pendingSleepAfterYawn = true
+        loadAnim(AnimType.YAWN, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
+    }
+
     private fun startAutonomousBehaviorLoop() {
         autonomousJob?.cancel()
         autonomousJob = serviceScope.launch {
             while (true) {
-                delay(Random.nextLong(4000L, 5200L))
-                if (isDragging || !powerManager.isInteractive) continue
+                delay(Random.nextLong(4200L, 5600L))
+                if (isDragging || !powerManager.isInteractive || actionMenuView != null) continue
 
                 val cur = petState.value
                 if (cur.bundle == null) continue
 
                 val idleDurationMs = SystemClock.elapsedRealtime() - lastInteractionMs
-                if (idleDurationMs >= AUTO_SLEEP_AFTER_MS) {
-                    if (cur.activeAnim != AnimType.SLEEP) {
-                        walkJob?.cancel()
-                        loadAnim(AnimType.SLEEP, oneShot = false, flipHorizontal = false)
+                val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+                val isLateNight = (hour >= 23 || hour < 6)
+
+                // After 23:00 (with brief awake grace period after tap) OR 60s without interaction -> yawn then sleep
+                if (idleDurationMs >= AUTO_SLEEP_AFTER_MS || (isLateNight && idleDurationMs >= LATE_NIGHT_SLEEP_GRACE_MS)) {
+                    if (cur.activeAnim != AnimType.SLEEP && !pendingSleepAfterYawn) {
+                        triggerYawnThenSleep()
                     }
                     continue
                 }
 
                 if (cur.activeAnim == AnimType.IDLE && !cur.isOneShot) {
-                    if (idleDurationMs >= SLEEPY_YAWN_AFTER_MS) {
-                        // Getting sleepy right before auto-sleep -> yawn!
-                        loadAnim(AnimType.YAWN, oneShot = true)
-                    } else {
-                        val roll = Random.nextFloat()
-                        when {
-                            roll < WALK_PROBABILITY -> startAutonomousWalk()
-                            roll < WALK_PROBABILITY + YAWN_PROBABILITY -> loadAnim(AnimType.YAWN, oneShot = true)
-                            else -> loadAnim(AnimType.BLINK, oneShot = true)
+                    val roll = Random.nextFloat()
+                    when {
+                        // Lunch (11..13) or Dinner (18..20): prioritize eating with burger/boba prop
+                        (hour in 11..13 || hour in 18..20) && roll < 0.35f -> {
+                            val prop = if (Random.nextBoolean()) PropStyle.FOOD_BURGER else PropStyle.DRINK_BOBA
+                            startTimedActivity(AnimType.EAT, prop, EAT_DURATION_MS)
                         }
+
+                        // Working hours (9..11, 14..17): prioritize working with laptop/book desk prop
+                        (hour in 9..11 || hour in 14..17) && roll < 0.35f -> {
+                            val prop = if (Random.nextFloat() < 0.7f) PropStyle.DESK_LAPTOP else PropStyle.DESK_BOOK
+                            startTimedActivity(AnimType.WORK, prop, WORK_DURATION_MS)
+                        }
+
+                        // Evening chill (20..22): occasionally play handheld game console
+                        hour in 20..22 && roll < 0.30f -> {
+                            startTimedActivity(AnimType.CHILL, PropStyle.GAME_CONSOLE, CHILL_DURATION_MS)
+                        }
+
+                        roll < 0.55f -> startAutonomousWalk()
+                        roll < 0.65f -> loadAnim(AnimType.YAWN, oneShot = true, propOverride = PropStyle.NONE)
+                        else -> loadAnim(AnimType.BLINK, oneShot = true, propOverride = PropStyle.NONE)
                     }
                 }
             }
@@ -526,14 +776,14 @@ class FloatingPetService : Service() {
         val totalTicks = Random.nextInt(55, 95)
 
         walkJob?.cancel()
-        loadAnim(AnimType.WALK, oneShot = false, flipHorizontal = walkLeft)
+        loadAnim(AnimType.WALK, oneShot = false, flipHorizontal = walkLeft, propOverride = PropStyle.NONE)
 
         walkJob = serviceScope.launch {
             var floatX = params.x.toFloat()
             for (tick in 0 until totalTicks) {
-                if (isDragging || !powerManager.isInteractive) return@launch
+                if (isDragging || !powerManager.isInteractive || actionMenuView != null) return@launch
                 if (SystemClock.elapsedRealtime() - lastInteractionMs >= AUTO_SLEEP_AFTER_MS) {
-                    loadAnim(AnimType.SLEEP, oneShot = false, flipHorizontal = false)
+                    triggerYawnThenSleep()
                     return@launch
                 }
                 floatX = (floatX + direction * stepPx).coerceIn(0f, maxX.toFloat())
@@ -545,7 +795,7 @@ class FloatingPetService : Service() {
                 delay(33L)
             }
             if (!isDragging && petState.value.activeAnim == AnimType.WALK) {
-                loadAnim(AnimType.IDLE, oneShot = false)
+                loadAnim(AnimType.IDLE, oneShot = false, propOverride = PropStyle.NONE)
             }
         }
     }
@@ -568,7 +818,12 @@ class FloatingPetService : Service() {
                     playbackNonce = state.playbackNonce,
                     onOneShotFinished = {
                         if (petState.value.isOneShot && !isDragging) {
-                            loadAnim(AnimType.IDLE, oneShot = false)
+                            if (pendingSleepAfterYawn && petState.value.activeAnim == AnimType.YAWN) {
+                                pendingSleepAfterYawn = false
+                                loadAnim(AnimType.SLEEP, oneShot = false, flipHorizontal = false, propOverride = PropStyle.NONE)
+                            } else {
+                                loadAnim(AnimType.IDLE, oneShot = false, propOverride = PropStyle.NONE)
+                            }
                         }
                     },
                     onCharacterTapped = null,
@@ -617,7 +872,7 @@ class FloatingPetService : Service() {
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.star_on)
             .setContentTitle("VPet đang ở trên màn hình")
-            .setContentText("Chạm đúp vào nhân vật để tùy chỉnh • Kéo xuống X để tắt")
+            .setContentText("Chạm 1 lần để tương tác • Chạm đúp mở tủ đồ")
             .setOngoing(true)
             .setSilent(true)
             .setContentIntent(openPending)
@@ -630,14 +885,18 @@ class FloatingPetService : Service() {
         private const val CHANNEL_ID = "vpet_overlay_channel"
         private const val NOTIFICATION_ID = 1048
         private const val PET_SIZE_DP = 104
+        private const val ACTION_MENU_WIDTH_DP = 180
+        private const val ACTION_MENU_HEIGHT_DP = 44
+        private const val ACTION_MENU_TIMEOUT_MS = 4_000L
+        private const val EAT_DURATION_MS = 12_000L
+        private const val WORK_DURATION_MS = 14_000L
+        private const val CHILL_DURATION_MS = 14_000L
         private const val DISMISS_SIZE_DP = 58
         private const val DISMISS_BOTTOM_MARGIN_DP = 44
         private const val DISMISS_HIT_RADIUS_DP = 72
         private const val DOUBLE_TAP_WINDOW_MS = 260L
-        private const val SLEEPY_YAWN_AFTER_MS = 45_000L
+        private const val LATE_NIGHT_SLEEP_GRACE_MS = 15_000L
         private const val AUTO_SLEEP_AFTER_MS = 60_000L
-        private const val WALK_PROBABILITY = 0.35f
-        private const val YAWN_PROBABILITY = 0.15f
 
         const val ACTION_STOP = "com.vpet.mobile.action.STOP_OVERLAY"
 

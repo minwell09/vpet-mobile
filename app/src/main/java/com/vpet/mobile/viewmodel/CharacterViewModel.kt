@@ -17,6 +17,7 @@ import com.vpet.mobile.model.HairStyle
 import com.vpet.mobile.model.HatStyle
 import com.vpet.mobile.model.ModularCharacterConfig
 import com.vpet.mobile.model.ModularRenderBundle
+import com.vpet.mobile.model.PropStyle
 import com.vpet.mobile.model.ShoeStyle
 import com.vpet.mobile.model.SkinTone
 import com.vpet.mobile.model.TopStyle
@@ -69,7 +70,7 @@ class CharacterViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun selectAnim(anim: AnimType) {
-        val oneShot = (anim == AnimType.BLINK)
+        val oneShot = (anim == AnimType.BLINK || anim == AnimType.YAWN || anim == AnimType.WAKEUP)
         val badge = when (anim) {
             AnimType.HAPPY -> "♥"
             AnimType.SLEEP -> "Zzz"
@@ -78,6 +79,9 @@ class CharacterViewModel(application: Application) : AndroidViewModel(applicatio
             AnimType.DRAGGED -> "~"
             AnimType.SAD -> "..."
             AnimType.TALK -> "!"
+            AnimType.WORK -> "💻"
+            AnimType.EAT -> "🍔"
+            AnimType.CHILL -> "🎮"
             else -> null
         }
         loadAnim(anim, oneShot = oneShot, badge = badge)
@@ -94,6 +98,23 @@ class CharacterViewModel(application: Application) : AndroidViewModel(applicatio
     fun updateShoeStyle(shoeStyle: ShoeStyle) = applyEquipmentChange { it.copy(shoeStyle = shoeStyle) }
     fun updateGlassStyle(glassStyle: GlassStyle) = applyEquipmentChange { it.copy(glassStyle = glassStyle) }
     fun updateHatStyle(hatStyle: HatStyle) = applyEquipmentChange { it.copy(hatStyle = hatStyle) }
+
+    fun updatePropStyle(propStyle: PropStyle) {
+        val updated = _uiState.value.config.copy(propStyle = propStyle)
+        _uiState.update { it.copy(config = updated) }
+        viewModelScope.launch {
+            prefsStore.saveConfig(updated)
+        }
+        preloadTabThumbnails(_uiState.value.selectedTab)
+        val previewAnim = propStyle.compatibleAnim ?: AnimType.IDLE
+        val badge = when (previewAnim) {
+            AnimType.WORK -> "💻"
+            AnimType.EAT -> "🍔"
+            AnimType.CHILL -> "🎮"
+            else -> null
+        }
+        loadAnim(previewAnim, oneShot = false, badge = badge)
+    }
 
     fun randomizeCharacter() {
         applyEquipmentChange {
@@ -198,6 +219,9 @@ class CharacterViewModel(application: Application) : AndroidViewModel(applicatio
             WardrobeTab.SHOES -> ShoeStyle.entries.map { "modular/$body/03_shoes/${it.key}_idle.png" }
             WardrobeTab.GLASSES -> GlassStyle.entries.filter { it != GlassStyle.NONE }.map { "modular/$body/07_glasses/${it.key}_idle.png" }
             WardrobeTab.HATS -> HatStyle.entries.filter { it != HatStyle.NONE }.map { "modular/$body/08_hats/${it.key}_idle.png" }
+            WardrobeTab.PROPS -> PropStyle.entries.mapNotNull { prop ->
+                prop.compatibleAnim?.let { anim -> "modular/$body/09_props/${prop.key}_${anim.key}.png" }
+            }
         }
         viewModelScope.launch {
             val loaded = mutableMapOf<String, ImageBitmap>()

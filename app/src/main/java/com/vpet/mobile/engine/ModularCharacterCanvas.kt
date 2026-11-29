@@ -28,10 +28,10 @@ import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 /**
- * Real-time 8-layer Modular Paper Doll Canvas (48x48 pixel spritesheets).
+ * Real-time 9-layer Modular Paper Doll Canvas (48x48 pixel spritesheets).
  *
- * - Draws each active layer sequentially from `01_body` up to `08_hats` using
- *   `FilterQuality.None` (strictly crisp 16-bit pixels at 192dp–240dp).
+ * - Draws each active layer sequentially from `01_body` up to `09_props` using
+ *   `FilterQuality.None` (strictly crisp 16-bit pixels).
  * - Special 14-frame `sleep` state machine: plays `0 -> 13` once (hug pillow ->
  *   place pillow -> lie down -> pull blanket), then locks into a gentle breathing loop
  *   over `[9, 10, 11, 12, 13]` until the user wakes the character.
