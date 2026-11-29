@@ -23,6 +23,7 @@ import android.provider.Settings
 import android.util.Log
 import android.view.Gravity
 import android.view.MotionEvent
+import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
@@ -48,11 +49,19 @@ import com.vpet.mobile.data.AtlasSpriteRepository
 import com.vpet.mobile.data.CharacterPreferencesStore
 import com.vpet.mobile.engine.ModularCharacterCanvas
 import com.vpet.mobile.model.AnimType
+import com.vpet.mobile.model.AtlasThumbnail
+import com.vpet.mobile.model.BottomStyle
+import com.vpet.mobile.model.GameSaveData
+import com.vpet.mobile.model.HatStyle
 import com.vpet.mobile.model.ModularCharacterConfig
 import com.vpet.mobile.model.ModularRenderBundle
 import com.vpet.mobile.model.PetActivity
 import com.vpet.mobile.model.PropStyle
 import com.vpet.mobile.model.ShopCatalog
+import com.vpet.mobile.model.ShopConsumableItem
+import com.vpet.mobile.model.ShopOutfitItem
+import com.vpet.mobile.model.TopStyle
+import com.vpet.mobile.ui.theme.VPetMobileTheme
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -64,26 +73,23 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.Calendar
+import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
-private enum class PetQuickAction(val icon: String, val label: String) {
-    BAG("🎒", "Bag"),
-    WORK("💻", "Work"),
-    GAMING("🎮", "Gaming"),
-    MOVIE("🍿", "Movie"),
-    SHOP("🛍", "Shop"),
-}
-
 private data class FloatingPetUiState(
     val config: ModularCharacterConfig = ModularCharacterConfig(),
+    val saveData: GameSaveData = GameSaveData(),
     val activeAnim: AnimType = AnimType.IDLE,
     val activeProp: PropStyle? = null,
     val isOneShot: Boolean = false,
     val playbackNonce: Int = 0,
     val flipHorizontal: Boolean = false,
     val bundle: ModularRenderBundle? = null,
+    val activePanelTab: FloatingPanelTab = FloatingPanelTab.INTERACT,
+    val panelThumbnails: Map<String, AtlasThumbnail> = emptyMap(),
+    val panelFeedback: String? = null,
 )
 
 /**
@@ -128,17 +134,17 @@ private class DismissTargetView(context: Context) : View(context) {
 }
 
 /**
- * Compact 5-bubble English pixel-art quick-action menu (`Bag`, `Work`, `Gaming`, `Movie`, `Shop`)
- * displayed above/around the pet for 4 seconds on single tap.
+ * Compact 3-button English floating bar (`Interact` | `Shop` | `Food`) displayed right
+ * beside the pet on single tap. Never navigates away to `MainActivity`.
  */
 @SuppressLint("ViewConstructor")
-private class ActionBubbleMenuView(
+private class ActionBarView(
     context: Context,
-    private val onActionSelected: (PetQuickAction) -> Unit,
+    private val onTabSelected: (FloatingPanelTab) -> Unit,
 ) : View(context) {
     private val density = context.resources.displayMetrics.density
-    private val actions = PetQuickAction.entries
-    private val bubbleRects = Array(actions.size) { RectF() }
+    private val tabs = FloatingPanelTab.entries
+    private val buttonRects = Array(tabs.size) { RectF() }
 
     private val outerBorderPaint = Paint().apply {
         style = Paint.Style.FILL
@@ -155,28 +161,24 @@ private class ActionBubbleMenuView(
         color = 0xFFF6E2B3.toInt()
         isAntiAlias = false
     }
-    private val iconPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        textAlign = Paint.Align.CENTER
-        textSize = 15f * density
-    }
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = 0xFF3B1E0E.toInt()
         textAlign = Paint.Align.CENTER
-        textSize = 9.5f * density
+        textSize = 12f * density
         typeface = Typeface.DEFAULT_BOLD
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        val gap = 4f * density
-        val bubbleW = 48f * density
-        val bubbleH = 44f * density
-        val totalW = actions.size * bubbleW + (actions.size - 1) * gap
+        val gap = 5f * density
+        val btnW = 64f * density
+        val btnH = 34f * density
+        val totalW = tabs.size * btnW + (tabs.size - 1) * gap
         val startX = (w - totalW) / 2f
-        val topY = (h - bubbleH) / 2f
-        for (i in actions.indices) {
-            val left = startX + i * (bubbleW + gap)
-            bubbleRects[i].set(left, topY, left + bubbleW, topY + bubbleH)
+        val topY = (h - btnH) / 2f
+        for (i in tabs.indices) {
+            val left = startX + i * (btnW + gap)
+            buttonRects[i].set(left, topY, left + btnW, topY + btnH)
         }
     }
 
@@ -184,8 +186,8 @@ private class ActionBubbleMenuView(
         super.onDraw(canvas)
         val border = 2f * density
         val bevel = 1.5f * density
-        for (i in actions.indices) {
-            val r = bubbleRects[i]
+        for (i in tabs.indices) {
+            val r = buttonRects[i]
             canvas.drawRect(r, outerBorderPaint)
             canvas.drawRect(
                 r.left + border,
@@ -202,8 +204,8 @@ private class ActionBubbleMenuView(
                 fillPaint,
             )
             val cx = r.centerX()
-            canvas.drawText(actions[i].icon, cx, r.top + 20f * density, iconPaint)
-            canvas.drawText(actions[i].label, cx, r.bottom - 6f * density, labelPaint)
+            val cy = r.centerY() - (labelPaint.descent() + labelPaint.ascent()) / 2f
+            canvas.drawText(tabs[i].label, cx, cy, labelPaint)
         }
     }
 
@@ -212,9 +214,9 @@ private class ActionBubbleMenuView(
         if (event.actionMasked == MotionEvent.ACTION_UP) {
             val tx = event.x
             val ty = event.y
-            for (i in actions.indices) {
-                if (bubbleRects[i].contains(tx, ty)) {
-                    onActionSelected(actions[i])
+            for (i in tabs.indices) {
+                if (buttonRects[i].contains(tx, ty)) {
+                    onTabSelected(tabs[i])
                     return true
                 }
             }
@@ -224,14 +226,13 @@ private class ActionBubbleMenuView(
 }
 
 /**
- * 100% Frameless & Transparent Floating Pet Overlay Service:
- * - Zero borders/cards/backgrounds around the `104.dp` character.
- * - Bug-free dismiss: `cleanupOverlayViews()` removes all views with `removeViewImmediate`
- *   before calling `stopForeground(STOP_FOREGROUND_REMOVE)` and `stopSelf()`, and handles
- *   both `ACTION_UP` and `ACTION_CANCEL` so the `✕` close circle never gets stuck.
- * - Single Tap: wakes up if sleeping; otherwise opens 5 English pixel bubbles (`Bag`, `Work`,
- *   `Gaming`, `Movie`, `Shop`) for 4 seconds.
- * - Double Tap: re-opens `MainActivity`.
+ * 100% Frameless Floating Pet Overlay Service with:
+ * - Throw & Mattress-Landing Physics (`VelocityTracker`: fling >= 800 px/s -> `thrown` 12 FPS
+ *   inertial flight with edge bounces -> `land_mattress` 8 FPS one-shot -> `idle`).
+ * - 100% On-Screen Floating Action Bar (`Interact` | `Shop` | `Food`) + Mini Floating Panel
+ *   (`248.dp x 290.dp`) right beside the pet — zero redirection to `MainActivity`.
+ * - Rock-solid `cleanupAllOverlayViews()` removing `miniPanelView`, `actionBarView`,
+ *   `closeTargetView`, and `petOverlayView` via `removeViewImmediate` BEFORE `stopForeground` & `stopSelf`.
  */
 class FloatingPetService : Service() {
 
@@ -250,21 +251,24 @@ class FloatingPetService : Service() {
     private var overlayParams: WindowManager.LayoutParams? = null
     private var lifecycleOwner: OverlayLifecycleOwner? = null
 
-    private var closeButtonView: DismissTargetView? = null
-    private var actionMenuView: ActionBubbleMenuView? = null
+    private var closeTargetView: DismissTargetView? = null
+    private var actionBarView: ActionBarView? = null
+    private var miniPanelView: ComposeView? = null
+
+    private var velocityTracker: VelocityTracker? = null
 
     private var animLoadJob: Job? = null
     private var autonomousJob: Job? = null
     private var walkJob: Job? = null
+    private var throwJob: Job? = null
     private var activityTimerJob: Job? = null
-    private var actionMenuTimeoutJob: Job? = null
-    private var pendingSingleTapJob: Job? = null
+    private var actionBarTimeoutJob: Job? = null
+    private var panelFeedbackJob: Job? = null
 
     private var isDragging = false
     private var overDismissZone = false
     private var pendingSleepAfterYawn = false
     private var lastInteractionMs = 0L
-    private var lastTapUpMs = 0L
 
     override fun onCreate() {
         super.onCreate()
@@ -292,7 +296,7 @@ class FloatingPetService : Service() {
         pendingSleepAfterYawn = false
         startForegroundCompat()
         attachOverlayIfNeeded()
-        reloadSavedCharacter()
+        reloadSavedState()
         startAutonomousBehaviorLoop()
         return START_STICKY
     }
@@ -301,43 +305,64 @@ class FloatingPetService : Service() {
 
     override fun onDestroy() {
         cancelAllJobs()
-        cleanupOverlayViews()
+        recycleVelocityTracker()
+        cleanupAllOverlayViews()
         spriteRepo.clear()
         serviceScope.cancel()
         super.onDestroy()
     }
 
     private fun cancelAllJobs() {
-        pendingSingleTapJob?.cancel()
-        actionMenuTimeoutJob?.cancel()
+        actionBarTimeoutJob?.cancel()
+        panelFeedbackJob?.cancel()
         activityTimerJob?.cancel()
         walkJob?.cancel()
+        throwJob?.cancel()
         autonomousJob?.cancel()
         animLoadJob?.cancel()
     }
 
+    private fun recycleVelocityTracker() {
+        velocityTracker?.recycle()
+        velocityTracker = null
+    }
+
     /**
-     * Immediately removes all overlay windows (`actionMenuView`, `closeButtonView`, `petOverlayView`)
-     * using `removeViewImmediate` so no lingering `✕` circle or ghost pet ever remains on screen.
+     * Immediately removes ALL overlay windows (`miniPanelView`, `actionBarView`, `closeTargetView`,
+     * `petOverlayView`) via `removeViewImmediate` and resets dragging state BEFORE stopping the service.
      */
-    private fun cleanupOverlayViews() {
+    private fun cleanupAllOverlayViews() {
         isDragging = false
         overDismissZone = false
 
-        actionMenuTimeoutJob?.cancel()
-        actionMenuTimeoutJob = null
-        actionMenuView?.let { view ->
-            safeRemoveViewImmediate(view)
-        }
-        actionMenuView = null
+        actionBarTimeoutJob?.cancel()
+        actionBarTimeoutJob = null
 
-        closeButtonView?.let { view ->
-            safeRemoveViewImmediate(view)
+        miniPanelView?.let { view ->
+            runCatching {
+                if (view.isAttachedToWindow) windowManager.removeViewImmediate(view)
+            }
         }
-        closeButtonView = null
+        miniPanelView = null
+
+        actionBarView?.let { view ->
+            runCatching {
+                if (view.isAttachedToWindow) windowManager.removeViewImmediate(view)
+            }
+        }
+        actionBarView = null
+
+        closeTargetView?.let { view ->
+            runCatching {
+                if (view.isAttachedToWindow) windowManager.removeViewImmediate(view)
+            }
+        }
+        closeTargetView = null
 
         petOverlayView?.let { view ->
-            safeRemoveViewImmediate(view)
+            runCatching {
+                if (view.isAttachedToWindow) windowManager.removeViewImmediate(view)
+            }
         }
         petOverlayView = null
         overlayParams = null
@@ -346,22 +371,10 @@ class FloatingPetService : Service() {
         lifecycleOwner = null
     }
 
-    private fun safeRemoveViewImmediate(view: View) {
-        if (!view.isAttachedToWindow) return
-        try {
-            windowManager.removeViewImmediate(view)
-        } catch (e: Exception) {
-            Log.w(TAG, "removeViewImmediate fallback for ${view.javaClass.simpleName}", e)
-            try {
-                windowManager.removeView(view)
-            } catch (_: Exception) {
-            }
-        }
-    }
-
     private fun dismissServiceCleanly() {
         cancelAllJobs()
-        cleanupOverlayViews()
+        recycleVelocityTracker()
+        cleanupAllOverlayViews()
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
@@ -427,6 +440,10 @@ class FloatingPetService : Service() {
                 val maxX = (dm.widthPixels - curParams.width).coerceAtLeast(0)
                 val maxY = (dm.heightPixels - curParams.height).coerceAtLeast(0)
 
+                // Convert event to screen coordinates for accurate VelocityTracker readings
+                val screenEvent = MotionEvent.obtain(event)
+                screenEvent.setLocation(event.rawX, event.rawY)
+
                 when (event.actionMasked) {
                     MotionEvent.ACTION_DOWN -> {
                         lastInteractionMs = SystemClock.elapsedRealtime()
@@ -436,19 +453,27 @@ class FloatingPetService : Service() {
                         startWinY = curParams.y
                         isDragging = false
                         overDismissZone = false
+                        throwJob?.cancel()
+                        recycleVelocityTracker()
+                        velocityTracker = VelocityTracker.obtain().also { it.addMovement(screenEvent) }
+                        screenEvent.recycle()
                         true
                     }
 
                     MotionEvent.ACTION_MOVE -> {
+                        velocityTracker?.addMovement(screenEvent)
+                        screenEvent.recycle()
+
                         val dx = event.rawX - downRawX
                         val dy = event.rawY - downRawY
                         if (!isDragging && hypot(dx.toDouble(), dy.toDouble()) > touchSlop) {
                             isDragging = true
                             pendingSleepAfterYawn = false
-                            pendingSingleTapJob?.cancel()
                             walkJob?.cancel()
+                            throwJob?.cancel()
                             activityTimerJob?.cancel()
-                            hideActionMenu()
+                            hideActionBar()
+                            hideMiniPanel()
                             showDismissTarget()
                             dragAnimType = AnimType.DRAGGED
                             loadAnim(dragAnimType, oneShot = false, propOverride = PropStyle.NONE)
@@ -479,31 +504,41 @@ class FloatingPetService : Service() {
                                 (petCenterY - dismissCenterY).toDouble(),
                             ) <= hitRadius
                             overDismissZone = hovering
-                            closeButtonView?.isHighlighted = hovering
+                            closeTargetView?.isHighlighted = hovering
                         }
                         true
                     }
 
                     MotionEvent.ACTION_UP -> {
+                        velocityTracker?.addMovement(screenEvent)
+                        screenEvent.recycle()
+                        velocityTracker?.computeCurrentVelocity(1000, MAX_THROW_SPEED_PX_S)
+                        val vx = velocityTracker?.xVelocity ?: 0f
+                        val vy = velocityTracker?.yVelocity ?: 0f
+                        val speed = hypot(vx.toDouble(), vy.toDouble()).toFloat()
+                        recycleVelocityTracker()
+
                         lastInteractionMs = SystemClock.elapsedRealtime()
                         if (isDragging) {
                             val shouldDismiss = overDismissZone
                             isDragging = false
                             overDismissZone = false
                             hideDismissTarget()
-                            if (shouldDismiss) {
-                                dismissServiceCleanly()
-                            } else {
-                                loadAnim(AnimType.IDLE, oneShot = false, propOverride = PropStyle.NONE)
+                            when {
+                                shouldDismiss -> dismissServiceCleanly()
+                                speed >= THROW_VELOCITY_THRESHOLD_PX_S -> startThrowPhysics(vx, vy)
+                                else -> loadAnim(AnimType.IDLE, oneShot = false, propOverride = PropStyle.NONE)
                             }
                         } else {
                             hideDismissTarget()
-                            handlePetTap()
+                            handleSingleTap()
                         }
                         true
                     }
 
                     MotionEvent.ACTION_CANCEL -> {
+                        screenEvent.recycle()
+                        recycleVelocityTracker()
                         lastInteractionMs = SystemClock.elapsedRealtime()
                         val wasDragging = isDragging
                         isDragging = false
@@ -515,7 +550,10 @@ class FloatingPetService : Service() {
                         true
                     }
 
-                    else -> false
+                    else -> {
+                        screenEvent.recycle()
+                        false
+                    }
                 }
             }
         }
@@ -531,166 +569,466 @@ class FloatingPetService : Service() {
         }
     }
 
-    private fun handlePetTap() {
-        val now = SystemClock.elapsedRealtime()
-        lastInteractionMs = now
-        if (now - lastTapUpMs <= DOUBLE_TAP_WINDOW_MS) {
-            pendingSingleTapJob?.cancel()
-            lastTapUpMs = 0L
-            hideActionMenu()
-            openMainAppAndDismiss(MainActivity.SECTION_WARDROBE)
-        } else {
-            lastTapUpMs = now
-            pendingSingleTapJob?.cancel()
-            pendingSingleTapJob = serviceScope.launch {
-                delay(DOUBLE_TAP_WINDOW_MS)
-                pendingSleepAfterYawn = false
-                walkJob?.cancel()
-                val curAnim = petState.value.activeAnim
-                if (curAnim == AnimType.SLEEP) {
-                    hideActionMenu()
-                    activityTimerJob?.cancel()
-                    loadAnim(AnimType.WAKEUP, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
-                } else if (actionMenuView != null) {
-                    hideActionMenu()
-                } else {
-                    showActionMenu()
+    /**
+     * Inertial throw physics:
+     * - Plays `thrown` (12 FPS loop + wind trail prop), flipped horizontally by `vx < 0`.
+     * - Slides across screen with gravity & air friction, gently bouncing off left/right/top edges.
+     * - Immediately on bottom-edge contact or coming to rest, plays 1 cycle of `land_mattress`
+     *   (8 FPS one-shot + crash mattress prop) then returns to `idle`.
+     */
+    private fun startThrowPhysics(initialVx: Float, initialVy: Float) {
+        val params = overlayParams ?: return
+        val dm = resources.displayMetrics
+        val maxX = (dm.widthPixels - params.width).coerceAtLeast(0).toFloat()
+        val maxY = (dm.heightPixels - params.height).coerceAtLeast(0).toFloat()
+
+        walkJob?.cancel()
+        activityTimerJob?.cancel()
+        throwJob?.cancel()
+
+        var posX = params.x.toFloat()
+        var posY = params.y.toFloat()
+        var vx = initialVx.coerceIn(-MAX_THROW_SPEED_PX_S, MAX_THROW_SPEED_PX_S)
+        var vy = initialVy.coerceIn(-MAX_THROW_SPEED_PX_S, MAX_THROW_SPEED_PX_S)
+        var facingLeft = vx < 0f
+
+        loadAnim(
+            anim = AnimType.THROWN,
+            oneShot = false,
+            flipHorizontal = facingLeft,
+            propOverride = PropStyle.WIND_TRAIL,
+        )
+
+        throwJob = serviceScope.launch {
+            val dtSec = 0.016f
+            var elapsedMs = 0L
+            while (elapsedMs < MAX_THROW_DURATION_MS) {
+                if (isDragging) return@launch
+
+                vy += GRAVITY_PX_S2 * dtSec
+                vx *= AIR_DRAG_PER_TICK
+                vy *= AIR_DRAG_PER_TICK
+
+                posX += vx * dtSec
+                posY += vy * dtSec
+
+                // Gentle bounce on left / right screen edges
+                if (posX <= 0f) {
+                    posX = 0f
+                    if (vx < 0f) {
+                        vx = -vx * EDGE_BOUNCE_RESTITUTION
+                        if (facingLeft) {
+                            facingLeft = false
+                            petState.update { it.copy(flipHorizontal = false) }
+                        }
+                    }
+                } else if (posX >= maxX) {
+                    posX = maxX
+                    if (vx > 0f) {
+                        vx = -vx * EDGE_BOUNCE_RESTITUTION
+                        if (!facingLeft) {
+                            facingLeft = true
+                            petState.update { it.copy(flipHorizontal = true) }
+                        }
+                    }
                 }
+
+                // Gentle bounce on top screen edge
+                if (posY <= 0f) {
+                    posY = 0f
+                    if (vy < 0f) {
+                        vy = -vy * TOP_BOUNCE_RESTITUTION
+                    }
+                }
+
+                // Landing condition: hit bottom edge OR slowed to rest after initial arc
+                val hitBottom = posY >= maxY
+                if (hitBottom) {
+                    posY = maxY
+                }
+
+                params.x = posX.roundToInt()
+                params.y = posY.roundToInt()
+                updateOverlayLayoutSafe()
+
+                val curSpeed = hypot(vx.toDouble(), vy.toDouble()).toFloat()
+                if (hitBottom || (elapsedMs >= 260L && curSpeed < 160f && abs(vy) < 140f)) {
+                    break
+                }
+
+                delay(16L)
+                elapsedMs += 16L
+            }
+
+            if (!isDragging) {
+                loadAnim(
+                    anim = AnimType.LAND_MATTRESS,
+                    oneShot = true,
+                    flipHorizontal = false,
+                    propOverride = PropStyle.CRASH_MATTRESS,
+                )
             }
         }
     }
 
-    private fun showActionMenu() {
-        hideActionMenu()
+    private fun handleSingleTap() {
+        lastInteractionMs = SystemClock.elapsedRealtime()
+        pendingSleepAfterYawn = false
+        walkJob?.cancel()
+        throwJob?.cancel()
+
+        val curAnim = petState.value.activeAnim
+        if (curAnim == AnimType.SLEEP) {
+            hideActionBar()
+            hideMiniPanel()
+            activityTimerJob?.cancel()
+            loadAnim(AnimType.WAKEUP, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
+            return
+        }
+
+        if (miniPanelView != null) {
+            hideMiniPanel()
+            return
+        }
+
+        if (actionBarView != null) {
+            hideActionBar()
+        } else {
+            showActionBar()
+        }
+    }
+
+    private fun showActionBar() {
+        hideActionBar()
         val petParams = overlayParams ?: return
         val dm = resources.displayMetrics
         val density = dm.density
 
-        val menuW = (ACTION_MENU_WIDTH_DP * density).roundToInt()
-        val menuH = (ACTION_MENU_HEIGHT_DP * density).roundToInt()
+        val barW = (ACTION_BAR_WIDTH_DP * density).roundToInt()
+        val barH = (ACTION_BAR_HEIGHT_DP * density).roundToInt()
         val gapPx = (4 * density).roundToInt()
         val marginPx = (6 * density).roundToInt()
 
         val petCenterX = petParams.x + petParams.width / 2
-        val menuX = (petCenterX - menuW / 2).coerceIn(marginPx, (dm.widthPixels - menuW - marginPx).coerceAtLeast(marginPx))
-        val aboveY = petParams.y - menuH - gapPx
+        val barX = (petCenterX - barW / 2).coerceIn(marginPx, (dm.widthPixels - barW - marginPx).coerceAtLeast(marginPx))
+        val aboveY = petParams.y - barH - gapPx
         val belowY = petParams.y + petParams.height + gapPx
-        val menuY = if (aboveY >= marginPx) {
+        val barY = if (aboveY >= marginPx) {
             aboveY
         } else {
-            belowY.coerceAtMost((dm.heightPixels - menuH - marginPx).coerceAtLeast(marginPx))
+            belowY.coerceAtMost((dm.heightPixels - barH - marginPx).coerceAtLeast(marginPx))
         }
 
-        val menuParams = WindowManager.LayoutParams(
-            menuW,
-            menuH,
+        val barParams = WindowManager.LayoutParams(
+            barW,
+            barH,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = menuX
-            y = menuY
+            x = barX
+            y = barY
         }
 
-        val view = ActionBubbleMenuView(this) { action ->
-            onQuickActionSelected(action)
+        val view = ActionBarView(this) { selectedTab ->
+            hideActionBar()
+            showMiniPanel(selectedTab)
         }
-        actionMenuView = view
+        actionBarView = view
         try {
-            windowManager.addView(view, menuParams)
-            actionMenuTimeoutJob?.cancel()
-            actionMenuTimeoutJob = serviceScope.launch {
-                delay(ACTION_MENU_TIMEOUT_MS)
-                hideActionMenu()
+            windowManager.addView(view, barParams)
+            actionBarTimeoutJob?.cancel()
+            actionBarTimeoutJob = serviceScope.launch {
+                delay(ACTION_BAR_TIMEOUT_MS)
+                hideActionBar()
             }
         } catch (e: Exception) {
-            Log.w(TAG, "Error showing action bubble menu", e)
-            actionMenuView = null
+            Log.w(TAG, "Error showing floating action bar", e)
+            actionBarView = null
         }
     }
 
-    private fun hideActionMenu() {
-        actionMenuTimeoutJob?.cancel()
-        actionMenuTimeoutJob = null
-        actionMenuView?.let { view ->
-            safeRemoveViewImmediate(view)
+    private fun hideActionBar() {
+        actionBarTimeoutJob?.cancel()
+        actionBarTimeoutJob = null
+        actionBarView?.let { view ->
+            runCatching {
+                if (view.isAttachedToWindow) windowManager.removeViewImmediate(view)
+            }
         }
-        actionMenuView = null
+        actionBarView = null
     }
 
-    private fun onQuickActionSelected(action: PetQuickAction) {
-        lastInteractionMs = SystemClock.elapsedRealtime()
-        pendingSleepAfterYawn = false
-        hideActionMenu()
-        walkJob?.cancel()
+    private fun showMiniPanel(initialTab: FloatingPanelTab) {
+        hideMiniPanel()
+        val petParams = overlayParams ?: return
+        val owner = lifecycleOwner ?: return
+        val dm = resources.displayMetrics
+        val density = dm.density
 
-        when (action) {
-            PetQuickAction.BAG -> {
-                serviceScope.launch {
-                    val save = prefsStore.loadGameSave()
-                    val firstOwned = save.inventory.entries
-                        .firstOrNull { it.value > 0 && ShopCatalog.consumablesById.containsKey(it.key) }
-                    if (firstOwned == null) {
-                        openMainAppAndDismiss(MainActivity.SECTION_SHOP)
-                    } else {
-                        val item = ShopCatalog.consumablesById.getValue(firstOwned.key)
-                        val nextInv = save.inventory.toMutableMap()
-                        if (firstOwned.value <= 1) nextInv.remove(item.id) else nextInv[item.id] = firstOwned.value - 1
-                        val nextStats = save.stats.copy(
-                            hunger = save.stats.hunger + item.hungerDelta,
-                            mood = save.stats.mood + item.moodDelta,
-                            health = save.stats.health + item.healthDelta,
-                            energy = save.stats.energy + item.energyDelta,
-                        ).clamped()
-                        prefsStore.saveGameSave(save.copy(stats = nextStats, inventory = nextInv))
-                        startTimedActivity(
-                            anim = item.animType,
-                            prop = null,
-                            durationMs = EAT_DURATION_MS,
-                            customVnPropId = item.id,
-                        )
-                    }
+        petState.update { it.copy(activePanelTab = initialTab, panelFeedback = null) }
+        preloadMiniPanelThumbnails()
+
+        val panelW = (MINI_PANEL_WIDTH_DP * density).roundToInt()
+        val panelH = (MINI_PANEL_HEIGHT_DP * density).roundToInt()
+        val gapPx = (6 * density).roundToInt()
+        val marginPx = (8 * density).roundToInt()
+
+        // Position beside/above/below the pet cleanly within screen bounds
+        val petCenterX = petParams.x + petParams.width / 2
+        val panelX = (petCenterX - panelW / 2).coerceIn(
+            marginPx,
+            (dm.widthPixels - panelW - marginPx).coerceAtLeast(marginPx),
+        )
+        val aboveY = petParams.y - panelH - gapPx
+        val belowY = petParams.y + petParams.height + gapPx
+        val panelY = when {
+            aboveY >= marginPx -> aboveY
+            belowY + panelH <= dm.heightPixels - marginPx -> belowY
+            else -> ((dm.heightPixels - panelH) / 2).coerceAtLeast(marginPx)
+        }
+
+        val panelParams = WindowManager.LayoutParams(
+            panelW,
+            panelH,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = panelX
+            y = panelY
+        }
+
+        val view = ComposeView(this).apply {
+            setBackgroundColor(AndroidColor.TRANSPARENT)
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setViewTreeLifecycleOwner(owner)
+            setViewTreeSavedStateRegistryOwner(owner)
+            setViewTreeViewModelStoreOwner(owner)
+            setContent {
+                VPetMobileTheme {
+                    val state by petState.collectAsState()
+                    FloatingMiniPanelContent(
+                        activeTab = state.activePanelTab,
+                        config = state.config,
+                        saveData = state.saveData,
+                        thumbnails = state.panelThumbnails,
+                        feedbackMessage = state.panelFeedback,
+                        onSelectTab = { tab ->
+                            petState.update { it.copy(activePanelTab = tab) }
+                            preloadMiniPanelThumbnails()
+                        },
+                        onClose = { hideMiniPanel() },
+                        onActivityClick = ::triggerFloatingActivity,
+                        onEquipTop = ::equipFloatingTop,
+                        onEquipHat = ::equipFloatingHat,
+                        onBuyOutfit = ::buyFloatingOutfit,
+                        onBuyConsumable = ::buyFloatingConsumable,
+                        onUseConsumable = ::useFloatingConsumable,
+                    )
                 }
             }
-
-            PetQuickAction.WORK -> {
-                applyActivityReward(PetActivity.WORK)
-                startTimedActivity(AnimType.WORK, PropStyle.DESK_LAPTOP, WORK_DURATION_MS)
-            }
-
-            PetQuickAction.GAMING -> {
-                applyActivityReward(PetActivity.PC_GAMING)
-                startTimedActivity(AnimType.CHILL, PropStyle.PC_GAMING, CHILL_DURATION_MS)
-            }
-
-            PetQuickAction.MOVIE -> {
-                applyActivityReward(PetActivity.WATCH_MOVIE)
-                startTimedActivity(AnimType.WATCH_MOVIE, PropStyle.CINEMA_SEAT, WATCH_MOVIE_DURATION_MS)
-            }
-
-            PetQuickAction.SHOP -> {
-                openMainAppAndDismiss(MainActivity.SECTION_SHOP)
-            }
+        }
+        miniPanelView = view
+        try {
+            windowManager.addView(view, panelParams)
+        } catch (e: Exception) {
+            Log.w(TAG, "Error showing floating mini panel", e)
+            miniPanelView = null
         }
     }
 
-    private fun applyActivityReward(activity: PetActivity) {
-        serviceScope.launch {
-            val save = prefsStore.loadGameSave()
-            val nextStats = save.stats.copy(
-                energy = save.stats.energy + activity.energyDelta,
-                hunger = save.stats.hunger + activity.hungerDelta,
-                mood = save.stats.mood + activity.moodDelta,
-                health = save.stats.health + activity.healthDelta,
-            ).clamped()
-            prefsStore.saveGameSave(
-                save.copy(
-                    coins = (save.coins + activity.coinsDelta).coerceAtLeast(0),
-                    stats = nextStats,
-                ),
+    private fun hideMiniPanel() {
+        miniPanelView?.let { view ->
+            runCatching {
+                if (view.isAttachedToWindow) windowManager.removeViewImmediate(view)
+            }
+        }
+        miniPanelView = null
+    }
+
+    private fun showPanelFeedback(message: String) {
+        panelFeedbackJob?.cancel()
+        petState.update { it.copy(panelFeedback = message) }
+        panelFeedbackJob = serviceScope.launch {
+            delay(2_200L)
+            petState.update { it.copy(panelFeedback = null) }
+        }
+    }
+
+    private fun triggerFloatingActivity(activity: PetActivity) {
+        lastInteractionMs = SystemClock.elapsedRealtime()
+        pendingSleepAfterYawn = false
+        walkJob?.cancel()
+        throwJob?.cancel()
+
+        val save = petState.value.saveData
+        val nextStats = save.stats.copy(
+            energy = save.stats.energy + activity.energyDelta,
+            hunger = save.stats.hunger + activity.hungerDelta,
+            mood = save.stats.mood + activity.moodDelta,
+            health = save.stats.health + activity.healthDelta,
+        ).clamped()
+        val updatedSave = save.copy(
+            coins = (save.coins + activity.coinsDelta).coerceAtLeast(0),
+            stats = nextStats,
+        )
+        petState.update { it.copy(saveData = updatedSave) }
+        serviceScope.launch { prefsStore.saveGameSave(updatedSave) }
+        showPanelFeedback("${activity.title}: ${activity.subtitle}")
+
+        when (activity) {
+            PetActivity.REST_SLEEP -> {
+                hideMiniPanel()
+                triggerYawnThenSleep()
+            }
+
+            PetActivity.CHAT_CHEER -> {
+                val chosen = if (Random.nextBoolean()) AnimType.TALK else AnimType.HAPPY
+                loadAnim(chosen, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
+            }
+
+            PetActivity.WORK -> startTimedActivity(AnimType.WORK, PropStyle.DESK_LAPTOP, WORK_DURATION_MS)
+            PetActivity.PC_GAMING -> startTimedActivity(AnimType.CHILL, PropStyle.PC_GAMING, CHILL_DURATION_MS)
+            PetActivity.WATCH_MOVIE -> startTimedActivity(AnimType.WATCH_MOVIE, PropStyle.CINEMA_SEAT, WATCH_MOVIE_DURATION_MS)
+        }
+    }
+
+    private fun equipFloatingTop(top: TopStyle) {
+        val cur = petState.value.config
+        val pairedBottom = if (top.isVnOutfit) {
+            BottomStyle.entries.firstOrNull { it.key == top.key } ?: cur.bottomStyle
+        } else {
+            cur.bottomStyle
+        }
+        val updated = cur.copy(topStyle = top, bottomStyle = pairedBottom)
+        petState.update { it.copy(config = updated) }
+        serviceScope.launch { prefsStore.saveConfig(updated) }
+        showPanelFeedback("Equipped ${top.label}")
+        loadAnim(AnimType.HAPPY, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
+    }
+
+    private fun equipFloatingHat(hat: HatStyle) {
+        val updated = petState.value.config.copy(hatStyle = hat)
+        petState.update { it.copy(config = updated) }
+        serviceScope.launch { prefsStore.saveConfig(updated) }
+        showPanelFeedback("Equipped ${hat.label}")
+        loadAnim(AnimType.HAPPY, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
+    }
+
+    private fun buyFloatingOutfit(item: ShopOutfitItem) {
+        val save = petState.value.saveData
+        if (save.unlockedIds.contains(item.unlockId)) {
+            val cur = petState.value.config
+            val updatedCfg = cur.copy(
+                topStyle = item.topStyle ?: cur.topStyle,
+                bottomStyle = item.bottomStyle ?: cur.bottomStyle,
+                hatStyle = item.hatStyle ?: cur.hatStyle,
             )
+            petState.update { it.copy(config = updatedCfg) }
+            serviceScope.launch { prefsStore.saveConfig(updatedCfg) }
+            showPanelFeedback("Equipped ${item.name}!")
+            loadAnim(AnimType.HAPPY, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
+            return
+        }
+        if (save.coins < item.price) {
+            showPanelFeedback("Need ${item.price} Coins!")
+            loadAnim(AnimType.SAD, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
+            return
+        }
+        val updatedSave = save.copy(
+            coins = save.coins - item.price,
+            unlockedIds = save.unlockedIds + item.unlockId,
+        )
+        val cur = petState.value.config
+        val updatedCfg = cur.copy(
+            topStyle = item.topStyle ?: cur.topStyle,
+            bottomStyle = item.bottomStyle ?: cur.bottomStyle,
+            hatStyle = item.hatStyle ?: cur.hatStyle,
+        )
+        petState.update { it.copy(saveData = updatedSave, config = updatedCfg) }
+        serviceScope.launch {
+            prefsStore.saveGameSave(updatedSave)
+            prefsStore.saveConfig(updatedCfg)
+        }
+        showPanelFeedback("Bought ${item.name}! -${item.price} Coins")
+        loadAnim(AnimType.HAPPY, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
+    }
+
+    private fun buyFloatingConsumable(item: ShopConsumableItem) {
+        val save = petState.value.saveData
+        if (save.coins < item.price) {
+            showPanelFeedback("Need ${item.price} Coins!")
+            loadAnim(AnimType.SAD, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
+            return
+        }
+        val nextInv = save.inventory.toMutableMap()
+        nextInv[item.id] = (nextInv[item.id] ?: 0) + 1
+        val updatedSave = save.copy(
+            coins = save.coins - item.price,
+            inventory = nextInv,
+        )
+        petState.update { it.copy(saveData = updatedSave) }
+        serviceScope.launch { prefsStore.saveGameSave(updatedSave) }
+        showPanelFeedback("Bought ${item.name} (+1)")
+        loadAnim(AnimType.HAPPY, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
+    }
+
+    private fun useFloatingConsumable(item: ShopConsumableItem) {
+        lastInteractionMs = SystemClock.elapsedRealtime()
+        val save = petState.value.saveData
+        val qty = save.quantityOf(item.id)
+        if (qty <= 0) {
+            showPanelFeedback("Out of ${item.name}!")
+            return
+        }
+        val nextInv = save.inventory.toMutableMap()
+        if (qty <= 1) nextInv.remove(item.id) else nextInv[item.id] = qty - 1
+        val nextStats = save.stats.copy(
+            hunger = save.stats.hunger + item.hungerDelta,
+            mood = save.stats.mood + item.moodDelta,
+            health = save.stats.health + item.healthDelta,
+            energy = save.stats.energy + item.energyDelta,
+        ).clamped()
+        val updatedSave = save.copy(stats = nextStats, inventory = nextInv)
+        petState.update { it.copy(saveData = updatedSave) }
+        serviceScope.launch { prefsStore.saveGameSave(updatedSave) }
+        showPanelFeedback("Using ${item.name}!")
+        startTimedActivity(
+            anim = item.animType,
+            prop = null,
+            durationMs = EAT_DURATION_MS,
+            customVnPropId = item.id,
+        )
+    }
+
+    private fun preloadMiniPanelThumbnails() {
+        val state = petState.value
+        val body = state.config.bodyType.key
+        val vnOutfitPack = "vn_outfits_$body"
+        val requests = buildList {
+            for (outfit in ShopCatalog.outfitsAndHats) {
+                add(vnOutfitPack to outfit.previewEntryKey())
+            }
+            for (item in ShopCatalog.allConsumables) {
+                add(ModularCharacterConfig.VN_PROPS_ATLAS_PACK to item.thumbEntryKey)
+            }
+        }
+        serviceScope.launch {
+            val loaded = mutableMapOf<String, AtlasThumbnail>()
+            for ((packName, entryKey) in requests) {
+                val mapKey = "$packName:$entryKey"
+                if (petState.value.panelThumbnails.containsKey(mapKey)) continue
+                val thumb = spriteRepo.loadThumbnail(packName, entryKey)
+                if (thumb != null) loaded[mapKey] = thumb
+            }
+            if (loaded.isNotEmpty()) {
+                petState.update { cur -> cur.copy(panelThumbnails = cur.panelThumbnails + loaded) }
+            }
         }
     }
 
@@ -716,17 +1054,8 @@ class FloatingPetService : Service() {
         }
     }
 
-    private fun openMainAppAndDismiss(section: String) {
-        val intent = Intent(this, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra(MainActivity.EXTRA_INITIAL_SECTION, section)
-        }
-        startActivity(intent)
-        dismissServiceCleanly()
-    }
-
     private fun showDismissTarget() {
-        if (closeButtonView != null) return
+        if (closeTargetView != null) return
         val density = resources.displayMetrics.density
         val sizePx = ((DISMISS_SIZE_DP + 16) * density).roundToInt()
         val bottomMarginPx = (DISMISS_BOTTOM_MARGIN_DP * density).roundToInt()
@@ -744,20 +1073,22 @@ class FloatingPetService : Service() {
         }
 
         val view = DismissTargetView(this)
-        closeButtonView = view
+        closeTargetView = view
         try {
             windowManager.addView(view, params)
         } catch (e: Exception) {
             Log.w(TAG, "Error showing dismiss target", e)
-            closeButtonView = null
+            closeTargetView = null
         }
     }
 
     private fun hideDismissTarget() {
-        closeButtonView?.let { view ->
-            safeRemoveViewImmediate(view)
+        closeTargetView?.let { view ->
+            runCatching {
+                if (view.isAttachedToWindow) windowManager.removeViewImmediate(view)
+            }
         }
-        closeButtonView = null
+        closeTargetView = null
     }
 
     private fun updateOverlayLayoutSafe() {
@@ -771,10 +1102,11 @@ class FloatingPetService : Service() {
         }
     }
 
-    private fun reloadSavedCharacter() {
+    private fun reloadSavedState() {
         serviceScope.launch {
-            val saved = prefsStore.loadConfig()
-            petState.update { it.copy(config = saved) }
+            val savedCfg = prefsStore.loadConfig()
+            val savedGame = prefsStore.loadGameSave()
+            petState.update { it.copy(config = savedCfg, saveData = savedGame) }
             loadAnim(AnimType.IDLE, oneShot = false, propOverride = PropStyle.NONE)
         }
     }
@@ -807,8 +1139,9 @@ class FloatingPetService : Service() {
     private fun triggerYawnThenSleep() {
         if (petState.value.activeAnim == AnimType.SLEEP || pendingSleepAfterYawn) return
         walkJob?.cancel()
+        throwJob?.cancel()
         activityTimerJob?.cancel()
-        hideActionMenu()
+        hideActionBar()
         pendingSleepAfterYawn = true
         loadAnim(AnimType.YAWN, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
     }
@@ -818,10 +1151,11 @@ class FloatingPetService : Service() {
         autonomousJob = serviceScope.launch {
             while (true) {
                 delay(Random.nextLong(4200L, 5600L))
-                if (isDragging || !powerManager.isInteractive || actionMenuView != null) continue
+                if (isDragging || !powerManager.isInteractive || actionBarView != null || miniPanelView != null) continue
 
                 val cur = petState.value
                 if (cur.bundle == null) continue
+                if (cur.activeAnim == AnimType.THROWN || cur.activeAnim == AnimType.LAND_MATTRESS) continue
 
                 val idleDurationMs = SystemClock.elapsedRealtime() - lastInteractionMs
                 val cal = Calendar.getInstance()
@@ -888,7 +1222,7 @@ class FloatingPetService : Service() {
         walkJob = serviceScope.launch {
             var floatX = params.x.toFloat()
             for (tick in 0 until totalTicks) {
-                if (isDragging || !powerManager.isInteractive || actionMenuView != null) return@launch
+                if (isDragging || !powerManager.isInteractive || actionBarView != null || miniPanelView != null) return@launch
                 if (SystemClock.elapsedRealtime() - lastInteractionMs >= AUTO_SLEEP_AFTER_MS) {
                     triggerYawnThenSleep()
                     return@launch
@@ -979,7 +1313,7 @@ class FloatingPetService : Service() {
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.star_on)
             .setContentTitle("Pixel Companion is active")
-            .setContentText("Tap to interact • Double tap for Wardrobe & Shop")
+            .setContentText("Tap pet for Interact, Shop & Food • Drag to X to dismiss")
             .setOngoing(true)
             .setSilent(true)
             .setContentIntent(openPending)
@@ -992,9 +1326,11 @@ class FloatingPetService : Service() {
         private const val CHANNEL_ID = "vpet_overlay_channel"
         private const val NOTIFICATION_ID = 1048
         private const val PET_SIZE_DP = 104
-        private const val ACTION_MENU_WIDTH_DP = 264
-        private const val ACTION_MENU_HEIGHT_DP = 50
-        private const val ACTION_MENU_TIMEOUT_MS = 4_000L
+        private const val ACTION_BAR_WIDTH_DP = 212
+        private const val ACTION_BAR_HEIGHT_DP = 42
+        private const val ACTION_BAR_TIMEOUT_MS = 5_000L
+        private const val MINI_PANEL_WIDTH_DP = 248
+        private const val MINI_PANEL_HEIGHT_DP = 290
         private const val EAT_DURATION_MS = 10_000L
         private const val WORK_DURATION_MS = 14_000L
         private const val CHILL_DURATION_MS = 14_000L
@@ -1002,7 +1338,13 @@ class FloatingPetService : Service() {
         private const val DISMISS_SIZE_DP = 58
         private const val DISMISS_BOTTOM_MARGIN_DP = 44
         private const val DISMISS_HIT_RADIUS_DP = 72
-        private const val DOUBLE_TAP_WINDOW_MS = 260L
+        private const val THROW_VELOCITY_THRESHOLD_PX_S = 800f
+        private const val MAX_THROW_SPEED_PX_S = 3200f
+        private const val GRAVITY_PX_S2 = 2200f
+        private const val AIR_DRAG_PER_TICK = 0.988f
+        private const val EDGE_BOUNCE_RESTITUTION = 0.68f
+        private const val TOP_BOUNCE_RESTITUTION = 0.55f
+        private const val MAX_THROW_DURATION_MS = 3_000L
         private const val LATE_NIGHT_SLEEP_GRACE_MS = 15_000L
         private const val AUTO_SLEEP_AFTER_MS = 60_000L
 

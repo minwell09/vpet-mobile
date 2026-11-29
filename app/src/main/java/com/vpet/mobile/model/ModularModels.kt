@@ -132,12 +132,15 @@ enum class AnimType(
     CHILL("chill", "PC Gaming", 10, isLifestyle = true),
     WATCH_MOVIE("watch_movie", "Watch Movie", 6, isLifestyle = true),
     HEAL("heal", "Heal", 6, isLifestyle = true),
+    THROWN("thrown", "Thrown", 12, isLifestyle = true),
+    LAND_MATTRESS("land_mattress", "Mattress Land", 8, isLifestyle = true),
 }
 
 enum class PropStyle(
     val key: String,
     val label: String,
     val compatibleAnim: AnimType?,
+    val propAnimSuffix: String? = null,
 ) {
     NONE("none", "None", null),
     DESK_LAPTOP("desk_laptop", "Laptop Desk", AnimType.WORK),
@@ -146,6 +149,8 @@ enum class PropStyle(
     DRINK_BOBA("drink_boba", "Boba Tea", AnimType.EAT),
     PC_GAMING("pc_gaming", "PC Gaming", AnimType.CHILL),
     CINEMA_SEAT("cinema_seat", "Cinema Seat", AnimType.WATCH_MOVIE),
+    WIND_TRAIL("wind_trail", "Wind Trail", AnimType.THROWN, propAnimSuffix = "thrown"),
+    CRASH_MATTRESS("crash_mattress", "Crash Mattress", AnimType.LAND_MATTRESS, propAnimSuffix = "land"),
 }
 
 enum class LayerSlot(val folder: String) {
@@ -197,6 +202,8 @@ data class ModularCharacterConfig(
             AnimType.EAT -> if (propStyle.compatibleAnim == AnimType.EAT) propStyle else PropStyle.FOOD_BURGER
             AnimType.CHILL -> PropStyle.PC_GAMING
             AnimType.WATCH_MOVIE -> PropStyle.CINEMA_SEAT
+            AnimType.THROWN -> PropStyle.WIND_TRAIL
+            AnimType.LAND_MATTRESS -> PropStyle.CRASH_MATTRESS
             else -> PropStyle.NONE
         }
     }
@@ -240,7 +247,8 @@ data class ModularCharacterConfig(
             if (!customVnPropId.isNullOrBlank() && (anim == AnimType.EAT || anim == AnimType.HEAL)) {
                 add(AtlasLayerSpec(LayerSlot.PROPS, VN_PROPS_ATLAS_PACK, "$bodyKey/09_props/${customVnPropId}_$a"))
             } else if (activeProp != PropStyle.NONE) {
-                add(AtlasLayerSpec(LayerSlot.PROPS, PROPS_ATLAS_PACK, "$bodyKey/09_props/${activeProp.key}_$a"))
+                val propSuffix = activeProp.propAnimSuffix ?: a
+                add(AtlasLayerSpec(LayerSlot.PROPS, PROPS_ATLAS_PACK, "$bodyKey/09_props/${activeProp.key}_$propSuffix"))
             }
         }
     }

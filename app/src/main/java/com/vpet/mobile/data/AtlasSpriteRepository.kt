@@ -85,7 +85,14 @@ class AtlasSpriteRepository(private val appContext: Context) {
                 Log.w(TAG, "Missing atlas pack: dist/${spec.packName}.{png,json}")
                 continue
             }
-            val rect = pack.framesMap[spec.entryKey]
+            var rect = pack.framesMap[spec.entryKey]
+            var resolvedKey = spec.entryKey
+            if (rect == null && (anim == AnimType.THROWN || anim == AnimType.LAND_MATTRESS)) {
+                val fallbackSuffix = if (anim == AnimType.THROWN) "_dragged" else "_jump"
+                val fallbackKey = spec.entryKey.replace("_${anim.key}", fallbackSuffix)
+                rect = pack.framesMap[fallbackKey]
+                if (rect != null) resolvedKey = fallbackKey
+            }
             if (rect == null) {
                 Log.w(TAG, "Missing atlas key '${spec.entryKey}' in pack '${spec.packName}'")
                 continue
@@ -94,7 +101,7 @@ class AtlasSpriteRepository(private val appContext: Context) {
                 AtlasLayerDrawable(
                     slot = spec.slot,
                     packName = spec.packName,
-                    entryKey = spec.entryKey,
+                    entryKey = resolvedKey,
                     atlasBitmap = pack.imageBitmap,
                     rect = rect,
                 ),

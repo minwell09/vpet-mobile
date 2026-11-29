@@ -46,14 +46,18 @@ class CharacterConfigTest {
     }
 
     @Test
-    fun allSeventeenAnimationsHaveExpectedFpsAndLifestyleRouting() {
-        assertEquals(17, AnimType.entries.size)
+    fun allNineteenAnimationsHaveExpectedFpsAndLifestyleRouting() {
+        assertEquals(19, AnimType.entries.size)
         assertEquals(10, AnimType.CHILL.defaultFps)
         assertEquals(6, AnimType.WATCH_MOVIE.defaultFps)
         assertEquals(6, AnimType.HEAL.defaultFps)
+        assertEquals(12, AnimType.THROWN.defaultFps)
+        assertEquals(8, AnimType.LAND_MATTRESS.defaultFps)
         assertTrue(AnimType.CHILL.isLifestyle)
         assertTrue(AnimType.WATCH_MOVIE.isLifestyle)
         assertTrue(AnimType.HEAL.isLifestyle)
+        assertTrue(AnimType.THROWN.isLifestyle)
+        assertTrue(AnimType.LAND_MATTRESS.isLifestyle)
     }
 
     @Test
@@ -104,6 +108,8 @@ class CharacterConfigTest {
         assertEquals("chibi/09_props/desk_laptop_work", cfg.atlasLayerSpecs(AnimType.WORK).last().entryKey)
         assertEquals("chibi/09_props/pc_gaming_chill", cfg.atlasLayerSpecs(AnimType.CHILL).last().entryKey)
         assertEquals("chibi/09_props/cinema_seat_watch_movie", cfg.atlasLayerSpecs(AnimType.WATCH_MOVIE).last().entryKey)
+        assertEquals("chibi/09_props/wind_trail_thrown", cfg.atlasLayerSpecs(AnimType.THROWN).last().entryKey)
+        assertEquals("chibi/09_props/crash_mattress_land", cfg.atlasLayerSpecs(AnimType.LAND_MATTRESS).last().entryKey)
     }
 
     @Test
@@ -131,9 +137,17 @@ class CharacterConfigTest {
                 for (cfg in listOf(baseCfg, vnCfg)) {
                     for (spec in cfg.atlasLayerSpecs(anim)) {
                         val raw = packJson(spec.packName)
+                        val directHit = raw.contains("\"${spec.entryKey}\":")
+                        val fallbackKey = if (anim == AnimType.THROWN) {
+                            spec.entryKey.replace("_thrown", "_dragged")
+                        } else if (anim == AnimType.LAND_MATTRESS) {
+                            spec.entryKey.replace("_land_mattress", "_jump")
+                        } else {
+                            spec.entryKey
+                        }
                         assertTrue(
-                            "Missing key '${spec.entryKey}' in ${spec.packName}.json",
-                            raw.contains("\"${spec.entryKey}\":"),
+                            "Missing key '${spec.entryKey}' (or fallback '$fallbackKey') in ${spec.packName}.json",
+                            directHit || raw.contains("\"$fallbackKey\":"),
                         )
                     }
                 }
