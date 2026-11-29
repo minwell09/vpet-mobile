@@ -87,11 +87,18 @@ class AtlasSpriteRepository(private val appContext: Context) {
             }
             var rect = pack.framesMap[spec.entryKey]
             var resolvedKey = spec.entryKey
-            if (rect == null && (anim == AnimType.THROWN || anim == AnimType.LAND_MATTRESS)) {
-                val fallbackSuffix = if (anim == AnimType.THROWN) "_dragged" else "_jump"
-                val fallbackKey = spec.entryKey.replace("_${anim.key}", fallbackSuffix)
-                rect = pack.framesMap[fallbackKey]
-                if (rect != null) resolvedKey = fallbackKey
+            if (rect == null) {
+                val fallbackSuffix = when (anim) {
+                    AnimType.THROWN, AnimType.RESIST_DISMISS -> "_dragged"
+                    AnimType.LAND_MATTRESS -> "_jump"
+                    AnimType.READ_BOOK, AnimType.STUDY -> "_work"
+                    else -> null
+                }
+                if (fallbackSuffix != null) {
+                    val fallbackKey = spec.entryKey.replace("_${anim.key}", fallbackSuffix)
+                    rect = pack.framesMap[fallbackKey]
+                    if (rect != null) resolvedKey = fallbackKey
+                }
             }
             if (rect == null) {
                 Log.w(TAG, "Missing atlas key '${spec.entryKey}' in pack '${spec.packName}'")

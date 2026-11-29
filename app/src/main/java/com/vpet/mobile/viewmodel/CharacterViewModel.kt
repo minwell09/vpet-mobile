@@ -253,6 +253,8 @@ class CharacterViewModel(application: Application) : AndroidViewModel(applicatio
             else -> {
                 val badge = when (activity) {
                     PetActivity.WORK -> "+50🪙"
+                    PetActivity.STUDY -> "+30🪙"
+                    PetActivity.READ_BOOK -> "📖"
                     PetActivity.PC_GAMING -> "🎮"
                     PetActivity.WATCH_MOVIE -> "🍿"
                     else -> null

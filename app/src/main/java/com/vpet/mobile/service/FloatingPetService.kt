@@ -76,7 +76,14 @@ import java.util.Calendar
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.roundToInt
+import kotlin.math.sin
 import kotlin.random.Random
+
+private enum class DismissZoneState {
+    IDLE,
+    WARNING,
+    DISMISS,
+}
 
 private data class FloatingPetUiState(
     val config: ModularCharacterConfig = ModularCharacterConfig(),
@@ -108,7 +115,7 @@ private class DismissTargetView(context: Context) : View(context) {
         typeface = Typeface.DEFAULT_BOLD
     }
 
-    var isHighlighted: Boolean = false
+    var zoneState: DismissZoneState = DismissZoneState.IDLE
         set(value) {
             if (field != value) {
                 field = value
@@ -120,11 +127,33 @@ private class DismissTargetView(context: Context) : View(context) {
         super.onDraw(canvas)
         val cx = width / 2f
         val cy = height / 2f
-        val radius = if (isHighlighted) 31f * density else 27f * density
+        val baseRadius = 27f * density
+        val radius = when (zoneState) {
+            DismissZoneState.IDLE -> baseRadius
+            DismissZoneState.WARNING -> baseRadius * 1.15f
+            DismissZoneState.DISMISS -> baseRadius * 1.22f
+        }
 
-        bgPaint.color = if (isHighlighted) 0xE6D32F2FL.toInt() else 0xAA2E221BL.toInt()
-        borderPaint.color = if (isHighlighted) 0xFFFFE066L.toInt() else 0xFFF6E2B3L.toInt()
-        textPaint.textSize = if (isHighlighted) 24f * density else 20f * density
+        bgPaint.color = when (zoneState) {
+            DismissZoneState.IDLE -> 0xAA2E221BL.toInt()
+            DismissZoneState.WARNING -> 0xCC5A1E1EL.toInt()
+            DismissZoneState.DISMISS -> 0xE6D32F2FL.toInt()
+        }
+        borderPaint.color = when (zoneState) {
+            DismissZoneState.IDLE -> 0xFFF6E2B3L.toInt()
+            DismissZoneState.WARNING -> 0xFFFF4D4DL.toInt()
+            DismissZoneState.DISMISS -> 0xFFFFE066L.toInt()
+        }
+        borderPaint.strokeWidth = when (zoneState) {
+            DismissZoneState.IDLE -> 2.5f * density
+            DismissZoneState.WARNING -> 3.5f * density
+            DismissZoneState.DISMISS -> 4.0f * density
+        }
+        textPaint.textSize = when (zoneState) {
+            DismissZoneState.IDLE -> 20f * density
+            DismissZoneState.WARNING -> 23f * density
+            DismissZoneState.DISMISS -> 25f * density
+        }
 
         canvas.drawCircle(cx, cy, radius, bgPaint)
         canvas.drawCircle(cx, cy, radius, borderPaint)
@@ -266,7 +295,7 @@ class FloatingPetService : Service() {
     private var panelFeedbackJob: Job? = null
 
     private var isDragging = false
-    private var overDismissZone = false
+    private var dismissZoneState = DismissZoneState.IDLE
     private var pendingSleepAfterYawn = false
     private var lastInteractionMs = 0L
 
@@ -333,7 +362,7 @@ class FloatingPetService : Service() {
      */
     private fun cleanupAllOverlayViews() {
         isDragging = false
-        overDismissZone = false
+        dismissZoneState = DismissZoneState.IDLE
 
         actionBarTimeoutJob?.cancel()
         actionBarTimeoutJob = null
@@ -452,7 +481,7 @@ class FloatingPetService : Service() {
                         startWinX = curParams.x
                         startWinY = curParams.y
                         isDragging = false
-                        overDismissZone = false
+                        dismissZoneState = DismissZoneState.IDLE
                         throwJob?.cancel()
                         recycleVelocityTracker()
                         velocityTracker = VelocityTracker.obtain().also { it.addMovement(screenEvent) }
@@ -480,31 +509,62 @@ class FloatingPetService : Service() {
                         }
                         if (isDragging) {
                             lastInteractionMs = SystemClock.elapsedRealtime()
-                            val nextX = (startWinX + dx).roundToInt().coerceIn(0, maxX)
-                            val nextY = (startWinY + dy).roundToInt().coerceIn(0, maxY)
-                            curParams.x = nextX
-                            curParams.y = nextY
+                            val rawNextX = (startWinX + dx).coerceIn(0f, maxX.toFloat())
+                            val rawNextY = (startWinY + dy).coerceIn(0f, maxY.toFloat())
+
+                            val petCenterX = rawNextX + curParams.width / 2f
+                            val petCenterY = rawNextY + curParams.height / 2f
+                            val dismissCenterX = dm.widthPixels / 2f
+                            val dismissCenterY = dm.heightPixels - (DISMISS_BOTTOM_MARGIN_DP + DISMISS_SIZE_DP / 2f) * dm.density
+                            val vecX = petCenterX - dismissCenterX
+                            val vecY = petCenterY - dismissCenterY
+                            val distToClose = hypot(vecX.toDouble(), vecY.toDouble()).toFloat()
+
+                            val dismissRadiusPx = DISMISS_ACTIVATION_RADIUS_DP * dm.density
+                            val warningRadiusPx = RESIST_WARNING_RADIUS_DP * dm.density
+
+                            val newZone = when {
+                                distToClose <= dismissRadiusPx -> DismissZoneState.DISMISS
+                                distToClose <= warningRadiusPx -> DismissZoneState.WARNING
+                                else -> DismissZoneState.IDLE
+                            }
+                            dismissZoneState = newZone
+                            closeTargetView?.zoneState = newZone
+
+                            var displayX = rawNextX
+                            var displayY = rawNextY
+                            if (newZone == DismissZoneState.WARNING) {
+                                // Physical resistance pushing 14dp away from X + rapid micro-shake
+                                val safeDist = distToClose.coerceAtLeast(1f)
+                                val resistPx = RESIST_PUSH_OFFSET_DP * dm.density
+                                val shakePx = (sin(SystemClock.elapsedRealtime() * 0.09) * 3.5f * dm.density).toFloat()
+                                displayX = (rawNextX + (vecX / safeDist) * resistPx + shakePx).coerceIn(0f, maxX.toFloat())
+                                displayY = (rawNextY + (vecY / safeDist) * resistPx).coerceIn(0f, maxY.toFloat())
+                            } else if (newZone == DismissZoneState.DISMISS) {
+                                val shakePx = (sin(SystemClock.elapsedRealtime() * 0.11) * 2.5f * dm.density).toFloat()
+                                displayX = (rawNextX + shakePx).coerceIn(0f, maxX.toFloat())
+                            }
+
+                            curParams.x = displayX.roundToInt()
+                            curParams.y = displayY.roundToInt()
                             updateOverlayLayoutSafe()
 
                             val edgeThreshold = (10 * dm.density).roundToInt()
-                            val nearEdge = nextX <= edgeThreshold || nextX >= maxX - edgeThreshold
-                            val desiredDragAnim = if (nearEdge) AnimType.CLIMB else AnimType.DRAGGED
+                            val nearEdge = curParams.x <= edgeThreshold || curParams.x >= maxX - edgeThreshold
+                            val desiredDragAnim = when {
+                                newZone != DismissZoneState.IDLE -> AnimType.RESIST_DISMISS
+                                nearEdge -> AnimType.CLIMB
+                                else -> AnimType.DRAGGED
+                            }
                             if (desiredDragAnim != dragAnimType) {
                                 dragAnimType = desiredDragAnim
-                                loadAnim(dragAnimType, oneShot = false, propOverride = PropStyle.NONE)
+                                val dragProp = if (desiredDragAnim == AnimType.RESIST_DISMISS) {
+                                    PropStyle.PANIC_SWEAT
+                                } else {
+                                    PropStyle.NONE
+                                }
+                                loadAnim(dragAnimType, oneShot = false, propOverride = dragProp)
                             }
-
-                            val petCenterX = nextX + curParams.width / 2f
-                            val petCenterY = nextY + curParams.height / 2f
-                            val dismissCenterX = dm.widthPixels / 2f
-                            val dismissCenterY = dm.heightPixels - (DISMISS_BOTTOM_MARGIN_DP + DISMISS_SIZE_DP / 2f) * dm.density
-                            val hitRadius = DISMISS_HIT_RADIUS_DP * dm.density
-                            val hovering = hypot(
-                                (petCenterX - dismissCenterX).toDouble(),
-                                (petCenterY - dismissCenterY).toDouble(),
-                            ) <= hitRadius
-                            overDismissZone = hovering
-                            closeTargetView?.isHighlighted = hovering
                         }
                         true
                     }
@@ -520,12 +580,13 @@ class FloatingPetService : Service() {
 
                         lastInteractionMs = SystemClock.elapsedRealtime()
                         if (isDragging) {
-                            val shouldDismiss = overDismissZone
+                            val releaseZone = dismissZoneState
                             isDragging = false
-                            overDismissZone = false
+                            dismissZoneState = DismissZoneState.IDLE
                             hideDismissTarget()
                             when {
-                                shouldDismiss -> dismissServiceCleanly()
+                                releaseZone == DismissZoneState.DISMISS -> dismissServiceCleanly()
+                                releaseZone == DismissZoneState.WARNING -> startEscapeJumpToCenter()
                                 speed >= THROW_VELOCITY_THRESHOLD_PX_S -> startThrowPhysics(vx, vy)
                                 else -> loadAnim(AnimType.IDLE, oneShot = false, propOverride = PropStyle.NONE)
                             }
@@ -542,7 +603,7 @@ class FloatingPetService : Service() {
                         lastInteractionMs = SystemClock.elapsedRealtime()
                         val wasDragging = isDragging
                         isDragging = false
-                        overDismissZone = false
+                        dismissZoneState = DismissZoneState.IDLE
                         hideDismissTarget()
                         if (wasDragging) {
                             loadAnim(AnimType.IDLE, oneShot = false, propOverride = PropStyle.NONE)
@@ -566,6 +627,55 @@ class FloatingPetService : Service() {
             overlayParams = null
             owner.onDestroy()
             lifecycleOwner = null
+        }
+    }
+
+    /**
+     * Triggered when the user releases the pet inside the Warning Zone (sparing it from dismissal):
+     * Spring-bounces upward toward the center of the screen while playing `jump` (0.6s),
+     * followed by 1 full cycle of `happy`, then returns to `idle`.
+     */
+    private fun startEscapeJumpToCenter() {
+        val params = overlayParams ?: return
+        val dm = resources.displayMetrics
+        val startX = params.x.toFloat()
+        val startY = params.y.toFloat()
+        val targetX = ((dm.widthPixels - params.width) / 2f).coerceAtLeast(0f)
+        val targetY = (dm.heightPixels * 0.45f).coerceIn(0f, (dm.heightPixels - params.height).coerceAtLeast(0).toFloat())
+
+        walkJob?.cancel()
+        activityTimerJob?.cancel()
+        throwJob?.cancel()
+
+        loadAnim(
+            anim = AnimType.JUMP,
+            oneShot = false,
+            flipHorizontal = targetX < startX,
+            propOverride = PropStyle.NONE,
+        )
+
+        throwJob = serviceScope.launch {
+            val steps = 36 // ~600ms at 16ms/step
+            val arcLiftPx = 72f * dm.density
+            for (step in 1..steps) {
+                if (isDragging) return@launch
+                val t = step.toFloat() / steps.toFloat()
+                // Smooth ease-out spring arc
+                val ease = 1f - (1f - t) * (1f - t)
+                val arc = sin(t * Math.PI).toFloat() * arcLiftPx
+                params.x = (startX + (targetX - startX) * ease).roundToInt()
+                params.y = (startY + (targetY - startY) * ease - arc).roundToInt().coerceAtLeast(0)
+                updateOverlayLayoutSafe()
+                delay(16L)
+            }
+            if (!isDragging) {
+                loadAnim(
+                    anim = AnimType.HAPPY,
+                    oneShot = true,
+                    flipHorizontal = false,
+                    propOverride = PropStyle.NONE,
+                )
+            }
         }
     }
 
@@ -895,6 +1005,15 @@ class FloatingPetService : Service() {
             PetActivity.WORK -> startTimedActivity(AnimType.WORK, PropStyle.DESK_LAPTOP, WORK_DURATION_MS)
             PetActivity.PC_GAMING -> startTimedActivity(AnimType.CHILL, PropStyle.PC_GAMING, CHILL_DURATION_MS)
             PetActivity.WATCH_MOVIE -> startTimedActivity(AnimType.WATCH_MOVIE, PropStyle.CINEMA_SEAT, WATCH_MOVIE_DURATION_MS)
+            PetActivity.READ_BOOK -> {
+                hideMiniPanel()
+                startTimedActivity(AnimType.READ_BOOK, PropStyle.BOOK_READ, READ_BOOK_DURATION_MS)
+            }
+
+            PetActivity.STUDY -> {
+                hideMiniPanel()
+                startTimedActivity(AnimType.STUDY, PropStyle.DESK_STUDY, STUDY_DURATION_MS)
+            }
         }
     }
 
@@ -1057,7 +1176,7 @@ class FloatingPetService : Service() {
     private fun showDismissTarget() {
         if (closeTargetView != null) return
         val density = resources.displayMetrics.density
-        val sizePx = ((DISMISS_SIZE_DP + 16) * density).roundToInt()
+        val sizePx = ((DISMISS_SIZE_DP + 24) * density).roundToInt()
         val bottomMarginPx = (DISMISS_BOTTOM_MARGIN_DP * density).roundToInt()
 
         val params = WindowManager.LayoutParams(
@@ -1335,9 +1454,13 @@ class FloatingPetService : Service() {
         private const val WORK_DURATION_MS = 14_000L
         private const val CHILL_DURATION_MS = 14_000L
         private const val WATCH_MOVIE_DURATION_MS = 16_000L
+        private const val READ_BOOK_DURATION_MS = 14_000L
+        private const val STUDY_DURATION_MS = 14_000L
         private const val DISMISS_SIZE_DP = 58
         private const val DISMISS_BOTTOM_MARGIN_DP = 44
-        private const val DISMISS_HIT_RADIUS_DP = 72
+        private const val DISMISS_ACTIVATION_RADIUS_DP = 56f
+        private const val RESIST_WARNING_RADIUS_DP = 150f
+        private const val RESIST_PUSH_OFFSET_DP = 14f
         private const val THROW_VELOCITY_THRESHOLD_PX_S = 800f
         private const val MAX_THROW_SPEED_PX_S = 3200f
         private const val GRAVITY_PX_S2 = 2200f

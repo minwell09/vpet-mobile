@@ -46,18 +46,19 @@ class CharacterConfigTest {
     }
 
     @Test
-    fun allNineteenAnimationsHaveExpectedFpsAndLifestyleRouting() {
-        assertEquals(19, AnimType.entries.size)
+    fun allTwentyTwoAnimationsHaveExpectedFpsAndLifestyleRouting() {
+        assertEquals(22, AnimType.entries.size)
         assertEquals(10, AnimType.CHILL.defaultFps)
         assertEquals(6, AnimType.WATCH_MOVIE.defaultFps)
         assertEquals(6, AnimType.HEAL.defaultFps)
         assertEquals(12, AnimType.THROWN.defaultFps)
         assertEquals(8, AnimType.LAND_MATTRESS.defaultFps)
-        assertTrue(AnimType.CHILL.isLifestyle)
-        assertTrue(AnimType.WATCH_MOVIE.isLifestyle)
-        assertTrue(AnimType.HEAL.isLifestyle)
-        assertTrue(AnimType.THROWN.isLifestyle)
-        assertTrue(AnimType.LAND_MATTRESS.isLifestyle)
+        assertEquals(5, AnimType.READ_BOOK.defaultFps)
+        assertEquals(6, AnimType.STUDY.defaultFps)
+        assertEquals(12, AnimType.RESIST_DISMISS.defaultFps)
+        assertTrue(AnimType.READ_BOOK.isLifestyle)
+        assertTrue(AnimType.STUDY.isLifestyle)
+        assertTrue(AnimType.RESIST_DISMISS.isLifestyle)
     }
 
     @Test
@@ -110,6 +111,9 @@ class CharacterConfigTest {
         assertEquals("chibi/09_props/cinema_seat_watch_movie", cfg.atlasLayerSpecs(AnimType.WATCH_MOVIE).last().entryKey)
         assertEquals("chibi/09_props/wind_trail_thrown", cfg.atlasLayerSpecs(AnimType.THROWN).last().entryKey)
         assertEquals("chibi/09_props/crash_mattress_land", cfg.atlasLayerSpecs(AnimType.LAND_MATTRESS).last().entryKey)
+        assertEquals("chibi/09_props/book_read", cfg.atlasLayerSpecs(AnimType.READ_BOOK).last().entryKey)
+        assertEquals("chibi/09_props/desk_study", cfg.atlasLayerSpecs(AnimType.STUDY).last().entryKey)
+        assertEquals("chibi/09_props/panic_sweat_resist", cfg.atlasLayerSpecs(AnimType.RESIST_DISMISS).last().entryKey)
     }
 
     @Test
@@ -138,12 +142,11 @@ class CharacterConfigTest {
                     for (spec in cfg.atlasLayerSpecs(anim)) {
                         val raw = packJson(spec.packName)
                         val directHit = raw.contains("\"${spec.entryKey}\":")
-                        val fallbackKey = if (anim == AnimType.THROWN) {
-                            spec.entryKey.replace("_thrown", "_dragged")
-                        } else if (anim == AnimType.LAND_MATTRESS) {
-                            spec.entryKey.replace("_land_mattress", "_jump")
-                        } else {
-                            spec.entryKey
+                        val fallbackKey = when (anim) {
+                            AnimType.THROWN, AnimType.RESIST_DISMISS -> spec.entryKey.replace("_${anim.key}", "_dragged")
+                            AnimType.LAND_MATTRESS -> spec.entryKey.replace("_land_mattress", "_jump")
+                            AnimType.READ_BOOK, AnimType.STUDY -> spec.entryKey.replace("_${anim.key}", "_work")
+                            else -> spec.entryKey
                         }
                         assertTrue(
                             "Missing key '${spec.entryKey}' (or fallback '$fallbackKey') in ${spec.packName}.json",

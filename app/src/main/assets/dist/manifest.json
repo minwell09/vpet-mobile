@@ -1,6 +1,6 @@
 {
   "version": "2.1",
-  "build_time": "2026-11-29T10:40:06.574969+00:00",
+  "build_time": "2026-11-29T11:03:59.384017+00:00",
   "changed_files": [
     "lifestyle_chibi.json",
     "lifestyle_chibi.png",
@@ -37,36 +37,36 @@
       "bytes": 109050
     },
     "lifestyle_chibi.json": {
-      "sha256": "6d74c23d77338c29f4e04232adfd8eebc60e5b9937ff56e7e16f97d3acd9b14d",
-      "bytes": 31051
+      "sha256": "c057c30cdbf831de84bb9aa6c3f632b786e0c06617a937784ab3a65e3b375b3c",
+      "bytes": 40820
     },
     "lifestyle_chibi.png": {
-      "sha256": "0fcbd0b0693c323520bdcd1623137ad90bd560ca762917422c3a549b2e82229c",
-      "bytes": 70218
+      "sha256": "e876c53bece7669a9b39d9b337ed381033771955a09541c1ace0a0fb1558308e",
+      "bytes": 94892
     },
     "lifestyle_standard.json": {
-      "sha256": "88a506969deec020040cf01c33dff2db255865322e8d3c40625fde6ec909bf2e",
-      "bytes": 31061
+      "sha256": "47b57bf38ef7aa8c45b8441ea46303dca89a33f2d77066c17c2e2b9f2ad9f4da",
+      "bytes": 40816
     },
     "lifestyle_standard.png": {
-      "sha256": "9df89dffa559af992a43bf6cc59fb872cdb762429387505ec306a5dab5659056",
-      "bytes": 75713
+      "sha256": "4a1a8ae9b42d6884f713cd9ffd6482885f389797130a5b74baa04c3bc5849791",
+      "bytes": 101508
     },
     "lifestyle_tall.json": {
-      "sha256": "6ce939a19ee570a74e41bd06cf168b4ce67562aabecd214939249ed74b6619e9",
-      "bytes": 31051
+      "sha256": "2c6c4a23722ed3002d1eafd849ec300d29db0ffa5ed58db339702318c6d93a61",
+      "bytes": 40824
     },
     "lifestyle_tall.png": {
-      "sha256": "a0248624271445c40032c68230b9ee4967cb7eec090946d152de47aab19271ae",
-      "bytes": 76426
+      "sha256": "4ddc44e167b3edc63fd28c82acb712703a668645e54ba0e09411e2da5ae70968",
+      "bytes": 102258
     },
     "props_all.json": {
-      "sha256": "f75ea1978f299a275d9c605d7c9b67e2cc66eb0f34ee46a34f88d267d7f45d3e",
-      "bytes": 13836
+      "sha256": "8254b0386d6dc8858616590ff1f9620d6d1c130fb7f79a3e3531d2e297b0b02a",
+      "bytes": 14498
     },
     "props_all.png": {
-      "sha256": "d2d85faa533a15f597b5a059d2e1eeae51faaf970d1302e18b6f3813c78f5e67",
-      "bytes": 15521
+      "sha256": "2ef4c61c909c15de9141e556cd7a212608164a39d40233606c43670eee550af0",
+      "bytes": 16036
     },
     "vn_outfits_chibi.json": {
       "sha256": "47517ddd9f516122ba304527d1f01d4cb43ab229ee77277f35b06642fecfcbce",
