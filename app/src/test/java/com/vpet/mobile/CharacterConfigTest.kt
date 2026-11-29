@@ -78,6 +78,15 @@ class CharacterConfigTest {
     }
 
     @Test
+    fun allSixteenAnimationsHaveExpectedFpsAndLifestyleRouting() {
+        assertEquals(16, AnimType.entries.size)
+        assertEquals(10, AnimType.CHILL.defaultFps)
+        assertEquals(6, AnimType.WATCH_MOVIE.defaultFps)
+        assertTrue(AnimType.CHILL.isLifestyle)
+        assertTrue(AnimType.WATCH_MOVIE.isLifestyle)
+    }
+
+    @Test
     fun ninthPropLayerResolvesExactKeysInPropsAll() {
         val cfg = ModularCharacterConfig(
             bodyType = BodyType.CHIBI,
@@ -93,8 +102,12 @@ class CharacterConfigTest {
             cfg.atlasLayerSpecs(AnimType.EAT, propOverride = PropStyle.DRINK_BOBA).last().entryKey,
         )
         assertEquals(
-            "chibi/09_props/game_console_chill",
+            "chibi/09_props/pc_gaming_chill",
             cfg.atlasLayerSpecs(AnimType.CHILL).last().entryKey,
+        )
+        assertEquals(
+            "chibi/09_props/cinema_seat_watch_movie",
+            cfg.atlasLayerSpecs(AnimType.WATCH_MOVIE).last().entryKey,
         )
     }
 

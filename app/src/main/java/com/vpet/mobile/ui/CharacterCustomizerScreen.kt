@@ -261,7 +261,7 @@ fun CharacterCustomizerScreen(
                     }
                 }
 
-                // Row 3 (44dp): Horizontal LazyRow with all 15 animation test buttons
+                // Row 3 (44dp): Horizontal LazyRow with all 16 animation test buttons (incl. PC Gaming & Watch Movie)
                 LazyRow(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -271,12 +271,12 @@ fun CharacterCustomizerScreen(
                 ) {
                     items(AnimType.entries) { anim ->
                         val active = state.activeAnim == anim
+                        val isFeatureAnim = anim.isLifestyle || anim == AnimType.SLEEP
                         StardewButton(
                             onClick = { vm.selectAnim(anim) },
                             selected = active,
                             style = when {
-                                active && (anim == AnimType.SLEEP || anim == AnimType.WORK || anim == AnimType.EAT || anim == AnimType.CHILL) ->
-                                    StardewButtonStyle.FOREST_GREEN
+                                active && isFeatureAnim -> StardewButtonStyle.FOREST_GREEN
                                 active -> StardewButtonStyle.ACTIVE_GOLD
                                 else -> StardewButtonStyle.WOOD_DARK
                             },
@@ -285,8 +285,7 @@ fun CharacterCustomizerScreen(
                                 .widthIn(min = 66.dp),
                             contentPadding = PaddingValues(vertical = 3.dp, horizontal = 8.dp),
                         ) {
-                            val isDarkActive = active &&
-                                (anim == AnimType.SLEEP || anim == AnimType.WORK || anim == AnimType.EAT || anim == AnimType.CHILL)
+                            val isDarkActive = active && isFeatureAnim
                             Text(
                                 text = anim.label,
                                 fontFamily = PixelBodyFont,

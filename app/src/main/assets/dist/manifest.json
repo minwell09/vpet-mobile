@@ -1,6 +1,6 @@
 {
   "version": "2.1",
-  "build_time": "2026-11-29T09:15:13.096267+00:00",
+  "build_time": "2026-11-29T09:36:57.481273+00:00",
   "changed_files": [
     "lifestyle_chibi.json",
     "lifestyle_chibi.png",
@@ -37,36 +37,36 @@
       "bytes": 87086
     },
     "lifestyle_chibi.json": {
-      "sha256": "0b152ce1917d07893e8acd4761a126fbd8b948b34825da72f2f33405854927af",
-      "bytes": 9005
+      "sha256": "67366e772f7cdace7009571b0113478a6103574480bf4a64be00cf2beecdc238",
+      "bytes": 12341
     },
     "lifestyle_chibi.png": {
-      "sha256": "f1e4ea17a65a6019b3d0beb0395b532b07ec81546cc53945c4eda288ebeec708",
-      "bytes": 25055
+      "sha256": "c24b366f1fae2d840faa4a3c04ffaa149702b1e3609f6b3dd633b65c0bc60d5c",
+      "bytes": 34171
     },
     "lifestyle_standard.json": {
-      "sha256": "2124bfd6ab9c1fb8e839dbc66f4820ed3f19a69e203ad97c4943945ac26dff37",
-      "bytes": 9005
+      "sha256": "b4fc12e6830018002f3a85ff8cd98afc08cd6aedc93de14747a505d49a16cb7c",
+      "bytes": 12341
     },
     "lifestyle_standard.png": {
-      "sha256": "6ba745e4c7b7780ba69a3fb859649daaa526cc54a66504701f49e822041f6161",
-      "bytes": 26359
+      "sha256": "e4020bedd5e89f95cf84f70fe39dcae65b526b666d3ba002696afce175e66514",
+      "bytes": 35658
     },
     "lifestyle_tall.json": {
-      "sha256": "0c0edad735a12eb5681689fde1683580b2315d4794d0ec9df8d956e18695366c",
-      "bytes": 9005
+      "sha256": "c01825be5a84fcf531a68089da14938575538ba66c47a66bc20784dd563bb326",
+      "bytes": 12337
     },
     "lifestyle_tall.png": {
-      "sha256": "845d7519d0984b3eb64da796df8f20ddc8e542edc335967ce0ba2e37d864e763",
-      "bytes": 26732
+      "sha256": "19950de382cffc52016888007140c421dd67913282b79c9115166fe603e6e6bb",
+      "bytes": 36434
     },
     "props_all.json": {
-      "sha256": "7b5772428357ef621ef039ae6c555f8754ad4bef2846bf491fb48f999768902c",
-      "bytes": 1144
+      "sha256": "fc0dd6d18d293b838709b6afce24f9ee984da23d88dc1f97e5943e9533005b16",
+      "bytes": 1384
     },
     "props_all.png": {
-      "sha256": "890f74f64ecea3fd9f68303048d1a796a2458fdcc6963f2c5be14135e5262fb0",
-      "bytes": 2384
+      "sha256": "5c8fa07daa5fccbba7dde790be14bc50f022c79e584424ae4c8c234e8ae73cda",
+      "bytes": 2732
     }
   }
 }

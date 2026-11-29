@@ -6,7 +6,7 @@ plugins {
 
 val ciRunNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
 val computedVersionCode = 10 + ciRunNumber
-val computedVersionName = "2.0.$ciRunNumber"
+val computedVersionName = "2.1.$ciRunNumber"
 
 android {
     namespace = "com.vpet.mobile"

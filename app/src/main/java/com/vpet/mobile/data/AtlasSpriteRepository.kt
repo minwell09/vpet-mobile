@@ -41,7 +41,7 @@ private class LoadedAtlasPack(
  * Zero-allocation Texture Atlas repository reading split packs from `assets/dist/`:
  * - `manifest.json` (version & SHA-256 metadata)
  * - `base_{chibi|standard|tall}.{png,json}` (12 base animations, layers 01..08)
- * - `lifestyle_{chibi|standard|tall}.{png,json}` (work/eat/chill animations, layers 01..08)
+ * - `lifestyle_{chibi|standard|tall}.{png,json}` (work/eat/chill/watch_movie animations, layers 01..08)
  * - `props_all.{png,json}` (layer 09_props across all 3 body types)
  *
  * Each PNG atlas is decoded once into an `ImageBitmap` and cached in `LruCache`.

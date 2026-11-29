@@ -70,6 +70,7 @@ private enum class PetQuickAction(val icon: String) {
     EAT("🍔"),
     WORK("💻"),
     CHILL("🎮"),
+    WATCH_MOVIE("🍿"),
     WARDROBE("🎨"),
 }
 
@@ -126,7 +127,7 @@ private class DismissTargetView(context: Context) : View(context) {
 }
 
 /**
- * Compact 4-bubble pixel-art floating quick-action menu (`🍔`, `💻`, `🎮`, `🎨`)
+ * Compact 5-bubble pixel-art floating quick-action menu (`🍔`, `💻`, `🎮`, `🍿`, `🎨`)
  * displayed above/around the pet for 4 seconds on single tap.
  */
 @SuppressLint("ViewConstructor")
@@ -220,11 +221,11 @@ private class ActionBubbleMenuView(
  * - Drag freely anywhere on screen (`dragged` animation, `climb` at screen edge) + bottom `✕` dismiss circle.
  * - Single Tap:
  *   - If sleeping: runs 1 cycle of `wakeup` then returns to `idle`.
- *   - If awake: pops 4 small pixel icon bubbles for 4 seconds (`🍔` eat 12s, `💻` work, `🎮` chill, `🎨` wardrobe).
+ *   - If awake: pops 5 small pixel icon bubbles for 4 seconds (`🍔` eat 12s, `💻` work, `🎮` PC Gaming, `🍿` watch movie, `🎨` wardrobe).
  * - Double Tap: re-opens `MainActivity` (Character Creator) immediately.
  * - Time-of-Day AI: periodic `blink` & `walk` (flipped `scaleX = -1f` when walking left),
- *   prioritizes `eat` around lunch/dinner, `work` during working hours, `chill` in the evening,
- *   and after 23:00 or 60s of inactivity runs 1 cycle of `yawn` then transitions into `sleep`.
+ *   prioritizes `eat` around lunch/dinner, `work` during working hours, `chill` (PC Gaming) or `watch_movie` in the evening,
+ *   and after 23:30 or 60s of inactivity runs 1 cycle of `yawn` then transitions into `sleep`.
  */
 class FloatingPetService : Service() {
 
@@ -572,7 +573,11 @@ class FloatingPetService : Service() {
             }
 
             PetQuickAction.CHILL -> {
-                startTimedActivity(AnimType.CHILL, PropStyle.GAME_CONSOLE, CHILL_DURATION_MS)
+                startTimedActivity(AnimType.CHILL, PropStyle.PC_GAMING, CHILL_DURATION_MS)
+            }
+
+            PetQuickAction.WATCH_MOVIE -> {
+                startTimedActivity(AnimType.WATCH_MOVIE, PropStyle.CINEMA_SEAT, WATCH_MOVIE_DURATION_MS)
             }
 
             PetQuickAction.WARDROBE -> {
@@ -720,10 +725,13 @@ class FloatingPetService : Service() {
                 if (cur.bundle == null) continue
 
                 val idleDurationMs = SystemClock.elapsedRealtime() - lastInteractionMs
-                val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-                val isLateNight = (hour >= 23 || hour < 6)
+                val cal = Calendar.getInstance()
+                val hour = cal.get(Calendar.HOUR_OF_DAY)
+                val minute = cal.get(Calendar.MINUTE)
+                val isLateNight = (hour == 23 && minute >= 30) || hour < 6
+                val isEvening = hour in 20..22 || (hour == 23 && minute < 30)
 
-                // After 23:00 (with brief awake grace period after tap) OR 60s without interaction -> yawn then sleep
+                // After 23:30 (with brief awake grace period after tap) OR 60s without interaction -> yawn then sleep
                 if (idleDurationMs >= AUTO_SLEEP_AFTER_MS || (isLateNight && idleDurationMs >= LATE_NIGHT_SLEEP_GRACE_MS)) {
                     if (cur.activeAnim != AnimType.SLEEP && !pendingSleepAfterYawn) {
                         triggerYawnThenSleep()
@@ -746,9 +754,13 @@ class FloatingPetService : Service() {
                             startTimedActivity(AnimType.WORK, prop, WORK_DURATION_MS)
                         }
 
-                        // Evening chill (20..22): occasionally play handheld game console
-                        hour in 20..22 && roll < 0.30f -> {
-                            startTimedActivity(AnimType.CHILL, PropStyle.GAME_CONSOLE, CHILL_DURATION_MS)
+                        // Evening (20:00..23:29): alternate between PC Gaming RGB (`chill`) and watching a movie (`watch_movie`)
+                        isEvening && roll < 0.35f -> {
+                            if (Random.nextBoolean()) {
+                                startTimedActivity(AnimType.CHILL, PropStyle.PC_GAMING, CHILL_DURATION_MS)
+                            } else {
+                                startTimedActivity(AnimType.WATCH_MOVIE, PropStyle.CINEMA_SEAT, WATCH_MOVIE_DURATION_MS)
+                            }
                         }
 
                         roll < 0.55f -> startAutonomousWalk()
@@ -885,12 +897,13 @@ class FloatingPetService : Service() {
         private const val CHANNEL_ID = "vpet_overlay_channel"
         private const val NOTIFICATION_ID = 1048
         private const val PET_SIZE_DP = 104
-        private const val ACTION_MENU_WIDTH_DP = 180
+        private const val ACTION_MENU_WIDTH_DP = 224
         private const val ACTION_MENU_HEIGHT_DP = 44
         private const val ACTION_MENU_TIMEOUT_MS = 4_000L
         private const val EAT_DURATION_MS = 12_000L
         private const val WORK_DURATION_MS = 14_000L
         private const val CHILL_DURATION_MS = 14_000L
+        private const val WATCH_MOVIE_DURATION_MS = 16_000L
         private const val DISMISS_SIZE_DP = 58
         private const val DISMISS_BOTTOM_MARGIN_DP = 44
         private const val DISMISS_HIT_RADIUS_DP = 72

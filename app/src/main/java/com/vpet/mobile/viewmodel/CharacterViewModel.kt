@@ -82,6 +82,7 @@ class CharacterViewModel(application: Application) : AndroidViewModel(applicatio
             AnimType.WORK -> "💻"
             AnimType.EAT -> "🍔"
             AnimType.CHILL -> "🎮"
+            AnimType.WATCH_MOVIE -> "🍿"
             else -> null
         }
         loadAnim(anim, oneShot = oneShot, badge = badge)
@@ -111,6 +112,7 @@ class CharacterViewModel(application: Application) : AndroidViewModel(applicatio
             AnimType.WORK -> "💻"
             AnimType.EAT -> "🍔"
             AnimType.CHILL -> "🎮"
+            AnimType.WATCH_MOVIE -> "🍿"
             else -> null
         }
         loadAnim(previewAnim, oneShot = false, badge = badge)

@@ -93,7 +93,8 @@ enum class AnimType(
     DRAGGED("dragged", "Dragged", 10),
     WORK("work", "Work", 6, isLifestyle = true),
     EAT("eat", "Eat", 6, isLifestyle = true),
-    CHILL("chill", "Chill", 6, isLifestyle = true),
+    CHILL("chill", "PC Gaming", 10, isLifestyle = true),
+    WATCH_MOVIE("watch_movie", "Watch Movie", 6, isLifestyle = true),
 }
 
 enum class PropStyle(
@@ -106,7 +107,8 @@ enum class PropStyle(
     DESK_BOOK("desk_book", "Bàn Sách", AnimType.WORK),
     FOOD_BURGER("food_burger", "Burger", AnimType.EAT),
     DRINK_BOBA("drink_boba", "Trà sữa", AnimType.EAT),
-    GAME_CONSOLE("game_console", "Máy game", AnimType.CHILL),
+    PC_GAMING("pc_gaming", "PC Gaming", AnimType.CHILL),
+    CINEMA_SEAT("cinema_seat", "Ghế Rạp Phim", AnimType.WATCH_MOVIE),
 }
 
 enum class LayerSlot(val folder: String) {
@@ -155,7 +157,7 @@ data class ModularCharacterConfig(
 ) {
     /**
      * Resolves which 9th-layer prop (`09_props`) should render for the given animation.
-     * Automatically activates matching props for `work`, `eat`, and `chill` states.
+     * Automatically activates matching props for `work`, `eat`, `chill`, and `watch_movie` states.
      */
     fun resolveActiveProp(anim: AnimType, propOverride: PropStyle? = null): PropStyle {
         if (propOverride != null) {
@@ -168,7 +170,8 @@ data class ModularCharacterConfig(
         return when (anim) {
             AnimType.WORK -> if (propStyle.compatibleAnim == AnimType.WORK) propStyle else PropStyle.DESK_LAPTOP
             AnimType.EAT -> if (propStyle.compatibleAnim == AnimType.EAT) propStyle else PropStyle.FOOD_BURGER
-            AnimType.CHILL -> PropStyle.GAME_CONSOLE
+            AnimType.CHILL -> PropStyle.PC_GAMING
+            AnimType.WATCH_MOVIE -> PropStyle.CINEMA_SEAT
             else -> PropStyle.NONE
         }
     }
@@ -176,7 +179,7 @@ data class ModularCharacterConfig(
     /**
      * Ordered 9-layer Texture Atlas lookup specs from bottom (`01_body`) to top (`09_props`):
      * - 12 base animations route to `base_{chibi|standard|tall}`.
-     * - 3 lifestyle animations (`work`, `eat`, `chill`) route to `lifestyle_{chibi|standard|tall}`.
+     * - 4 lifestyle animations (`work`, `eat`, `chill`, `watch_movie`) route to `lifestyle_{chibi|standard|tall}`.
      * - Layer 9 (`09_props`) routes to `props_all` with key `{body}/09_props/{prop}_{anim}`.
      */
     fun atlasLayerSpecs(anim: AnimType, propOverride: PropStyle? = null): List<AtlasLayerSpec> {
@@ -237,7 +240,10 @@ data class ModularCharacterConfig(
                     hairColor = HairColor.entries.firstOrNull { it.key == obj.optString("hairColor") } ?: HairColor.BROWN,
                     glassStyle = GlassStyle.entries.firstOrNull { it.key == obj.optString("glassStyle") } ?: GlassStyle.NONE,
                     hatStyle = HatStyle.entries.firstOrNull { it.key == obj.optString("hatStyle") } ?: HatStyle.NONE,
-                    propStyle = PropStyle.entries.firstOrNull { it.key == obj.optString("propStyle") } ?: PropStyle.NONE,
+                    propStyle = when (val rawProp = obj.optString("propStyle")) {
+                        "game_console" -> PropStyle.PC_GAMING
+                        else -> PropStyle.entries.firstOrNull { it.key == rawProp } ?: PropStyle.NONE
+                    },
                 )
             } catch (_: Exception) {
                 ModularCharacterConfig()
