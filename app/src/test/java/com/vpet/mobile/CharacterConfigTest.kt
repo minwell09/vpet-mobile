@@ -10,6 +10,7 @@ import com.vpet.mobile.model.HairColor
 import com.vpet.mobile.model.HairStyle
 import com.vpet.mobile.model.HatStyle
 import com.vpet.mobile.model.ModularCharacterConfig
+import com.vpet.mobile.model.PropStyle
 import com.vpet.mobile.model.ShoeStyle
 import com.vpet.mobile.model.SkinTone
 import com.vpet.mobile.model.TopStyle
@@ -55,10 +56,35 @@ class CharacterConfigTest {
             )
             for (anim in AnimType.entries) {
                 val paths = cfg.modularLayerPaths(anim)
-                assertEquals(8, paths.size)
+                val expectedSize = when (anim) {
+                    AnimType.WORK, AnimType.EAT, AnimType.CHILL -> 9
+                    else -> 8
+                }
+                assertEquals(expectedSize, paths.size)
                 assertEquals(true, paths.all { it.startsWith("modular/${body.key}/") })
             }
         }
+    }
+
+    @Test
+    fun ninthPropLayerActivatesForWorkEatChill() {
+        val cfg = ModularCharacterConfig(
+            bodyType = BodyType.CHIBI,
+            glassStyle = GlassStyle.ROUND_GLASSES,
+            hatStyle = HatStyle.CAP,
+        )
+        assertEquals(
+            "modular/chibi/09_props/desk_laptop_work.png",
+            cfg.modularLayerPaths(AnimType.WORK).last(),
+        )
+        assertEquals(
+            "modular/chibi/09_props/drink_boba_eat.png",
+            cfg.modularLayerPaths(AnimType.EAT, propOverride = PropStyle.DRINK_BOBA).last(),
+        )
+        assertEquals(
+            "modular/chibi/09_props/game_console_chill.png",
+            cfg.modularLayerPaths(AnimType.CHILL).last(),
+        )
     }
 
     @Test
@@ -68,5 +94,15 @@ class CharacterConfigTest {
             hatStyle = HatStyle.NONE,
         )
         assertEquals(6, cfg.modularLayerPaths(AnimType.IDLE).size)
+    }
+
+    @Test
+    fun legacyConfigJsonDeserializesSafely() {
+        val legacyJson = """{"bodyType":"chibi","gender":"male","skinTone":"tan"}"""
+        val parsed = ModularCharacterConfig.fromJsonString(legacyJson)
+        assertEquals(BodyType.CHIBI, parsed.bodyType)
+        assertEquals(Gender.MALE, parsed.gender)
+        assertEquals(SkinTone.TAN, parsed.skinTone)
+        assertEquals(PropStyle.NONE, parsed.propStyle)
     }
 }
