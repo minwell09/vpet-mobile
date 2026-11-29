@@ -137,6 +137,8 @@ enum class AnimType(
     READ_BOOK("read_book", "Read Book", 5, isLifestyle = true),
     STUDY("study", "Study", 6, isLifestyle = true),
     RESIST_DISMISS("resist_dismiss", "Resist", 12, isLifestyle = true),
+    DISMISS_LONELY("dismiss_lonely", "Dismiss Lonely", 6, isLifestyle = true),
+    DISMISS_HAPPY("dismiss_happy", "Dismiss Happy", 6, isLifestyle = true),
 }
 
 enum class PropStyle(
@@ -158,6 +160,8 @@ enum class PropStyle(
     BOOK_READ("book_read", "Open Book", AnimType.READ_BOOK, exactPropName = "book_read"),
     DESK_STUDY("desk_study", "Study Lamp Desk", AnimType.STUDY, exactPropName = "desk_study"),
     PANIC_SWEAT("panic_sweat", "Panic Sweat", AnimType.RESIST_DISMISS, propAnimSuffix = "resist"),
+    DOOR_LONELY("door_lonely", "Lonely Door", AnimType.DISMISS_LONELY, exactPropName = "door_lonely_dismiss"),
+    DOOR_HAPPY("door_happy", "Happy Door", AnimType.DISMISS_HAPPY, exactPropName = "door_happy_dismiss"),
 }
 
 enum class LayerSlot(val folder: String) {
@@ -214,6 +218,8 @@ data class ModularCharacterConfig(
             AnimType.READ_BOOK -> PropStyle.BOOK_READ
             AnimType.STUDY -> PropStyle.DESK_STUDY
             AnimType.RESIST_DISMISS -> PropStyle.PANIC_SWEAT
+            AnimType.DISMISS_LONELY -> PropStyle.DOOR_LONELY
+            AnimType.DISMISS_HAPPY -> PropStyle.DOOR_HAPPY
             else -> PropStyle.NONE
         }
     }

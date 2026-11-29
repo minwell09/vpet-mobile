@@ -52,6 +52,8 @@ import com.vpet.mobile.model.AnimType
 import com.vpet.mobile.model.AtlasThumbnail
 import com.vpet.mobile.model.BottomStyle
 import com.vpet.mobile.model.GameSaveData
+import com.vpet.mobile.model.GlassStyle
+import com.vpet.mobile.model.HairStyle
 import com.vpet.mobile.model.HatStyle
 import com.vpet.mobile.model.ModularCharacterConfig
 import com.vpet.mobile.model.ModularRenderBundle
@@ -94,7 +96,7 @@ private data class FloatingPetUiState(
     val playbackNonce: Int = 0,
     val flipHorizontal: Boolean = false,
     val bundle: ModularRenderBundle? = null,
-    val activePanelTab: FloatingPanelTab = FloatingPanelTab.INTERACT,
+    val activePanelTab: FloatingPanelTab = FloatingPanelTab.STATS,
     val panelThumbnails: Map<String, AtlasThumbnail> = emptyMap(),
     val panelFeedback: String? = null,
 )
@@ -163,7 +165,7 @@ private class DismissTargetView(context: Context) : View(context) {
 }
 
 /**
- * Compact 3-button English floating bar (`Interact` | `Shop` | `Food`) displayed right
+ * Compact 4-button English floating bar (`Stats` | `Interact` | `Shop` | `Food`) displayed right
  * beside the pet on single tap. Never navigates away to `MainActivity`.
  */
 @SuppressLint("ViewConstructor")
@@ -193,14 +195,14 @@ private class ActionBarView(
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = 0xFF3B1E0E.toInt()
         textAlign = Paint.Align.CENTER
-        textSize = 12f * density
+        textSize = 11.5f * density
         typeface = Typeface.DEFAULT_BOLD
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        val gap = 5f * density
-        val btnW = 64f * density
+        val gap = 4f * density
+        val btnW = 56f * density
         val btnH = 34f * density
         val totalW = tabs.size * btnW + (tabs.size - 1) * gap
         val startX = (w - totalW) / 2f
@@ -293,8 +295,10 @@ class FloatingPetService : Service() {
     private var activityTimerJob: Job? = null
     private var actionBarTimeoutJob: Job? = null
     private var panelFeedbackJob: Job? = null
+    private var dismissJob: Job? = null
 
     private var isDragging = false
+    private var isDismissing = false
     private var dismissZoneState = DismissZoneState.IDLE
     private var pendingSleepAfterYawn = false
     private var lastInteractionMs = 0L
@@ -311,7 +315,11 @@ class FloatingPetService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
-            dismissServiceCleanly()
+            if (petOverlayView != null && !isDismissing) {
+                startFarewellDismissSequence()
+            } else if (!isDismissing) {
+                dismissServiceCleanly()
+            }
             return START_NOT_STICKY
         }
 
@@ -321,6 +329,7 @@ class FloatingPetService : Service() {
             return START_NOT_STICKY
         }
 
+        isDismissing = false
         lastInteractionMs = SystemClock.elapsedRealtime()
         pendingSleepAfterYawn = false
         startForegroundCompat()
@@ -342,6 +351,8 @@ class FloatingPetService : Service() {
     }
 
     private fun cancelAllJobs() {
+        dismissJob?.cancel()
+        dismissJob = null
         actionBarTimeoutJob?.cancel()
         panelFeedbackJob?.cancel()
         activityTimerJob?.cancel()
@@ -362,42 +373,88 @@ class FloatingPetService : Service() {
      */
     private fun cleanupAllOverlayViews() {
         isDragging = false
+        isDismissing = false
         dismissZoneState = DismissZoneState.IDLE
 
         actionBarTimeoutJob?.cancel()
         actionBarTimeoutJob = null
 
         miniPanelView?.let { view ->
-            runCatching {
-                if (view.isAttachedToWindow) windowManager.removeViewImmediate(view)
-            }
+            runCatching { windowManager.removeViewImmediate(view) }
         }
         miniPanelView = null
 
         actionBarView?.let { view ->
-            runCatching {
-                if (view.isAttachedToWindow) windowManager.removeViewImmediate(view)
-            }
+            runCatching { windowManager.removeViewImmediate(view) }
         }
         actionBarView = null
 
         closeTargetView?.let { view ->
-            runCatching {
-                if (view.isAttachedToWindow) windowManager.removeViewImmediate(view)
-            }
+            runCatching { windowManager.removeViewImmediate(view) }
         }
         closeTargetView = null
 
         petOverlayView?.let { view ->
-            runCatching {
-                if (view.isAttachedToWindow) windowManager.removeViewImmediate(view)
-            }
+            runCatching { windowManager.removeViewImmediate(view) }
         }
         petOverlayView = null
         overlayParams = null
 
         lifecycleOwner?.onDestroy()
         lifecycleOwner = null
+    }
+
+    /**
+     * Stage 2 & Stage 3 of Dismiss Flow:
+     * - Immediately removes the bottom `X` target, action bar, and mini panel; locks dragging (`isDismissing = true`).
+     * - Evaluates pet stats (`mood < 50 || hunger < 40 || health < 40`):
+     *   - Poor state -> 1 full 8-frame cycle of `dismiss_lonely` (`6 FPS`, `~1350ms`) with `door_lonely_dismiss`.
+     *   - Good state -> 1 full 8-frame cycle of `dismiss_happy` (`6 FPS`, `~1350ms`) with `door_happy_dismiss`.
+     * - Immediately after Frame 8 completes (with a safety timeout fallback), calls `dismissServiceCleanly()`.
+     */
+    private fun startFarewellDismissSequence() {
+        if (isDismissing) return
+        isDismissing = true
+        isDragging = false
+        dismissZoneState = DismissZoneState.IDLE
+        pendingSleepAfterYawn = false
+
+        recycleVelocityTracker()
+        actionBarTimeoutJob?.cancel()
+        panelFeedbackJob?.cancel()
+        activityTimerJob?.cancel()
+        walkJob?.cancel()
+        throwJob?.cancel()
+        autonomousJob?.cancel()
+
+        hideDismissTarget()
+        hideActionBar()
+        hideMiniPanel()
+
+        if (petOverlayView == null) {
+            dismissServiceCleanly()
+            return
+        }
+
+        val stats = petState.value.saveData.stats
+        val isPoorState = stats.mood < 50 || stats.hunger < 40 || stats.health < 40
+        val farewellAnim = if (isPoorState) AnimType.DISMISS_LONELY else AnimType.DISMISS_HAPPY
+        val farewellProp = if (isPoorState) PropStyle.DOOR_LONELY else PropStyle.DOOR_HAPPY
+
+        loadAnim(
+            anim = farewellAnim,
+            oneShot = true,
+            flipHorizontal = false,
+            propOverride = farewellProp,
+        )
+
+        dismissJob?.cancel()
+        dismissJob = serviceScope.launch {
+            delay(DISMISS_SAFETY_TIMEOUT_MS)
+            if (isDismissing) {
+                dismissServiceCleanly()
+            }
+        }
     }
 
     private fun dismissServiceCleanly() {
@@ -464,6 +521,7 @@ class FloatingPetService : Service() {
                 FramelessFloatingPetContent()
             }
             setOnTouchListener { _, event ->
+                if (isDismissing) return@setOnTouchListener true
                 val curParams = overlayParams ?: return@setOnTouchListener false
                 val dm = resources.displayMetrics
                 val maxX = (dm.widthPixels - curParams.width).coerceAtLeast(0)
@@ -585,7 +643,7 @@ class FloatingPetService : Service() {
                             dismissZoneState = DismissZoneState.IDLE
                             hideDismissTarget()
                             when {
-                                releaseZone == DismissZoneState.DISMISS -> dismissServiceCleanly()
+                                releaseZone == DismissZoneState.DISMISS -> startFarewellDismissSequence()
                                 releaseZone == DismissZoneState.WARNING -> startEscapeJumpToCenter()
                                 speed >= THROW_VELOCITY_THRESHOLD_PX_S -> startThrowPhysics(vx, vy)
                                 else -> loadAnim(AnimType.IDLE, oneShot = false, propOverride = PropStyle.NONE)
@@ -782,6 +840,7 @@ class FloatingPetService : Service() {
     }
 
     private fun handleSingleTap() {
+        if (isDismissing) return
         lastInteractionMs = SystemClock.elapsedRealtime()
         pendingSleepAfterYawn = false
         walkJob?.cancel()
@@ -935,7 +994,9 @@ class FloatingPetService : Service() {
                         onClose = { hideMiniPanel() },
                         onActivityClick = ::triggerFloatingActivity,
                         onEquipTop = ::equipFloatingTop,
+                        onEquipHair = ::equipFloatingHair,
                         onEquipHat = ::equipFloatingHat,
+                        onEquipGlass = ::equipFloatingGlass,
                         onBuyOutfit = ::buyFloatingOutfit,
                         onBuyConsumable = ::buyFloatingConsumable,
                         onUseConsumable = ::useFloatingConsumable,
@@ -971,10 +1032,12 @@ class FloatingPetService : Service() {
     }
 
     private fun triggerFloatingActivity(activity: PetActivity) {
+        if (isDismissing) return
         lastInteractionMs = SystemClock.elapsedRealtime()
         pendingSleepAfterYawn = false
         walkJob?.cancel()
         throwJob?.cancel()
+        hideMiniPanel()
 
         val save = petState.value.saveData
         val nextStats = save.stats.copy(
@@ -989,13 +1052,9 @@ class FloatingPetService : Service() {
         )
         petState.update { it.copy(saveData = updatedSave) }
         serviceScope.launch { prefsStore.saveGameSave(updatedSave) }
-        showPanelFeedback("${activity.title}: ${activity.subtitle}")
 
         when (activity) {
-            PetActivity.REST_SLEEP -> {
-                hideMiniPanel()
-                triggerYawnThenSleep()
-            }
+            PetActivity.REST_SLEEP -> triggerYawnThenSleep()
 
             PetActivity.CHAT_CHEER -> {
                 val chosen = if (Random.nextBoolean()) AnimType.TALK else AnimType.HAPPY
@@ -1003,17 +1062,10 @@ class FloatingPetService : Service() {
             }
 
             PetActivity.WORK -> startTimedActivity(AnimType.WORK, PropStyle.DESK_LAPTOP, WORK_DURATION_MS)
+            PetActivity.STUDY -> startTimedActivity(AnimType.STUDY, PropStyle.DESK_STUDY, STUDY_DURATION_MS)
+            PetActivity.READ_BOOK -> startTimedActivity(AnimType.READ_BOOK, PropStyle.BOOK_READ, READ_BOOK_DURATION_MS)
             PetActivity.PC_GAMING -> startTimedActivity(AnimType.CHILL, PropStyle.PC_GAMING, CHILL_DURATION_MS)
             PetActivity.WATCH_MOVIE -> startTimedActivity(AnimType.WATCH_MOVIE, PropStyle.CINEMA_SEAT, WATCH_MOVIE_DURATION_MS)
-            PetActivity.READ_BOOK -> {
-                hideMiniPanel()
-                startTimedActivity(AnimType.READ_BOOK, PropStyle.BOOK_READ, READ_BOOK_DURATION_MS)
-            }
-
-            PetActivity.STUDY -> {
-                hideMiniPanel()
-                startTimedActivity(AnimType.STUDY, PropStyle.DESK_STUDY, STUDY_DURATION_MS)
-            }
         }
     }
 
@@ -1031,11 +1083,27 @@ class FloatingPetService : Service() {
         loadAnim(AnimType.HAPPY, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
     }
 
+    private fun equipFloatingHair(hair: HairStyle) {
+        val updated = petState.value.config.copy(hairStyle = hair)
+        petState.update { it.copy(config = updated) }
+        serviceScope.launch { prefsStore.saveConfig(updated) }
+        showPanelFeedback("Hair: ${hair.label}")
+        loadAnim(AnimType.HAPPY, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
+    }
+
     private fun equipFloatingHat(hat: HatStyle) {
         val updated = petState.value.config.copy(hatStyle = hat)
         petState.update { it.copy(config = updated) }
         serviceScope.launch { prefsStore.saveConfig(updated) }
-        showPanelFeedback("Equipped ${hat.label}")
+        showPanelFeedback("Hat: ${hat.label}")
+        loadAnim(AnimType.HAPPY, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
+    }
+
+    private fun equipFloatingGlass(glass: GlassStyle) {
+        val updated = petState.value.config.copy(glassStyle = glass)
+        petState.update { it.copy(config = updated) }
+        serviceScope.launch { prefsStore.saveConfig(updated) }
+        showPanelFeedback("Glasses: ${glass.label}")
         loadAnim(AnimType.HAPPY, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
     }
 
@@ -1203,9 +1271,7 @@ class FloatingPetService : Service() {
 
     private fun hideDismissTarget() {
         closeTargetView?.let { view ->
-            runCatching {
-                if (view.isAttachedToWindow) windowManager.removeViewImmediate(view)
-            }
+            runCatching { windowManager.removeViewImmediate(view) }
         }
         closeTargetView = null
     }
@@ -1270,7 +1336,7 @@ class FloatingPetService : Service() {
         autonomousJob = serviceScope.launch {
             while (true) {
                 delay(Random.nextLong(4200L, 5600L))
-                if (isDragging || !powerManager.isInteractive || actionBarView != null || miniPanelView != null) continue
+                if (isDismissing || isDragging || !powerManager.isInteractive || actionBarView != null || miniPanelView != null) continue
 
                 val cur = petState.value
                 if (cur.bundle == null) continue
@@ -1341,7 +1407,7 @@ class FloatingPetService : Service() {
         walkJob = serviceScope.launch {
             var floatX = params.x.toFloat()
             for (tick in 0 until totalTicks) {
-                if (isDragging || !powerManager.isInteractive || actionBarView != null || miniPanelView != null) return@launch
+                if (isDismissing || isDragging || !powerManager.isInteractive || actionBarView != null || miniPanelView != null) return@launch
                 if (SystemClock.elapsedRealtime() - lastInteractionMs >= AUTO_SLEEP_AFTER_MS) {
                     triggerYawnThenSleep()
                     return@launch
@@ -1377,8 +1443,11 @@ class FloatingPetService : Service() {
                     isOneShot = state.isOneShot,
                     playbackNonce = state.playbackNonce,
                     onOneShotFinished = {
-                        if (petState.value.isOneShot && !isDragging) {
-                            if (pendingSleepAfterYawn && petState.value.activeAnim == AnimType.YAWN) {
+                        val cur = petState.value
+                        if (isDismissing && (cur.activeAnim == AnimType.DISMISS_LONELY || cur.activeAnim == AnimType.DISMISS_HAPPY)) {
+                            dismissServiceCleanly()
+                        } else if (cur.isOneShot && !isDragging && !isDismissing) {
+                            if (pendingSleepAfterYawn && cur.activeAnim == AnimType.YAWN) {
                                 pendingSleepAfterYawn = false
                                 loadAnim(AnimType.SLEEP, oneShot = false, flipHorizontal = false, propOverride = PropStyle.NONE)
                             } else {
@@ -1432,7 +1501,7 @@ class FloatingPetService : Service() {
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.star_on)
             .setContentTitle("Pixel Companion is active")
-            .setContentText("Tap pet for Interact, Shop & Food • Drag to X to dismiss")
+            .setContentText("Tap pet for Stats, Interact, Shop & Food • Drag to X to dismiss")
             .setOngoing(true)
             .setSilent(true)
             .setContentIntent(openPending)
@@ -1445,11 +1514,12 @@ class FloatingPetService : Service() {
         private const val CHANNEL_ID = "vpet_overlay_channel"
         private const val NOTIFICATION_ID = 1048
         private const val PET_SIZE_DP = 104
-        private const val ACTION_BAR_WIDTH_DP = 212
+        private const val ACTION_BAR_WIDTH_DP = 244
         private const val ACTION_BAR_HEIGHT_DP = 42
         private const val ACTION_BAR_TIMEOUT_MS = 5_000L
         private const val MINI_PANEL_WIDTH_DP = 248
-        private const val MINI_PANEL_HEIGHT_DP = 290
+        private const val MINI_PANEL_HEIGHT_DP = 280
+        private const val DISMISS_SAFETY_TIMEOUT_MS = 1_900L
         private const val EAT_DURATION_MS = 10_000L
         private const val WORK_DURATION_MS = 14_000L
         private const val CHILL_DURATION_MS = 14_000L

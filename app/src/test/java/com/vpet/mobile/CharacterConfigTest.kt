@@ -46,8 +46,8 @@ class CharacterConfigTest {
     }
 
     @Test
-    fun allTwentyTwoAnimationsHaveExpectedFpsAndLifestyleRouting() {
-        assertEquals(22, AnimType.entries.size)
+    fun allTwentyFourAnimationsHaveExpectedFpsAndLifestyleRouting() {
+        assertEquals(24, AnimType.entries.size)
         assertEquals(10, AnimType.CHILL.defaultFps)
         assertEquals(6, AnimType.WATCH_MOVIE.defaultFps)
         assertEquals(6, AnimType.HEAL.defaultFps)
@@ -56,9 +56,13 @@ class CharacterConfigTest {
         assertEquals(5, AnimType.READ_BOOK.defaultFps)
         assertEquals(6, AnimType.STUDY.defaultFps)
         assertEquals(12, AnimType.RESIST_DISMISS.defaultFps)
+        assertEquals(6, AnimType.DISMISS_LONELY.defaultFps)
+        assertEquals(6, AnimType.DISMISS_HAPPY.defaultFps)
         assertTrue(AnimType.READ_BOOK.isLifestyle)
         assertTrue(AnimType.STUDY.isLifestyle)
         assertTrue(AnimType.RESIST_DISMISS.isLifestyle)
+        assertTrue(AnimType.DISMISS_LONELY.isLifestyle)
+        assertTrue(AnimType.DISMISS_HAPPY.isLifestyle)
     }
 
     @Test
@@ -114,6 +118,8 @@ class CharacterConfigTest {
         assertEquals("chibi/09_props/book_read", cfg.atlasLayerSpecs(AnimType.READ_BOOK).last().entryKey)
         assertEquals("chibi/09_props/desk_study", cfg.atlasLayerSpecs(AnimType.STUDY).last().entryKey)
         assertEquals("chibi/09_props/panic_sweat_resist", cfg.atlasLayerSpecs(AnimType.RESIST_DISMISS).last().entryKey)
+        assertEquals("chibi/09_props/door_lonely_dismiss", cfg.atlasLayerSpecs(AnimType.DISMISS_LONELY).last().entryKey)
+        assertEquals("chibi/09_props/door_happy_dismiss", cfg.atlasLayerSpecs(AnimType.DISMISS_HAPPY).last().entryKey)
     }
 
     @Test
@@ -146,6 +152,8 @@ class CharacterConfigTest {
                             AnimType.THROWN, AnimType.RESIST_DISMISS -> spec.entryKey.replace("_${anim.key}", "_dragged")
                             AnimType.LAND_MATTRESS -> spec.entryKey.replace("_land_mattress", "_jump")
                             AnimType.READ_BOOK, AnimType.STUDY -> spec.entryKey.replace("_${anim.key}", "_work")
+                            AnimType.DISMISS_LONELY -> spec.entryKey.replace("_dismiss_lonely", "_sad")
+                            AnimType.DISMISS_HAPPY -> spec.entryKey.replace("_dismiss_happy", "_happy")
                             else -> spec.entryKey
                         }
                         assertTrue(

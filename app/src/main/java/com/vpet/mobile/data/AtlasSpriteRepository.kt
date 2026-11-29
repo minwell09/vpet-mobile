@@ -92,6 +92,8 @@ class AtlasSpriteRepository(private val appContext: Context) {
                     AnimType.THROWN, AnimType.RESIST_DISMISS -> "_dragged"
                     AnimType.LAND_MATTRESS -> "_jump"
                     AnimType.READ_BOOK, AnimType.STUDY -> "_work"
+                    AnimType.DISMISS_LONELY -> "_sad"
+                    AnimType.DISMISS_HAPPY -> "_happy"
                     else -> null
                 }
                 if (fallbackSuffix != null) {
