@@ -14,6 +14,7 @@ import com.vpet.mobile.model.AtlasThumbnail
 import com.vpet.mobile.model.ModularCharacterConfig
 import com.vpet.mobile.model.ModularRenderBundle
 import com.vpet.mobile.model.PropStyle
+import com.vpet.mobile.ui.components.cropAtlasFrameToVisibleBounds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -53,6 +54,7 @@ class AtlasSpriteRepository(private val appContext: Context) {
 
     private val lock = Any()
     private val packCache = LruCache<String, LoadedAtlasPack>(MAX_CACHED_ATLAS_PACKS)
+    private val thumbnailCache = LruCache<String, AtlasThumbnail>(MAX_CACHED_THUMBNAILS)
 
     @Volatile
     private var cachedManifest: AtlasManifest? = null
@@ -138,20 +140,37 @@ class AtlasSpriteRepository(private val appContext: Context) {
     }
 
     suspend fun loadThumbnail(packName: String, entryKey: String): AtlasThumbnail? = withContext(Dispatchers.IO) {
+        val cacheKey = "$packName:$entryKey"
+        synchronized(lock) {
+            thumbnailCache.get(cacheKey)?.let { return@withContext it }
+        }
         val pack = getOrLoadPack(packName) ?: return@withContext null
         val rect = pack.framesMap[entryKey] ?: return@withContext null
-        AtlasThumbnail(
-            atlasBitmap = pack.imageBitmap,
+        val cropped = cropAtlasFrameToVisibleBounds(
+            atlasBitmap = pack.bitmap,
             x = rect.x,
             y = rect.y,
             frameWidth = rect.frameWidth,
             frameHeight = rect.frameHeight,
         )
+        val thumb = AtlasThumbnail(
+            atlasBitmap = pack.imageBitmap,
+            x = rect.x,
+            y = rect.y,
+            frameWidth = rect.frameWidth,
+            frameHeight = rect.frameHeight,
+            croppedBitmap = cropped,
+        )
+        synchronized(lock) {
+            thumbnailCache.put(cacheKey, thumb)
+        }
+        thumb
     }
 
     fun clear() {
         synchronized(lock) {
             packCache.evictAll()
+            thumbnailCache.evictAll()
         }
     }
 
@@ -261,5 +280,6 @@ class AtlasSpriteRepository(private val appContext: Context) {
         private const val TAG = "AtlasSpriteRepository"
         private const val DIST_DIR = "dist"
         private const val MAX_CACHED_ATLAS_PACKS = 16
+        private const val MAX_CACHED_THUMBNAILS = 256
     }
 }

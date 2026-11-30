@@ -1,6 +1,10 @@
 package com.vpet.mobile.service
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,18 +16,39 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -34,31 +59,102 @@ import com.vpet.mobile.model.HairStyle
 import com.vpet.mobile.model.HatStyle
 import com.vpet.mobile.model.ModularCharacterConfig
 import com.vpet.mobile.model.PetActivity
+import com.vpet.mobile.model.PetNote
 import com.vpet.mobile.model.ShopCatalog
 import com.vpet.mobile.model.ShopConsumableItem
 import com.vpet.mobile.model.ShopOutfitItem
 import com.vpet.mobile.model.ShopSubTab
 import com.vpet.mobile.model.TopStyle
-import com.vpet.mobile.ui.components.StardewButton
-import com.vpet.mobile.ui.components.StardewButtonStyle
-import com.vpet.mobile.ui.components.StardewPanel
-import com.vpet.mobile.ui.components.StardewWardrobeTile
-import com.vpet.mobile.ui.theme.PixelBodyFont
-import com.vpet.mobile.ui.theme.PixelDisplayFont
-import com.vpet.mobile.ui.theme.StardewColors
+import com.vpet.mobile.ui.components.CozyFloatingCard
+import com.vpet.mobile.ui.components.CozyItemCard
+import com.vpet.mobile.ui.components.CozyPillChip
+import com.vpet.mobile.ui.theme.CozyColors
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
-enum class FloatingPanelTab(val label: String) {
-    STATS("Stats"),
-    INTERACT("Interact"),
-    SHOP("Shop"),
-    FOOD("Food"),
+enum class FloatingPanelTab(val label: String, val icon: String) {
+    STATS("Stats", "📊"),
+    PLAY("Play", "🎮"),
+    SHOP("Shop", "🛍"),
+    BAG("Bag", "🎒"),
+    NOTES("Notes", "📝"),
 }
 
+private enum class ReminderPreset(val label: String, val delayMinutes: Int?) {
+    NONE("No Timer", null),
+    MIN_15("15m", 15),
+    MIN_30("30m", 30),
+    HOUR_1("1h", 60),
+}
+
+/**
+ * Sleek Floating Action Pill Bar (Single Tap on Pet):
+ * RoundedCornerShape(20.dp), soft cream #FFFDF7, subtle warm border #785A46, soft shadow,
+ * 5 clean icon+label tabs (`Stats` | `Play` | `Shop` | `Bag` | `Notes`) with zero truncation.
+ */
+@Composable
+fun FloatingActionPillBar(
+    onTabSelected: (FloatingPanelTab) -> Unit,
+) {
+    val pillShape = RoundedCornerShape(20.dp)
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 4.dp, vertical = 4.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .shadow(elevation = 6.dp, shape = pillShape, ambientColor = Color(0x443E2723))
+                .clip(pillShape)
+                .background(CozyColors.IvorySurface)
+                .border(1.5.dp, CozyColors.BorderWarm, pillShape)
+                .padding(horizontal = 6.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            FloatingPanelTab.entries.forEach { tab ->
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable { onTabSelected(tab) }
+                        .padding(vertical = 3.dp),
+                ) {
+                    Text(
+                        text = tab.icon,
+                        fontSize = 14.sp,
+                        maxLines = 1,
+                    )
+                    Text(
+                        text = tab.label,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = CozyColors.TextPrimary,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Compact Cozy Floating Card (`width = 276.dp`, `maxHeight = 320.dp`):
+ * Double-bevel ivory surface, Coins badge, centered title, circular 28.dp close button,
+ * 5 clean tabs (`Stats` | `Play` | `Shop` | `Bag` | `Notes`), and zero text truncation.
+ */
 @Composable
 fun FloatingMiniPanelContent(
     activeTab: FloatingPanelTab,
     config: ModularCharacterConfig,
     saveData: GameSaveData,
+    notes: List<PetNote>,
     thumbnails: Map<String, AtlasThumbnail>,
     feedbackMessage: String?,
     onSelectTab: (FloatingPanelTab) -> Unit,
@@ -71,146 +167,198 @@ fun FloatingMiniPanelContent(
     onBuyOutfit: (ShopOutfitItem) -> Unit,
     onBuyConsumable: (ShopConsumableItem) -> Unit,
     onUseConsumable: (ShopConsumableItem) -> Unit,
+    onAddNote: (content: String, remindDelayMinutes: Int?, isUrgent: Boolean) -> Unit,
+    onCompleteNote: (String) -> Unit,
+    onDeleteNote: (String) -> Unit,
+    onInputFocusChanged: (Boolean) -> Unit,
 ) {
     var shopFilter by remember { mutableStateOf(ShopSubTab.OUTFITS) }
 
-    StardewPanel(
-        modifier = Modifier.fillMaxSize(),
-        backgroundColor = StardewColors.Parchment.copy(alpha = 0.94f),
-        outerWidth = 3.dp,
-        bevelWidth = 2.dp,
-        contentPadding = PaddingValues(6.dp),
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(4.dp),
     ) {
-        Column(
+        CozyFloatingCard(
             modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(5.dp),
+            cornerRadius = 18.dp,
+            surfaceAlpha = 0.96f,
+            contentPadding = PaddingValues(10.dp),
         ) {
-            // Header: Coins + Close Button
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(7.dp),
             ) {
-                Box(
-                    modifier = Modifier
-                        .background(StardewColors.WoodBorderOuter)
-                        .padding(horizontal = 6.dp, vertical = 2.dp),
-                ) {
-                    Text(
-                        text = "🪙 ${saveData.coins}",
-                        fontFamily = PixelDisplayFont,
-                        fontSize = 9.sp,
-                        color = StardewColors.GoldenBright,
-                        maxLines = 1,
-                    )
-                }
-                StardewButton(
-                    onClick = onClose,
-                    style = StardewButtonStyle.ACTIVE_BRICK,
-                    contentPadding = PaddingValues(horizontal = 7.dp, vertical = 1.dp),
-                ) {
-                    Text(
-                        text = "✕",
-                        fontFamily = PixelBodyFont,
-                        fontSize = 14.sp,
-                        color = StardewColors.InkLight,
-                    )
-                }
-            }
-
-            // 4 Top Tabs: Stats | Interact | Shop | Food
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(3.dp),
-            ) {
-                FloatingPanelTab.entries.forEach { tab ->
-                    val selected = tab == activeTab
-                    StardewButton(
-                        onClick = { onSelectTab(tab) },
-                        selected = selected,
-                        style = if (selected) StardewButtonStyle.ACTIVE_GOLD else StardewButtonStyle.WOOD_DARK,
-                        modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(horizontal = 2.dp, vertical = 3.dp),
+                // Header: Coins pill left | Subtle Title center | Circular 28.dp Close right
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    // Left: Coins pill badge
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = CozyColors.GoldCoinBg,
+                        border = BorderStroke(1.dp, CozyColors.StatHunger.copy(alpha = 0.45f)),
+                        modifier = Modifier.align(Alignment.CenterStart),
                     ) {
                         Text(
-                            text = tab.label,
-                            fontFamily = PixelBodyFont,
-                            fontSize = 13.sp,
-                            color = if (selected) StardewColors.InkCoffee else StardewColors.InkLight,
+                            text = "🪙 ${saveData.coins}",
+                            fontSize = 11.5.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = CozyColors.TextPrimary,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                        )
+                    }
+
+                    // Center: Subtle Title
+                    Text(
+                        text = "${activeTab.icon} ${activeTab.label}",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = CozyColors.TextPrimary,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.align(Alignment.Center),
+                    )
+
+                    // Right: Circular 28.dp Close Button
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .align(Alignment.CenterEnd)
+                            .size(28.dp)
+                            .clip(CircleShape)
+                            .background(CozyColors.TerracottaSoft)
+                            .border(1.dp, CozyColors.Terracotta.copy(alpha = 0.5f), CircleShape)
+                            .clickable(onClick = onClose),
+                    ) {
+                        Text(
+                            text = "✕",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = CozyColors.Terracotta,
+                        )
+                    }
+                }
+
+                // 5 Compact Icon+Label Tabs: Stats | Play | Shop | Bag | Notes
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(CozyColors.CreamSoft)
+                        .padding(2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    FloatingPanelTab.entries.forEach { tab ->
+                        val selected = tab == activeTab
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (selected) CozyColors.Terracotta else Color.Transparent)
+                                .clickable {
+                                    if (tab != FloatingPanelTab.NOTES) {
+                                        onInputFocusChanged(false)
+                                    }
+                                    onSelectTab(tab)
+                                }
+                                .padding(vertical = 4.dp),
+                        ) {
+                            Text(
+                                text = tab.icon,
+                                fontSize = 11.sp,
+                                maxLines = 1,
+                            )
+                            Text(
+                                text = tab.label,
+                                fontSize = 9.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (selected) CozyColors.TextOnAccent else CozyColors.TextSecondary,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        }
+                    }
+                }
+
+                // Optional feedback pill banner
+                if (!feedbackMessage.isNullOrBlank()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(CozyColors.TextPrimary)
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                    ) {
+                        Text(
+                            text = feedbackMessage,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color(0xFFFDE68A),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
-            }
 
-            // Optional feedback banner
-            if (!feedbackMessage.isNullOrBlank()) {
-                Box(
+                // Scrollable Body
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(StardewColors.WoodBorderOuter)
-                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Text(
-                        text = feedbackMessage,
-                        fontFamily = PixelBodyFont,
-                        fontSize = 13.sp,
-                        color = StardewColors.GoldenBright,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
+                    when (activeTab) {
+                        FloatingPanelTab.STATS -> {
+                            MiniStatsBody(
+                                config = config,
+                                saveData = saveData,
+                                onEquipTop = onEquipTop,
+                                onEquipHair = onEquipHair,
+                                onEquipHat = onEquipHat,
+                                onEquipGlass = onEquipGlass,
+                            )
+                        }
 
-            // Scrollable Body
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(5.dp),
-            ) {
-                when (activeTab) {
-                    FloatingPanelTab.STATS -> {
-                        MiniStatsBody(
-                            config = config,
-                            saveData = saveData,
-                            onEquipTop = onEquipTop,
-                            onEquipHair = onEquipHair,
-                            onEquipHat = onEquipHat,
-                            onEquipGlass = onEquipGlass,
-                        )
-                    }
+                        FloatingPanelTab.PLAY -> {
+                            MiniPlayBody(onActivityClick = onActivityClick)
+                        }
 
-                    FloatingPanelTab.INTERACT -> {
-                        MiniInteractBody(
-                            onActivityClick = onActivityClick,
-                        )
-                    }
+                        FloatingPanelTab.SHOP -> {
+                            MiniShopBody(
+                                bodyKey = config.bodyType.key,
+                                saveData = saveData,
+                                thumbnails = thumbnails,
+                                shopFilter = shopFilter,
+                                onFilterSelected = { shopFilter = it },
+                                onBuyOutfit = onBuyOutfit,
+                                onBuyConsumable = onBuyConsumable,
+                            )
+                        }
 
-                    FloatingPanelTab.SHOP -> {
-                        MiniShopBody(
-                            bodyKey = config.bodyType.key,
-                            saveData = saveData,
-                            thumbnails = thumbnails,
-                            shopFilter = shopFilter,
-                            onFilterSelected = { shopFilter = it },
-                            onBuyOutfit = onBuyOutfit,
-                            onBuyConsumable = onBuyConsumable,
-                        )
-                    }
+                        FloatingPanelTab.BAG -> {
+                            MiniBagBody(
+                                saveData = saveData,
+                                thumbnails = thumbnails,
+                                onUseConsumable = onUseConsumable,
+                                onOpenShop = {
+                                    shopFilter = ShopSubTab.FOOD
+                                    onSelectTab(FloatingPanelTab.SHOP)
+                                },
+                            )
+                        }
 
-                    FloatingPanelTab.FOOD -> {
-                        MiniFoodBagBody(
-                            saveData = saveData,
-                            thumbnails = thumbnails,
-                            onUseConsumable = onUseConsumable,
-                            onOpenShop = {
-                                shopFilter = ShopSubTab.FOOD
-                                onSelectTab(FloatingPanelTab.SHOP)
-                            },
-                        )
+                        FloatingPanelTab.NOTES -> {
+                            MiniNotesBody(
+                                notes = notes,
+                                onAddNote = onAddNote,
+                                onCompleteNote = onCompleteNote,
+                                onDeleteNote = onDeleteNote,
+                                onInputFocusChanged = onInputFocusChanged,
+                            )
+                        }
                     }
                 }
             }
@@ -230,7 +378,6 @@ private fun MiniStatsBody(
     val stats = saveData.stats
     val isPoorCondition = stats.mood < 50 || stats.hunger < 40 || stats.health < 40
 
-    // Status Header + Condition Indicator
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -238,58 +385,66 @@ private fun MiniStatsBody(
     ) {
         Text(
             text = "Pet Status",
-            fontFamily = PixelBodyFont,
-            fontSize = 15.sp,
-            color = StardewColors.BrickRed,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold,
+            color = CozyColors.TextPrimary,
         )
         Box(
             modifier = Modifier
-                .background(if (isPoorCondition) StardewColors.BrickRed else StardewColors.ForestGreen)
-                .padding(horizontal = 5.dp, vertical = 1.dp),
+                .clip(RoundedCornerShape(50))
+                .background(if (isPoorCondition) CozyColors.UrgentRedBg else CozyColors.StatHealthBg)
+                .padding(horizontal = 8.dp, vertical = 2.dp),
         ) {
             Text(
                 text = if (isPoorCondition) "Needs Care!" else "Feeling Good",
-                fontFamily = PixelBodyFont,
-                fontSize = 12.sp,
-                color = StardewColors.InkLight,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                color = if (isPoorCondition) CozyColors.UrgentRed else CozyColors.SageGreenDark,
                 maxLines = 1,
             )
         }
     }
 
-    // 4 Stat Progress Bars (0–100), warning red/amber when < 40
-    StatProgressRow(
+    // 4 Distinct Rounded Progress Bars with Icons & 100/100 values
+    CozyStatProgressRow(
+        icon = "🍔",
         label = "Hunger",
         value = stats.hunger,
-        normalColor = StardewColors.GoldenStraw,
+        fillColor = CozyColors.StatHunger,
+        trackColor = CozyColors.StatHungerBg,
     )
-    StatProgressRow(
+    CozyStatProgressRow(
+        icon = "⚡",
         label = "Energy",
         value = stats.energy,
-        normalColor = Color(0xFF4A90C2),
+        fillColor = CozyColors.StatEnergy,
+        trackColor = CozyColors.StatEnergyBg,
     )
-    StatProgressRow(
+    CozyStatProgressRow(
+        icon = "💖",
         label = "Mood",
         value = stats.mood,
-        normalColor = Color(0xFFD98A4E),
+        fillColor = CozyColors.StatMood,
+        trackColor = CozyColors.StatMoodBg,
     )
-    StatProgressRow(
+    CozyStatProgressRow(
+        icon = "❤️",
         label = "Health",
         value = stats.health,
-        normalColor = StardewColors.ForestGreen,
+        fillColor = CozyColors.StatHealth,
+        trackColor = CozyColors.StatHealthBg,
     )
 
     Spacer(Modifier.height(2.dp))
     Text(
         text = "Owned Wardrobe",
-        fontFamily = PixelBodyFont,
-        fontSize = 15.sp,
-        color = StardewColors.BrickRed,
+        fontSize = 12.sp,
+        fontWeight = FontWeight.Bold,
+        color = CozyColors.TextPrimary,
     )
 
-    // Compact horizontal selectors: Outfits, Hair, Hats, Glasses
     val ownedTops = TopStyle.entries.filter { saveData.isTopUnlocked(it) }
-    WardrobeHorizontalRow(
+    WardrobeCarouselRow(
         categoryLabel = "Outfits",
         items = ownedTops,
         selectedItem = config.topStyle,
@@ -297,7 +452,7 @@ private fun MiniStatsBody(
         onSelect = onEquipTop,
     )
 
-    WardrobeHorizontalRow(
+    WardrobeCarouselRow(
         categoryLabel = "Hair",
         items = HairStyle.entries,
         selectedItem = config.hairStyle,
@@ -306,7 +461,7 @@ private fun MiniStatsBody(
     )
 
     val ownedHats = HatStyle.entries.filter { saveData.isHatUnlocked(it) }
-    WardrobeHorizontalRow(
+    WardrobeCarouselRow(
         categoryLabel = "Hats",
         items = ownedHats,
         selectedItem = config.hatStyle,
@@ -314,7 +469,7 @@ private fun MiniStatsBody(
         onSelect = onEquipHat,
     )
 
-    WardrobeHorizontalRow(
+    WardrobeCarouselRow(
         categoryLabel = "Glasses",
         items = GlassStyle.entries,
         selectedItem = config.glassStyle,
@@ -324,58 +479,61 @@ private fun MiniStatsBody(
 }
 
 @Composable
-private fun StatProgressRow(
+private fun CozyStatProgressRow(
+    icon: String,
     label: String,
     value: Int,
-    normalColor: Color,
+    fillColor: Color,
+    trackColor: Color,
 ) {
     val clamped = value.coerceIn(0, 100)
-    val isLow = clamped < 40
-    val barColor = when {
-        clamped < 25 -> Color(0xFFD32F2F)
-        isLow -> Color(0xFFE07A22)
-        else -> normalColor
-    }
-    val labelColor = if (isLow) StardewColors.BrickRed else StardewColors.InkCoffee
+    val isLow = clamped < 35
+    val activeFill = if (clamped < 20) CozyColors.UrgentRed else fillColor
 
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(1.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = if (isLow) "$label !" else label,
-                fontFamily = PixelBodyFont,
-                fontSize = 13.sp,
-                color = labelColor,
-                maxLines = 1,
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(text = icon, fontSize = 11.sp)
+                Text(
+                    text = if (isLow) "$label !" else label,
+                    fontSize = 11.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (isLow) CozyColors.UrgentRed else CozyColors.TextPrimary,
+                    maxLines = 1,
+                )
+            }
             Text(
                 text = "$clamped/100",
-                fontFamily = PixelBodyFont,
-                fontSize = 13.sp,
-                color = labelColor,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                color = if (isLow) CozyColors.UrgentRed else CozyColors.TextSecondary,
                 maxLines = 1,
             )
         }
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(10.dp)
-                .background(StardewColors.WoodBorderOuter)
-                .padding(1.5.dp)
-                .background(StardewColors.ParchmentRecessed),
+                .height(8.dp)
+                .clip(RoundedCornerShape(50))
+                .background(trackColor),
         ) {
             if (clamped > 0) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(clamped / 100f)
                         .fillMaxHeight()
-                        .background(barColor),
+                        .clip(RoundedCornerShape(50))
+                        .background(activeFill),
                 )
             }
         }
@@ -383,7 +541,7 @@ private fun StatProgressRow(
 }
 
 @Composable
-private fun <T> WardrobeHorizontalRow(
+private fun <T> WardrobeCarouselRow(
     categoryLabel: String,
     items: List<T>,
     selectedItem: T,
@@ -392,96 +550,165 @@ private fun <T> WardrobeHorizontalRow(
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         Text(
             text = categoryLabel,
-            fontFamily = PixelBodyFont,
-            fontSize = 13.sp,
-            color = StardewColors.InkMuted,
+            fontSize = 10.5.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = CozyColors.TextSecondary,
         )
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
         ) {
             items.forEach { item ->
                 val active = item == selectedItem
-                StardewButton(
-                    onClick = { onSelect(item) },
+                CozyPillChip(
+                    label = itemLabel(item),
                     selected = active,
-                    style = if (active) StardewButtonStyle.FOREST_GREEN else StardewButtonStyle.PARCHMENT,
-                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
-                ) {
-                    Text(
-                        text = itemLabel(item),
-                        fontFamily = PixelBodyFont,
-                        fontSize = 12.sp,
-                        color = if (active) StardewColors.InkLight else StardewColors.InkCoffee,
-                        maxLines = 1,
-                    )
-                }
+                    onClick = { onSelect(item) },
+                    selectedContainerColor = CozyColors.SageGreen,
+                    selectedContentColor = CozyColors.TextOnAccent,
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                )
             }
         }
     }
 }
 
-private data class FloatingActivityEntry(
+private data class FloatingActivityCardData(
     val activity: PetActivity,
-    val label: String,
-    val effect: String,
+    val icon: String,
+    val title: String,
+    val badges: List<Triple<String, Color, Color>>,
 )
 
-private val FLOATING_ACTIVITIES = listOf(
-    FloatingActivityEntry(PetActivity.WORK, "Work", "+50 Coins • -15 Energy"),
-    FloatingActivityEntry(PetActivity.STUDY, "Study", "+30 Coins • -10 Energy"),
-    FloatingActivityEntry(PetActivity.READ_BOOK, "Read Book", "+15 Mood • +10 Energy"),
-    FloatingActivityEntry(PetActivity.PC_GAMING, "PC Gaming", "+20 Mood • -10 Energy"),
-    FloatingActivityEntry(PetActivity.WATCH_MOVIE, "Watch Movie", "+25 Mood • -5 Hunger"),
-    FloatingActivityEntry(PetActivity.REST_SLEEP, "Sleep", "+40 Energy"),
-    FloatingActivityEntry(PetActivity.CHAT_CHEER, "Chat", "+10 Mood • +10 Coins"),
+private val FLOATING_ACTIVITY_CARDS = listOf(
+    FloatingActivityCardData(
+        activity = PetActivity.WORK,
+        icon = "💻",
+        title = "Work",
+        badges = listOf(
+            Triple("+50 🪙", CozyColors.GoldCoinBg, Color(0xFFB45309)),
+            Triple("-15 ⚡", CozyColors.StatEnergyBg, Color(0xFF0369A1)),
+        ),
+    ),
+    FloatingActivityCardData(
+        activity = PetActivity.STUDY,
+        icon = "✏️",
+        title = "Study",
+        badges = listOf(
+            Triple("+30 🪙", CozyColors.GoldCoinBg, Color(0xFFB45309)),
+            Triple("-10 ⚡", CozyColors.StatEnergyBg, Color(0xFF0369A1)),
+        ),
+    ),
+    FloatingActivityCardData(
+        activity = PetActivity.READ_BOOK,
+        icon = "📖",
+        title = "Read Book",
+        badges = listOf(
+            Triple("+15 💖", CozyColors.StatMoodBg, Color(0xFFBE185D)),
+            Triple("+10 ⚡", CozyColors.StatEnergyBg, Color(0xFF0369A1)),
+        ),
+    ),
+    FloatingActivityCardData(
+        activity = PetActivity.PC_GAMING,
+        icon = "🎮",
+        title = "PC Gaming",
+        badges = listOf(
+            Triple("+20 💖", CozyColors.StatMoodBg, Color(0xFFBE185D)),
+            Triple("-10 ⚡", CozyColors.StatEnergyBg, Color(0xFF0369A1)),
+        ),
+    ),
+    FloatingActivityCardData(
+        activity = PetActivity.WATCH_MOVIE,
+        icon = "🎬",
+        title = "Watch Movie",
+        badges = listOf(
+            Triple("+25 💖", CozyColors.StatMoodBg, Color(0xFFBE185D)),
+            Triple("-5 🍔", CozyColors.StatHungerBg, Color(0xFFB45309)),
+        ),
+    ),
+    FloatingActivityCardData(
+        activity = PetActivity.REST_SLEEP,
+        icon = "😴",
+        title = "Sleep",
+        badges = listOf(
+            Triple("+40 ⚡", CozyColors.StatEnergyBg, Color(0xFF0369A1)),
+        ),
+    ),
+    FloatingActivityCardData(
+        activity = PetActivity.CHAT_CHEER,
+        icon = "💬",
+        title = "Chat",
+        badges = listOf(
+            Triple("+10 💖", CozyColors.StatMoodBg, Color(0xFFBE185D)),
+            Triple("+10 🪙", CozyColors.GoldCoinBg, Color(0xFFB45309)),
+        ),
+    ),
 )
 
 @Composable
-private fun MiniInteractBody(
+private fun MiniPlayBody(
     onActivityClick: (PetActivity) -> Unit,
 ) {
-    Text(
-        text = "Activities",
-        fontFamily = PixelBodyFont,
-        fontSize = 15.sp,
-        color = StardewColors.BrickRed,
-    )
-    FLOATING_ACTIVITIES.chunked(2).forEach { row ->
+    FLOATING_ACTIVITY_CARDS.chunked(2).forEach { row ->
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            row.forEach { entry ->
-                StardewButton(
-                    onClick = { onActivityClick(entry.activity) },
-                    style = StardewButtonStyle.PARCHMENT,
+            row.forEach { card ->
+                Surface(
+                    onClick = { onActivityClick(card.activity) },
                     modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 5.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    color = CozyColors.CreamSheet,
+                    border = BorderStroke(1.dp, CozyColors.BorderSoft),
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = entry.label,
-                            fontFamily = PixelBodyFont,
-                            fontSize = 14.sp,
-                            color = StardewColors.InkCoffee,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            text = entry.effect,
-                            fontFamily = PixelBodyFont,
-                            fontSize = 11.sp,
-                            color = StardewColors.InkMuted,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                    Column(
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 7.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                            Text(text = card.icon, fontSize = 13.sp)
+                            Text(
+                                text = card.title,
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = CozyColors.TextPrimary,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        }
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(3.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            card.badges.forEach { (badgeText, bg, fg) ->
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(50))
+                                        .background(bg)
+                                        .padding(horizontal = 5.dp, vertical = 1.5.dp),
+                                ) {
+                                    Text(
+                                        text = badgeText,
+                                        fontSize = 9.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = fg,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -500,33 +727,24 @@ private fun MiniShopBody(
     onBuyOutfit: (ShopOutfitItem) -> Unit,
     onBuyConsumable: (ShopConsumableItem) -> Unit,
 ) {
+    val shortLabels = mapOf(
+        ShopSubTab.OUTFITS to "Outfits",
+        ShopSubTab.FOOD to "Food",
+        ShopSubTab.DRINKS to "Drinks",
+        ShopSubTab.MEDICINE to "Med",
+    )
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(3.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        val shortLabels = mapOf(
-            ShopSubTab.OUTFITS to "Outfits",
-            ShopSubTab.FOOD to "Food",
-            ShopSubTab.DRINKS to "Drinks",
-            ShopSubTab.MEDICINE to "Med",
-        )
         ShopSubTab.entries.forEach { tab ->
-            val selected = tab == shopFilter
-            StardewButton(
+            CozyPillChip(
+                label = shortLabels[tab] ?: tab.label,
+                selected = tab == shopFilter,
                 onClick = { onFilterSelected(tab) },
-                selected = selected,
-                style = if (selected) StardewButtonStyle.ACTIVE_BRICK else StardewButtonStyle.PARCHMENT,
                 modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(horizontal = 2.dp, vertical = 2.dp),
-            ) {
-                Text(
-                    text = shortLabels[tab] ?: tab.label,
-                    fontFamily = PixelBodyFont,
-                    fontSize = 12.sp,
-                    color = if (selected) StardewColors.InkLight else StardewColors.InkCoffee,
-                    maxLines = 1,
-                )
-            }
+                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
+            )
         }
     }
 
@@ -536,18 +754,18 @@ private fun MiniShopBody(
             ShopCatalog.outfitsAndHats.chunked(2).forEach { row ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     row.forEach { item ->
                         val owned = saveData.unlockedIds.contains(item.unlockId)
                         val thumbKey = "$vnOutfitPack:${item.previewEntryKey()}"
-                        StardewWardrobeTile(
+                        CozyItemCard(
                             label = item.name,
                             selected = owned,
                             thumbnail = thumbnails[thumbKey],
-                            subtitle = if (owned) "Owned" else "🪙 ${item.price}",
-                            badgeText = if (owned) "Owned" else null,
-                            badgeColor = StardewColors.ForestGreen,
+                            pillText = if (owned) "Owned" else "🪙 ${item.price}",
+                            pillContainerColor = if (owned) CozyColors.StatHealthBg else CozyColors.GoldCoinBg,
+                            pillTextColor = if (owned) CozyColors.SageGreenDark else CozyColors.TextPrimary,
                             onClick = { onBuyOutfit(item) },
                             modifier = Modifier.weight(1f),
                         )
@@ -567,18 +785,20 @@ private fun MiniShopBody(
             list.chunked(2).forEach { row ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     row.forEach { item ->
                         val qty = saveData.quantityOf(item.id)
                         val thumbKey = "${ModularCharacterConfig.VN_PROPS_ATLAS_PACK}:${item.thumbEntryKey}"
-                        StardewWardrobeTile(
+                        CozyItemCard(
                             label = item.name,
                             selected = qty > 0,
                             thumbnail = thumbnails[thumbKey],
-                            subtitle = "🪙 ${item.price}",
+                            pillText = "🪙 ${item.price}",
+                            pillContainerColor = CozyColors.GoldCoinBg,
+                            pillTextColor = CozyColors.TextPrimary,
                             badgeText = if (qty > 0) "x$qty" else null,
-                            badgeColor = StardewColors.WoodBorderOuter,
+                            badgeColor = CozyColors.BorderDeep,
                             onClick = { onBuyConsumable(item) },
                             modifier = Modifier.weight(1f),
                         )
@@ -591,7 +811,7 @@ private fun MiniShopBody(
 }
 
 @Composable
-private fun MiniFoodBagBody(
+private fun MiniBagBody(
     saveData: GameSaveData,
     thumbnails: Map<String, AtlasThumbnail>,
     onUseConsumable: (ShopConsumableItem) -> Unit,
@@ -605,50 +825,462 @@ private fun MiniFoodBagBody(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 18.dp),
+                .padding(vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
-                text = "Your Food & Med bag is empty!",
-                fontFamily = PixelBodyFont,
-                fontSize = 15.sp,
-                color = StardewColors.InkMuted,
+                text = "Your Bag is empty!",
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = CozyColors.TextSecondary,
             )
-            StardewButton(
+            CozyPillChip(
+                label = "Go to Shop",
+                selected = true,
                 onClick = onOpenShop,
-                style = StardewButtonStyle.ACTIVE_GOLD,
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-            ) {
-                Text(
-                    text = "Go to Shop",
-                    fontFamily = PixelBodyFont,
-                    fontSize = 15.sp,
-                    color = StardewColors.InkCoffee,
-                )
-            }
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+            )
         }
     } else {
         ownedItems.chunked(2).forEach { row ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 row.forEach { (item, qty) ->
                     val thumbKey = "${ModularCharacterConfig.VN_PROPS_ATLAS_PACK}:${item.thumbEntryKey}"
-                    StardewWardrobeTile(
+                    CozyItemCard(
                         label = item.name,
                         selected = false,
                         thumbnail = thumbnails[thumbKey],
-                        subtitle = if (item.animType.key == "heal") "Heal" else "Eat",
+                        pillText = if (item.animType.key == "heal") "Heal" else "Eat",
+                        pillContainerColor = CozyColors.StatHealthBg,
+                        pillTextColor = CozyColors.SageGreenDark,
                         badgeText = "x$qty",
-                        badgeColor = StardewColors.ForestGreen,
+                        badgeColor = CozyColors.SageGreen,
                         onClick = { onUseConsumable(item) },
                         modifier = Modifier.weight(1f),
                     )
                 }
                 if (row.size == 1) Spacer(Modifier.weight(1f))
             }
+        }
+    }
+}
+
+@Composable
+private fun MiniNotesBody(
+    notes: List<PetNote>,
+    onAddNote: (content: String, remindDelayMinutes: Int?, isUrgent: Boolean) -> Unit,
+    onCompleteNote: (String) -> Unit,
+    onDeleteNote: (String) -> Unit,
+    onInputFocusChanged: (Boolean) -> Unit,
+) {
+    var draftText by remember { mutableStateOf("") }
+    var selectedPreset by remember { mutableStateOf(ReminderPreset.NONE) }
+    var isUrgent by remember { mutableStateOf(false) }
+    val focusManager = LocalFocusManager.current
+    val timeFormatter = remember { SimpleDateFormat("HH:mm", Locale.getDefault()) }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            onInputFocusChanged(false)
+        }
+    }
+
+    fun submitNote() {
+        val cleaned = draftText.trim().take(PetNote.MAX_CONTENT_LENGTH)
+        if (cleaned.isNotEmpty()) {
+            onAddNote(cleaned, selectedPreset.delayMinutes, isUrgent)
+            draftText = ""
+            selectedPreset = ReminderPreset.NONE
+            isUrgent = false
+        }
+        focusManager.clearFocus()
+        onInputFocusChanged(false)
+    }
+
+    // Quick Note Input Bar
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = CozyColors.CreamSheet,
+        border = BorderStroke(1.dp, CozyColors.BorderWarm.copy(alpha = 0.55f)),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 24.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                if (draftText.isEmpty()) {
+                    Text(
+                        text = "Write a note or reminder...",
+                        fontSize = 11.5.sp,
+                        color = CozyColors.TextMuted,
+                        maxLines = 1,
+                    )
+                }
+                BasicTextField(
+                    value = draftText,
+                    onValueChange = { next ->
+                        if (next.length <= PetNote.MAX_CONTENT_LENGTH) {
+                            draftText = next
+                        }
+                    },
+                    textStyle = TextStyle(
+                        fontSize = 12.sp,
+                        color = CozyColors.TextPrimary,
+                        fontWeight = FontWeight.Medium,
+                    ),
+                    singleLine = true,
+                    cursorBrush = SolidColor(CozyColors.Terracotta),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { submitNote() }),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .onFocusChanged { focusState ->
+                            onInputFocusChanged(focusState.isFocused)
+                        },
+                )
+            }
+
+            // Save button
+            Surface(
+                onClick = { submitNote() },
+                shape = RoundedCornerShape(50),
+                color = if (draftText.isNotBlank()) CozyColors.SageGreen else CozyColors.BorderSoft,
+            ) {
+                Text(
+                    text = "Save",
+                    fontSize = 10.5.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = if (draftText.isNotBlank()) CozyColors.TextOnAccent else CozyColors.TextMuted,
+                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                )
+            }
+        }
+    }
+
+    // Quick reminder chips: No Timer | 15m | 30m | 1h | Urgent
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ReminderPreset.entries.forEach { preset ->
+            CozyPillChip(
+                label = preset.label,
+                selected = selectedPreset == preset,
+                onClick = { selectedPreset = preset },
+                selectedContainerColor = CozyColors.BorderDeep,
+                selectedContentColor = CozyColors.TextOnAccent,
+                contentPadding = PaddingValues(horizontal = 7.dp, vertical = 3.dp),
+            )
+        }
+        CozyPillChip(
+            label = "Urgent",
+            leadingEmoji = "🔥",
+            selected = isUrgent,
+            onClick = { isUrgent = !isUrgent },
+            selectedContainerColor = CozyColors.UrgentRed,
+            selectedContentColor = CozyColors.TextOnAccent,
+            unselectedContainerColor = CozyColors.UrgentRedBg,
+            unselectedContentColor = CozyColors.UrgentRed,
+            borderColor = CozyColors.UrgentRed.copy(alpha = 0.5f),
+            contentPadding = PaddingValues(horizontal = 7.dp, vertical = 3.dp),
+        )
+    }
+
+    // Active Notes List
+    val activeNotes = notes.filterNot { it.isCompleted }
+    val completedNotes = notes.filter { it.isCompleted }.take(3)
+
+    if (activeNotes.isEmpty() && completedNotes.isEmpty()) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 14.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = "No notes yet. Add one & earn +15 🪙 when done!",
+                fontSize = 11.5.sp,
+                color = CozyColors.TextMuted,
+            )
+        }
+    } else {
+        activeNotes.forEach { note ->
+            NoteCardItem(
+                note = note,
+                timeFormatter = timeFormatter,
+                onComplete = { onCompleteNote(note.id) },
+                onDelete = { onDeleteNote(note.id) },
+            )
+        }
+        if (completedNotes.isNotEmpty()) {
+            Text(
+                text = "Completed",
+                fontSize = 10.5.sp,
+                fontWeight = FontWeight.Bold,
+                color = CozyColors.TextMuted,
+            )
+            completedNotes.forEach { note ->
+                NoteCardItem(
+                    note = note,
+                    timeFormatter = timeFormatter,
+                    onComplete = {},
+                    onDelete = { onDeleteNote(note.id) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun NoteCardItem(
+    note: PetNote,
+    timeFormatter: SimpleDateFormat,
+    onComplete: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        color = when {
+            note.isCompleted -> CozyColors.CreamSoft.copy(alpha = 0.7f)
+            note.isUrgent -> CozyColors.UrgentRedBg.copy(alpha = 0.45f)
+            else -> CozyColors.CreamSheet
+        },
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (!note.isCompleted && note.isUrgent) CozyColors.UrgentRed.copy(alpha = 0.55f) else CozyColors.BorderSoft,
+        ),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            // Checkbox circle
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(20.dp)
+                    .clip(CircleShape)
+                    .background(if (note.isCompleted) CozyColors.SageGreen else CozyColors.IvorySurface)
+                    .border(
+                        1.5.dp,
+                        if (note.isCompleted) CozyColors.SageGreen else CozyColors.BorderWarm,
+                        CircleShape,
+                    )
+                    .clickable(enabled = !note.isCompleted, onClick = onComplete),
+            ) {
+                if (note.isCompleted) {
+                    Text(
+                        text = "✓",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = CozyColors.TextOnAccent,
+                    )
+                }
+            }
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = note.content,
+                    fontSize = 11.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (note.isCompleted) CozyColors.TextMuted else CozyColors.TextPrimary,
+                    textDecoration = if (note.isCompleted) TextDecoration.LineThrough else TextDecoration.None,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (!note.isCompleted && (note.remindAtMillis != null || note.isUrgent)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (note.remindAtMillis != null) {
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .background(CozyColors.StatEnergyBg)
+                                    .padding(horizontal = 5.dp, vertical = 1.dp),
+                            ) {
+                                Text(
+                                    text = "⏰ ${timeFormatter.format(Date(note.remindAtMillis))}",
+                                    fontSize = 9.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF0369A1),
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                        if (note.isUrgent) {
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .background(CozyColors.UrgentRedBg)
+                                    .padding(horizontal = 5.dp, vertical = 1.dp),
+                            ) {
+                                Text(
+                                    text = "🔥 Urgent",
+                                    fontSize = 9.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = CozyColors.UrgentRed,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Delete button
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(22.dp)
+                    .clip(CircleShape)
+                    .clickable(onClick = onDelete),
+            ) {
+                Text(
+                    text = "✕",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = CozyColors.TextMuted,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Proactive Pixel Speech Bubble displayed directly above the floating pet when a reminder fires.
+ * RoundedCornerShape(14.dp), warm ivory #FFFDF7, 1.5.dp #6B4E3D border, bottom pointer triangle.
+ */
+@Composable
+fun PetReminderSpeechBubble(
+    note: PetNote,
+    onDone: () -> Unit,
+    onSnooze: () -> Unit,
+) {
+    val bubbleShape = RoundedCornerShape(14.dp)
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 4.dp, vertical = 2.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .shadow(elevation = 6.dp, shape = bubbleShape, ambientColor = Color(0x443E2723))
+                .clip(bubbleShape)
+                .background(CozyColors.IvorySurface)
+                .border(1.5.dp, CozyColors.BorderDeep, bubbleShape)
+                .padding(horizontal = 10.dp, vertical = 8.dp),
+        ) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                Text(
+                    text = "🔔 Reminder",
+                    fontSize = 11.5.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = CozyColors.Terracotta,
+                    maxLines = 1,
+                )
+                Text(
+                    text = note.content,
+                    fontSize = 12.sp,
+                    lineHeight = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = CozyColors.TextPrimary,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Surface(
+                        onClick = onDone,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(50),
+                        color = CozyColors.SageGreen,
+                    ) {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 5.dp),
+                        ) {
+                            Text(
+                                text = "Done (+15 🪙)",
+                                fontSize = 10.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = CozyColors.TextOnAccent,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        }
+                    }
+                    Surface(
+                        onClick = onSnooze,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(50),
+                        color = CozyColors.CreamSoft,
+                        border = BorderStroke(1.dp, CozyColors.BorderWarm.copy(alpha = 0.5f)),
+                    ) {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 5.dp),
+                        ) {
+                            Text(
+                                text = "Snooze 10m",
+                                fontSize = 10.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = CozyColors.TextPrimary,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Bottom pointer triangle pointing down toward the pet
+        Canvas(modifier = Modifier.size(width = 18.dp, height = 9.dp)) {
+            val triangle = Path().apply {
+                moveTo(0f, 0f)
+                lineTo(size.width, 0f)
+                lineTo(size.width / 2f, size.height)
+                close()
+            }
+            drawPath(path = triangle, color = CozyColors.IvorySurface)
+            val outline = Path().apply {
+                moveTo(0f, 0f)
+                lineTo(size.width / 2f, size.height)
+                lineTo(size.width, 0f)
+            }
+            drawPath(
+                path = outline,
+                color = CozyColors.BorderDeep,
+                style = Stroke(width = 1.5.dp.toPx()),
+            )
         }
     }
 }

@@ -123,6 +123,73 @@ data class GameSaveData(
     }
 }
 
+data class PetNote(
+    val id: String,
+    val content: String,
+    val remindAtMillis: Long? = null,
+    val isUrgent: Boolean = false,
+    val isCompleted: Boolean = false,
+    val createdAtMillis: Long = System.currentTimeMillis(),
+) {
+    fun toJsonObject(): JSONObject = JSONObject().apply {
+        put("id", id)
+        put("content", content.take(MAX_CONTENT_LENGTH))
+        if (remindAtMillis != null) {
+            put("remindAtMillis", remindAtMillis)
+        } else {
+            put("remindAtMillis", JSONObject.NULL)
+        }
+        put("isUrgent", isUrgent)
+        put("isCompleted", isCompleted)
+        put("createdAtMillis", createdAtMillis)
+    }
+
+    companion object {
+        const val MAX_CONTENT_LENGTH = 140
+        const val COMPLETION_REWARD_COINS = 15
+
+        fun fromJsonObject(obj: JSONObject): PetNote? {
+            val id = obj.optString("id")
+            val content = obj.optString("content").trim().take(MAX_CONTENT_LENGTH)
+            if (id.isBlank() || content.isBlank()) return null
+            val remindAt = if (obj.isNull("remindAtMillis")) {
+                null
+            } else {
+                obj.optLong("remindAtMillis", -1L).takeIf { it > 0L }
+            }
+            return PetNote(
+                id = id,
+                content = content,
+                remindAtMillis = remindAt,
+                isUrgent = obj.optBoolean("isUrgent", false),
+                isCompleted = obj.optBoolean("isCompleted", false),
+                createdAtMillis = obj.optLong("createdAtMillis", System.currentTimeMillis()),
+            )
+        }
+
+        fun listToJsonString(notes: List<PetNote>): String {
+            val arr = JSONArray()
+            notes.forEach { arr.put(it.toJsonObject()) }
+            return arr.toString()
+        }
+
+        fun listFromJsonString(raw: String?): List<PetNote> {
+            if (raw.isNullOrBlank()) return emptyList()
+            return try {
+                val arr = JSONArray(raw)
+                buildList {
+                    for (i in 0 until arr.length()) {
+                        val obj = arr.optJSONObject(i) ?: continue
+                        fromJsonObject(obj)?.let { add(it) }
+                    }
+                }
+            } catch (_: Exception) {
+                emptyList()
+            }
+        }
+    }
+}
+
 data class ShopOutfitItem(
     val unlockId: String,
     val name: String,

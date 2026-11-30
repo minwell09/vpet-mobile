@@ -13,7 +13,6 @@ import android.graphics.Canvas
 import android.graphics.Color as AndroidColor
 import android.graphics.Paint
 import android.graphics.PixelFormat
-import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.Build
 import android.os.IBinder
@@ -27,6 +26,7 @@ import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
+import android.view.inputmethod.InputMethodManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -58,6 +58,7 @@ import com.vpet.mobile.model.HatStyle
 import com.vpet.mobile.model.ModularCharacterConfig
 import com.vpet.mobile.model.ModularRenderBundle
 import com.vpet.mobile.model.PetActivity
+import com.vpet.mobile.model.PetNote
 import com.vpet.mobile.model.PropStyle
 import com.vpet.mobile.model.ShopCatalog
 import com.vpet.mobile.model.ShopConsumableItem
@@ -74,7 +75,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+import java.util.UUID
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.roundToInt
@@ -90,6 +95,8 @@ private enum class DismissZoneState {
 private data class FloatingPetUiState(
     val config: ModularCharacterConfig = ModularCharacterConfig(),
     val saveData: GameSaveData = GameSaveData(),
+    val notes: List<PetNote> = emptyList(),
+    val activeReminderNote: PetNote? = null,
     val activeAnim: AnimType = AnimType.IDLE,
     val activeProp: PropStyle? = null,
     val isOneShot: Boolean = false,
@@ -165,105 +172,14 @@ private class DismissTargetView(context: Context) : View(context) {
 }
 
 /**
- * Compact 4-button English floating bar (`Stats` | `Interact` | `Shop` | `Food`) displayed right
- * beside the pet on single tap. Never navigates away to `MainActivity`.
- */
-@SuppressLint("ViewConstructor")
-private class ActionBarView(
-    context: Context,
-    private val onTabSelected: (FloatingPanelTab) -> Unit,
-) : View(context) {
-    private val density = context.resources.displayMetrics.density
-    private val tabs = FloatingPanelTab.entries
-    private val buttonRects = Array(tabs.size) { RectF() }
-
-    private val outerBorderPaint = Paint().apply {
-        style = Paint.Style.FILL
-        color = 0xFF3B1E0E.toInt()
-        isAntiAlias = false
-    }
-    private val bevelPaint = Paint().apply {
-        style = Paint.Style.FILL
-        color = 0xFFFFD86B.toInt()
-        isAntiAlias = false
-    }
-    private val fillPaint = Paint().apply {
-        style = Paint.Style.FILL
-        color = 0xFFF6E2B3.toInt()
-        isAntiAlias = false
-    }
-    private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFF3B1E0E.toInt()
-        textAlign = Paint.Align.CENTER
-        textSize = 11.5f * density
-        typeface = Typeface.DEFAULT_BOLD
-    }
-
-    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        super.onSizeChanged(w, h, oldw, oldh)
-        val gap = 4f * density
-        val btnW = 56f * density
-        val btnH = 34f * density
-        val totalW = tabs.size * btnW + (tabs.size - 1) * gap
-        val startX = (w - totalW) / 2f
-        val topY = (h - btnH) / 2f
-        for (i in tabs.indices) {
-            val left = startX + i * (btnW + gap)
-            buttonRects[i].set(left, topY, left + btnW, topY + btnH)
-        }
-    }
-
-    override fun onDraw(canvas: Canvas) {
-        super.onDraw(canvas)
-        val border = 2f * density
-        val bevel = 1.5f * density
-        for (i in tabs.indices) {
-            val r = buttonRects[i]
-            canvas.drawRect(r, outerBorderPaint)
-            canvas.drawRect(
-                r.left + border,
-                r.top + border,
-                r.right - border,
-                r.bottom - border,
-                bevelPaint,
-            )
-            canvas.drawRect(
-                r.left + border + bevel,
-                r.top + border + bevel,
-                r.right - border - bevel,
-                r.bottom - border - bevel,
-                fillPaint,
-            )
-            val cx = r.centerX()
-            val cy = r.centerY() - (labelPaint.descent() + labelPaint.ascent()) / 2f
-            canvas.drawText(tabs[i].label, cx, cy, labelPaint)
-        }
-    }
-
-    @SuppressLint("ClickableViewAccessibility")
-    override fun onTouchEvent(event: MotionEvent): Boolean {
-        if (event.actionMasked == MotionEvent.ACTION_UP) {
-            val tx = event.x
-            val ty = event.y
-            for (i in tabs.indices) {
-                if (buttonRects[i].contains(tx, ty)) {
-                    onTabSelected(tabs[i])
-                    return true
-                }
-            }
-        }
-        return true
-    }
-}
-
-/**
  * 100% Frameless Floating Pet Overlay Service with:
  * - Throw & Mattress-Landing Physics (`VelocityTracker`: fling >= 800 px/s -> `thrown` 12 FPS
  *   inertial flight with edge bounces -> `land_mattress` 8 FPS one-shot -> `idle`).
- * - 100% On-Screen Floating Action Bar (`Interact` | `Shop` | `Food`) + Mini Floating Panel
- *   (`248.dp x 290.dp`) right beside the pet — zero redirection to `MainActivity`.
- * - Rock-solid `cleanupAllOverlayViews()` removing `miniPanelView`, `actionBarView`,
- *   `closeTargetView`, and `petOverlayView` via `removeViewImmediate` BEFORE `stopForeground` & `stopSelf`.
+ * - 100% On-Screen Floating Pill Bar (`Stats` | `Play` | `Shop` | `Bag` | `Notes`) + Cozy Floating
+ *   Card (`276.dp x 320.dp`) right beside the pet — zero redirection to `MainActivity`.
+ * - Proactive Pet Speech-Bubble Reminders with `wakeup -> talk` animation & `+15 Coins` completion.
+ * - Rock-solid `cleanupAllOverlayViews()` removing all overlay windows via `removeViewImmediate`
+ *   BEFORE `stopForeground` & `stopSelf`.
  */
 class FloatingPetService : Service() {
 
@@ -283,8 +199,10 @@ class FloatingPetService : Service() {
     private var lifecycleOwner: OverlayLifecycleOwner? = null
 
     private var closeTargetView: DismissTargetView? = null
-    private var actionBarView: ActionBarView? = null
+    private var actionBarView: ComposeView? = null
     private var miniPanelView: ComposeView? = null
+    private var miniPanelParams: WindowManager.LayoutParams? = null
+    private var speechBubbleView: ComposeView? = null
 
     private var velocityTracker: VelocityTracker? = null
 
@@ -296,12 +214,17 @@ class FloatingPetService : Service() {
     private var actionBarTimeoutJob: Job? = null
     private var panelFeedbackJob: Job? = null
     private var dismissJob: Job? = null
+    private var reminderTickerJob: Job? = null
 
     private var isDragging = false
     private var isDismissing = false
     private var dismissZoneState = DismissZoneState.IDLE
     private var pendingSleepAfterYawn = false
+    private var pendingTalkAfterWakeup = false
     private var lastInteractionMs = 0L
+
+    private val lastUrgentRemindedAt = mutableMapOf<String, Long>()
+    private val triggeredScheduledAt = mutableMapOf<String, Long>()
 
     override fun onCreate() {
         super.onCreate()
@@ -332,10 +255,12 @@ class FloatingPetService : Service() {
         isDismissing = false
         lastInteractionMs = SystemClock.elapsedRealtime()
         pendingSleepAfterYawn = false
+        pendingTalkAfterWakeup = false
         startForegroundCompat()
         attachOverlayIfNeeded()
         reloadSavedState()
         startAutonomousBehaviorLoop()
+        startReminderTickerLoop()
         return START_STICKY
     }
 
@@ -353,6 +278,8 @@ class FloatingPetService : Service() {
     private fun cancelAllJobs() {
         dismissJob?.cancel()
         dismissJob = null
+        reminderTickerJob?.cancel()
+        reminderTickerJob = null
         actionBarTimeoutJob?.cancel()
         panelFeedbackJob?.cancel()
         activityTimerJob?.cancel()
@@ -368,21 +295,29 @@ class FloatingPetService : Service() {
     }
 
     /**
-     * Immediately removes ALL overlay windows (`miniPanelView`, `actionBarView`, `closeTargetView`,
-     * `petOverlayView`) via `removeViewImmediate` and resets dragging state BEFORE stopping the service.
+     * Immediately removes ALL overlay windows (`speechBubbleView`, `miniPanelView`, `actionBarView`,
+     * `closeTargetView`, `petOverlayView`) via `removeViewImmediate` and resets dragging state
+     * BEFORE stopping the service.
      */
     private fun cleanupAllOverlayViews() {
         isDragging = false
         isDismissing = false
         dismissZoneState = DismissZoneState.IDLE
+        pendingTalkAfterWakeup = false
 
         actionBarTimeoutJob?.cancel()
         actionBarTimeoutJob = null
+
+        speechBubbleView?.let { view ->
+            runCatching { windowManager.removeViewImmediate(view) }
+        }
+        speechBubbleView = null
 
         miniPanelView?.let { view ->
             runCatching { windowManager.removeViewImmediate(view) }
         }
         miniPanelView = null
+        miniPanelParams = null
 
         actionBarView?.let { view ->
             runCatching { windowManager.removeViewImmediate(view) }
@@ -430,6 +365,7 @@ class FloatingPetService : Service() {
         hideDismissTarget()
         hideActionBar()
         hideMiniPanel()
+        hideSpeechBubble()
 
         if (petOverlayView == null) {
             dismissServiceCleanly()
@@ -556,11 +492,13 @@ class FloatingPetService : Service() {
                         if (!isDragging && hypot(dx.toDouble(), dy.toDouble()) > touchSlop) {
                             isDragging = true
                             pendingSleepAfterYawn = false
+                            pendingTalkAfterWakeup = false
                             walkJob?.cancel()
                             throwJob?.cancel()
                             activityTimerJob?.cancel()
                             hideActionBar()
                             hideMiniPanel()
+                            hideSpeechBubble()
                             showDismissTarget()
                             dragAnimType = AnimType.DRAGGED
                             loadAnim(dragAnimType, oneShot = false, propOverride = PropStyle.NONE)
@@ -870,13 +808,15 @@ class FloatingPetService : Service() {
     private fun showActionBar() {
         hideActionBar()
         val petParams = overlayParams ?: return
+        val owner = lifecycleOwner ?: return
         val dm = resources.displayMetrics
         val density = dm.density
 
-        val barW = (ACTION_BAR_WIDTH_DP * density).roundToInt()
+        val maxBarW = (dm.widthPixels - (16 * density).roundToInt()).coerceAtLeast(220)
+        val barW = (ACTION_BAR_WIDTH_DP * density).roundToInt().coerceAtMost(maxBarW)
         val barH = (ACTION_BAR_HEIGHT_DP * density).roundToInt()
         val gapPx = (4 * density).roundToInt()
-        val marginPx = (6 * density).roundToInt()
+        val marginPx = (8 * density).roundToInt()
 
         val petCenterX = petParams.x + petParams.width / 2
         val barX = (petCenterX - barW / 2).coerceIn(marginPx, (dm.widthPixels - barW - marginPx).coerceAtLeast(marginPx))
@@ -901,9 +841,22 @@ class FloatingPetService : Service() {
             y = barY
         }
 
-        val view = ActionBarView(this) { selectedTab ->
-            hideActionBar()
-            showMiniPanel(selectedTab)
+        val view = ComposeView(this).apply {
+            setBackgroundColor(AndroidColor.TRANSPARENT)
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setViewTreeLifecycleOwner(owner)
+            setViewTreeSavedStateRegistryOwner(owner)
+            setViewTreeViewModelStoreOwner(owner)
+            setContent {
+                VPetMobileTheme {
+                    FloatingActionPillBar(
+                        onTabSelected = { selectedTab ->
+                            hideActionBar()
+                            showMiniPanel(selectedTab)
+                        },
+                    )
+                }
+            }
         }
         actionBarView = view
         try {
@@ -914,7 +867,7 @@ class FloatingPetService : Service() {
                 hideActionBar()
             }
         } catch (e: Exception) {
-            Log.w(TAG, "Error showing floating action bar", e)
+            Log.w(TAG, "Error showing floating action pill bar", e)
             actionBarView = null
         }
     }
@@ -932,6 +885,7 @@ class FloatingPetService : Service() {
 
     private fun showMiniPanel(initialTab: FloatingPanelTab) {
         hideMiniPanel()
+        hideSpeechBubble()
         val petParams = overlayParams ?: return
         val owner = lifecycleOwner ?: return
         val dm = resources.displayMetrics
@@ -940,7 +894,8 @@ class FloatingPetService : Service() {
         petState.update { it.copy(activePanelTab = initialTab, panelFeedback = null) }
         preloadMiniPanelThumbnails()
 
-        val panelW = (MINI_PANEL_WIDTH_DP * density).roundToInt()
+        val maxPanelW = (dm.widthPixels - (16 * density).roundToInt()).coerceAtLeast(240)
+        val panelW = (MINI_PANEL_WIDTH_DP * density).roundToInt().coerceAtMost(maxPanelW)
         val panelH = (MINI_PANEL_HEIGHT_DP * density).roundToInt()
         val gapPx = (6 * density).roundToInt()
         val marginPx = (8 * density).roundToInt()
@@ -970,7 +925,9 @@ class FloatingPetService : Service() {
             gravity = Gravity.TOP or Gravity.START
             x = panelX
             y = panelY
+            softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN
         }
+        miniPanelParams = panelParams
 
         val view = ComposeView(this).apply {
             setBackgroundColor(AndroidColor.TRANSPARENT)
@@ -985,6 +942,7 @@ class FloatingPetService : Service() {
                         activeTab = state.activePanelTab,
                         config = state.config,
                         saveData = state.saveData,
+                        notes = state.notes,
                         thumbnails = state.panelThumbnails,
                         feedbackMessage = state.panelFeedback,
                         onSelectTab = { tab ->
@@ -1000,6 +958,10 @@ class FloatingPetService : Service() {
                         onBuyOutfit = ::buyFloatingOutfit,
                         onBuyConsumable = ::buyFloatingConsumable,
                         onUseConsumable = ::useFloatingConsumable,
+                        onAddNote = ::addFloatingNote,
+                        onCompleteNote = ::completeFloatingNote,
+                        onDeleteNote = ::deleteFloatingNote,
+                        onInputFocusChanged = ::setMiniPanelFocusable,
                     )
                 }
             }
@@ -1010,16 +972,278 @@ class FloatingPetService : Service() {
         } catch (e: Exception) {
             Log.w(TAG, "Error showing floating mini panel", e)
             miniPanelView = null
+            miniPanelParams = null
+        }
+    }
+
+    /**
+     * Dynamically toggles `FLAG_NOT_FOCUSABLE` on the HUD overlay window so the Android soft
+     * keyboard opens smoothly while typing in the `Notes` input bar and immediately releases focus
+     * back to background apps when saving or closing.
+     */
+    private fun setMiniPanelFocusable(focusable: Boolean) {
+        val view = miniPanelView ?: return
+        val params = miniPanelParams ?: return
+        if (!view.isAttachedToWindow) return
+
+        val currentlyFocusable = (params.flags and WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE) == 0
+        if (currentlyFocusable == focusable) return
+
+        if (focusable) {
+            params.flags = (params.flags and WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE.inv()) or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+            params.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN or
+                WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE
+            runCatching { windowManager.updateViewLayout(view, params) }
+            view.post {
+                val imm = getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager
+                imm?.showSoftInput(view, InputMethodManager.SHOW_IMPLICIT)
+            }
+        } else {
+            val imm = getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager
+            imm?.hideSoftInputFromWindow(view.windowToken, 0)
+            params.flags = params.flags or
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+            params.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN
+            runCatching { windowManager.updateViewLayout(view, params) }
         }
     }
 
     private fun hideMiniPanel() {
+        setMiniPanelFocusable(false)
         miniPanelView?.let { view ->
             runCatching {
                 if (view.isAttachedToWindow) windowManager.removeViewImmediate(view)
             }
         }
         miniPanelView = null
+        miniPanelParams = null
+    }
+
+    private fun addFloatingNote(
+        content: String,
+        remindDelayMinutes: Int?,
+        isUrgent: Boolean,
+    ) {
+        val trimmed = content.trim().take(PetNote.MAX_CONTENT_LENGTH)
+        if (trimmed.isEmpty()) return
+        val now = System.currentTimeMillis()
+        val remindAt = remindDelayMinutes?.let { now + it * 60_000L }
+        val newNote = PetNote(
+            id = UUID.randomUUID().toString(),
+            content = trimmed,
+            remindAtMillis = remindAt,
+            isUrgent = isUrgent,
+            isCompleted = false,
+            createdAtMillis = now,
+        )
+        val updatedNotes = listOf(newNote) + petState.value.notes
+        petState.update { it.copy(notes = updatedNotes) }
+        serviceScope.launch { prefsStore.saveNotes(updatedNotes) }
+        setMiniPanelFocusable(false)
+
+        val feedback = if (remindAt != null) {
+            val fmt = SimpleDateFormat("HH:mm", Locale.getDefault())
+            "Reminder set for ${fmt.format(Date(remindAt))}"
+        } else if (isUrgent) {
+            "Urgent note pinned!"
+        } else {
+            "Note saved!"
+        }
+        showPanelFeedback(feedback)
+    }
+
+    private fun completeFloatingNote(noteId: String) {
+        val currentNotes = petState.value.notes
+        val target = currentNotes.firstOrNull { it.id == noteId } ?: return
+        if (target.isCompleted) return
+
+        val updatedNotes = currentNotes.map { note ->
+            if (note.id == noteId) note.copy(isCompleted = true) else note
+        }
+        val curSave = petState.value.saveData
+        val updatedSave = curSave.copy(coins = curSave.coins + PetNote.COMPLETION_REWARD_COINS)
+        lastUrgentRemindedAt.remove(noteId)
+        triggeredScheduledAt.remove(noteId)
+
+        petState.update { it.copy(notes = updatedNotes, saveData = updatedSave) }
+        serviceScope.launch {
+            prefsStore.saveNotes(updatedNotes)
+            prefsStore.saveGameSave(updatedSave)
+        }
+        if (petState.value.activeReminderNote?.id == noteId) {
+            hideSpeechBubble()
+        }
+        showPanelFeedback("Task done! +${PetNote.COMPLETION_REWARD_COINS} 🪙")
+        loadAnim(AnimType.HAPPY, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
+    }
+
+    private fun deleteFloatingNote(noteId: String) {
+        val updatedNotes = petState.value.notes.filterNot { it.id == noteId }
+        lastUrgentRemindedAt.remove(noteId)
+        triggeredScheduledAt.remove(noteId)
+        petState.update { it.copy(notes = updatedNotes) }
+        serviceScope.launch { prefsStore.saveNotes(updatedNotes) }
+        if (petState.value.activeReminderNote?.id == noteId) {
+            hideSpeechBubble()
+            if (!isDragging && !isDismissing) {
+                loadAnim(AnimType.IDLE, oneShot = false, flipHorizontal = false, propOverride = PropStyle.NONE)
+            }
+        }
+    }
+
+    private fun startReminderTickerLoop() {
+        reminderTickerJob?.cancel()
+        reminderTickerJob = serviceScope.launch {
+            while (true) {
+                delay(REMINDER_TICK_INTERVAL_MS)
+                if (isDismissing || isDragging || speechBubbleView != null) continue
+                val now = System.currentTimeMillis()
+                val notes = petState.value.notes
+
+                val dueScheduled = notes.firstOrNull { note ->
+                    !note.isCompleted &&
+                        note.remindAtMillis != null &&
+                        now >= note.remindAtMillis &&
+                        triggeredScheduledAt[note.id] != note.remindAtMillis
+                }
+                if (dueScheduled != null) {
+                    dueScheduled.remindAtMillis?.let { triggeredScheduledAt[dueScheduled.id] = it }
+                    triggerNoteReminder(dueScheduled)
+                    continue
+                }
+
+                val dueUrgent = notes.firstOrNull { note ->
+                    if (note.isCompleted || !note.isUrgent) return@firstOrNull false
+                    val lastAt = lastUrgentRemindedAt[note.id] ?: note.createdAtMillis
+                    now - lastAt >= URGENT_REMIND_INTERVAL_MS
+                }
+                if (dueUrgent != null) {
+                    triggerNoteReminder(dueUrgent)
+                }
+            }
+        }
+    }
+
+    private fun triggerNoteReminder(note: PetNote) {
+        if (isDismissing || isDragging) return
+        val now = System.currentTimeMillis()
+        lastUrgentRemindedAt[note.id] = now
+        lastInteractionMs = SystemClock.elapsedRealtime()
+
+        walkJob?.cancel()
+        throwJob?.cancel()
+        activityTimerJob?.cancel()
+        hideActionBar()
+        hideMiniPanel()
+
+        val curAnim = petState.value.activeAnim
+        if (curAnim == AnimType.SLEEP || pendingSleepAfterYawn) {
+            pendingSleepAfterYawn = false
+            pendingTalkAfterWakeup = true
+            loadAnim(AnimType.WAKEUP, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
+        } else {
+            pendingTalkAfterWakeup = false
+            loadAnim(AnimType.TALK, oneShot = false, flipHorizontal = false, propOverride = PropStyle.NONE)
+        }
+        showSpeechBubble(note)
+    }
+
+    private fun showSpeechBubble(note: PetNote) {
+        hideSpeechBubble()
+        val petParams = overlayParams ?: return
+        val owner = lifecycleOwner ?: return
+        val dm = resources.displayMetrics
+        val density = dm.density
+
+        petState.update { it.copy(activeReminderNote = note) }
+
+        val maxBubbleW = (dm.widthPixels - (20 * density).roundToInt()).coerceAtLeast(200)
+        val bubbleW = (SPEECH_BUBBLE_WIDTH_DP * density).roundToInt().coerceAtMost(maxBubbleW)
+        val estimatedBubbleH = (124 * density).roundToInt()
+        val marginPx = (8 * density).roundToInt()
+
+        val petCenterX = petParams.x + petParams.width / 2
+        val bubbleX = (petCenterX - bubbleW / 2).coerceIn(
+            marginPx,
+            (dm.widthPixels - bubbleW - marginPx).coerceAtLeast(marginPx),
+        )
+        val aboveY = petParams.y - estimatedBubbleH - (4 * density).roundToInt()
+        val bubbleY = aboveY.coerceAtLeast(marginPx)
+
+        val bubbleParams = WindowManager.LayoutParams(
+            bubbleW,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = bubbleX
+            y = bubbleY
+        }
+
+        val view = ComposeView(this).apply {
+            setBackgroundColor(AndroidColor.TRANSPARENT)
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setViewTreeLifecycleOwner(owner)
+            setViewTreeSavedStateRegistryOwner(owner)
+            setViewTreeViewModelStoreOwner(owner)
+            setContent {
+                VPetMobileTheme {
+                    val state by petState.collectAsState()
+                    val activeNote = state.activeReminderNote ?: note
+                    PetReminderSpeechBubble(
+                        note = activeNote,
+                        onDone = { completeReminderNote(activeNote.id) },
+                        onSnooze = { snoozeReminderNote(activeNote.id) },
+                    )
+                }
+            }
+        }
+        speechBubbleView = view
+        try {
+            windowManager.addView(view, bubbleParams)
+        } catch (e: Exception) {
+            Log.w(TAG, "Error showing reminder speech bubble", e)
+            speechBubbleView = null
+            petState.update { it.copy(activeReminderNote = null) }
+        }
+    }
+
+    private fun hideSpeechBubble() {
+        speechBubbleView?.let { view ->
+            runCatching {
+                if (view.isAttachedToWindow) windowManager.removeViewImmediate(view)
+            }
+        }
+        speechBubbleView = null
+        petState.update { it.copy(activeReminderNote = null) }
+    }
+
+    private fun completeReminderNote(noteId: String) {
+        pendingTalkAfterWakeup = false
+        hideSpeechBubble()
+        completeFloatingNote(noteId)
+    }
+
+    private fun snoozeReminderNote(noteId: String) {
+        pendingTalkAfterWakeup = false
+        val now = System.currentTimeMillis()
+        val snoozedUntil = now + SNOOZE_DURATION_MS
+        val updatedNotes = petState.value.notes.map { note ->
+            if (note.id == noteId) note.copy(remindAtMillis = snoozedUntil) else note
+        }
+        lastUrgentRemindedAt[noteId] = now
+        triggeredScheduledAt.remove(noteId)
+        petState.update { it.copy(notes = updatedNotes) }
+        serviceScope.launch { prefsStore.saveNotes(updatedNotes) }
+        hideSpeechBubble()
+        if (!isDragging && !isDismissing) {
+            loadAnim(AnimType.IDLE, oneShot = false, flipHorizontal = false, propOverride = PropStyle.NONE)
+        }
     }
 
     private fun showPanelFeedback(message: String) {
@@ -1291,7 +1515,8 @@ class FloatingPetService : Service() {
         serviceScope.launch {
             val savedCfg = prefsStore.loadConfig()
             val savedGame = prefsStore.loadGameSave()
-            petState.update { it.copy(config = savedCfg, saveData = savedGame) }
+            val savedNotes = prefsStore.loadNotes()
+            petState.update { it.copy(config = savedCfg, saveData = savedGame, notes = savedNotes) }
             loadAnim(AnimType.IDLE, oneShot = false, propOverride = PropStyle.NONE)
         }
     }
@@ -1336,7 +1561,7 @@ class FloatingPetService : Service() {
         autonomousJob = serviceScope.launch {
             while (true) {
                 delay(Random.nextLong(4200L, 5600L))
-                if (isDismissing || isDragging || !powerManager.isInteractive || actionBarView != null || miniPanelView != null) continue
+                if (isDismissing || isDragging || !powerManager.isInteractive || actionBarView != null || miniPanelView != null || speechBubbleView != null) continue
 
                 val cur = petState.value
                 if (cur.bundle == null) continue
@@ -1407,7 +1632,7 @@ class FloatingPetService : Service() {
         walkJob = serviceScope.launch {
             var floatX = params.x.toFloat()
             for (tick in 0 until totalTicks) {
-                if (isDismissing || isDragging || !powerManager.isInteractive || actionBarView != null || miniPanelView != null) return@launch
+                if (isDismissing || isDragging || !powerManager.isInteractive || actionBarView != null || miniPanelView != null || speechBubbleView != null) return@launch
                 if (SystemClock.elapsedRealtime() - lastInteractionMs >= AUTO_SLEEP_AFTER_MS) {
                     triggerYawnThenSleep()
                     return@launch
@@ -1447,7 +1672,10 @@ class FloatingPetService : Service() {
                         if (isDismissing && (cur.activeAnim == AnimType.DISMISS_LONELY || cur.activeAnim == AnimType.DISMISS_HAPPY)) {
                             dismissServiceCleanly()
                         } else if (cur.isOneShot && !isDragging && !isDismissing) {
-                            if (pendingSleepAfterYawn && cur.activeAnim == AnimType.YAWN) {
+                            if (pendingTalkAfterWakeup && cur.activeAnim == AnimType.WAKEUP) {
+                                pendingTalkAfterWakeup = false
+                                loadAnim(AnimType.TALK, oneShot = false, flipHorizontal = false, propOverride = PropStyle.NONE)
+                            } else if (pendingSleepAfterYawn && cur.activeAnim == AnimType.YAWN) {
                                 pendingSleepAfterYawn = false
                                 loadAnim(AnimType.SLEEP, oneShot = false, flipHorizontal = false, propOverride = PropStyle.NONE)
                             } else {
@@ -1501,7 +1729,7 @@ class FloatingPetService : Service() {
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.star_on)
             .setContentTitle("Pixel Companion is active")
-            .setContentText("Tap pet for Stats, Interact, Shop & Food • Drag to X to dismiss")
+            .setContentText("Tap pet for Stats, Play, Shop, Bag & Notes • Drag to X to dismiss")
             .setOngoing(true)
             .setSilent(true)
             .setContentIntent(openPending)
@@ -1514,11 +1742,15 @@ class FloatingPetService : Service() {
         private const val CHANNEL_ID = "vpet_overlay_channel"
         private const val NOTIFICATION_ID = 1048
         private const val PET_SIZE_DP = 104
-        private const val ACTION_BAR_WIDTH_DP = 244
-        private const val ACTION_BAR_HEIGHT_DP = 42
-        private const val ACTION_BAR_TIMEOUT_MS = 5_000L
-        private const val MINI_PANEL_WIDTH_DP = 248
-        private const val MINI_PANEL_HEIGHT_DP = 280
+        private const val ACTION_BAR_WIDTH_DP = 296
+        private const val ACTION_BAR_HEIGHT_DP = 52
+        private const val ACTION_BAR_TIMEOUT_MS = 5_500L
+        private const val MINI_PANEL_WIDTH_DP = 276
+        private const val MINI_PANEL_HEIGHT_DP = 320
+        private const val SPEECH_BUBBLE_WIDTH_DP = 236
+        private const val REMINDER_TICK_INTERVAL_MS = 15_000L
+        private const val URGENT_REMIND_INTERVAL_MS = 30 * 60_000L
+        private const val SNOOZE_DURATION_MS = 10 * 60_000L
         private const val DISMISS_SAFETY_TIMEOUT_MS = 1_900L
         private const val EAT_DURATION_MS = 10_000L
         private const val WORK_DURATION_MS = 14_000L

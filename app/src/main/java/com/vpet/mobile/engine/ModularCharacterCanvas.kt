@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.vpet.mobile.model.AnimType
 import com.vpet.mobile.model.LayerSlot
 import com.vpet.mobile.model.ModularRenderBundle
-import com.vpet.mobile.ui.theme.StardewColors
+import com.vpet.mobile.ui.theme.CozyColors
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
@@ -162,20 +162,20 @@ fun ModularCharacterCanvas(
 }
 
 /**
- * Cozy Stardew pixel-art sky backdrop with white clouds and a warm wooden pedestal
- * centered beneath a 104dp character preview.
+ * Cozy scenic pixel-art sky backdrop (#BAE6FD -> #E0F2FE) with layered pixel clouds
+ * and a detailed wooden/grass platform centered beneath a 112dp character preview.
  */
 @Composable
 fun CozyPreviewBackdrop(modifier: Modifier = Modifier) {
     Canvas(modifier = modifier.fillMaxSize()) {
         drawCozyStageBackdrop()
-        val spriteSizePx = 104.dp.toPx()
+        val spriteSizePx = 112.dp.toPx()
         val spriteBottomY = (size.height + spriteSizePx) / 2f
-        val pedestalTopY = (spriteBottomY - 10.dp.toPx()).coerceAtMost(size.height - 20.dp.toPx())
+        val pedestalTopY = (spriteBottomY - 12.dp.toPx()).coerceAtMost(size.height - 24.dp.toPx())
         drawWoodenPedestal(
             centerX = size.width / 2f,
             topY = pedestalTopY,
-            width = (spriteSizePx * 1.1f).coerceAtLeast(96f),
+            width = (spriteSizePx * 1.28f).coerceAtLeast(124f),
             unit = 3.5.dp.toPx(),
         )
     }
@@ -184,15 +184,31 @@ fun CozyPreviewBackdrop(modifier: Modifier = Modifier) {
 private fun DrawScope.drawCozyStageBackdrop() {
     drawRect(
         brush = Brush.verticalGradient(
-            colors = listOf(StardewColors.SkyTop, StardewColors.SkyBottom),
+            colors = listOf(CozyColors.SkyTop, CozyColors.SkyBottom),
         ),
     )
-    val p = (size.width / 40f).coerceAtLeast(4f)
-    val cloud = StardewColors.CloudWhite.copy(alpha = 0.72f)
-    drawRect(cloud, Offset(size.width * 0.12f + p, size.height * 0.14f), Size(p * 4f, p))
-    drawRect(cloud, Offset(size.width * 0.12f, size.height * 0.14f + p), Size(p * 6f, p * 1.3f))
-    drawRect(cloud, Offset(size.width * 0.70f + p, size.height * 0.20f), Size(p * 3.5f, p))
-    drawRect(cloud, Offset(size.width * 0.70f, size.height * 0.20f + p), Size(p * 5.2f, p * 1.2f))
+    val p = (size.width / 44f).coerceAtLeast(4f)
+
+    // Soft distant pixel clouds
+    val cloudBack = CozyColors.CloudBack.copy(alpha = 0.85f)
+    drawRect(cloudBack, Offset(size.width * 0.44f + p, size.height * 0.12f), Size(p * 5f, p))
+    drawRect(cloudBack, Offset(size.width * 0.44f, size.height * 0.12f + p), Size(p * 7.2f, p * 1.1f))
+
+    // Foreground fluffy pixel clouds
+    val cloud = CozyColors.CloudFront.copy(alpha = 0.90f)
+    drawRect(cloud, Offset(size.width * 0.08f + p, size.height * 0.18f), Size(p * 4.5f, p))
+    drawRect(cloud, Offset(size.width * 0.08f, size.height * 0.18f + p), Size(p * 6.8f, p * 1.4f))
+
+    drawRect(cloud, Offset(size.width * 0.72f + p, size.height * 0.24f), Size(p * 3.8f, p))
+    drawRect(cloud, Offset(size.width * 0.72f, size.height * 0.24f + p), Size(p * 5.8f, p * 1.3f))
+
+    // Gentle sunlit horizon grass band at bottom
+    val horizonH = (size.height * 0.18f).coerceAtLeast(24.dp.toPx())
+    drawRect(
+        color = CozyColors.GrassTop.copy(alpha = 0.35f),
+        topLeft = Offset(0f, size.height - horizonH),
+        size = Size(size.width, horizonH),
+    )
 }
 
 private fun DrawScope.drawWoodenPedestal(
@@ -201,37 +217,48 @@ private fun DrawScope.drawWoodenPedestal(
     width: Float,
     unit: Float,
 ) {
-    val u = (unit * 0.85f).coerceIn(3f, 7f)
+    val u = (unit * 0.85f).coerceIn(3f, 6.5f)
     val left = centerX - width / 2f
 
-    // Ground shadow
+    // Soft ground shadow under character
     drawRect(
-        color = Color(0x443B1E0E),
-        topLeft = Offset(left + u * 2f, topY - u * 0.3f),
-        size = Size((width - u * 4f).coerceAtLeast(u * 2f), u * 1.1f),
+        color = Color(0x303E2723),
+        topLeft = Offset(left + u * 2.5f, topY - u * 0.35f),
+        size = Size((width - u * 5f).coerceAtLeast(u * 2f), u * 1.0f),
     )
-    // Outer dark wood outline
+    // Grass tuft trim along top edge of wooden platform
     drawRect(
-        color = StardewColors.WoodBorderOuter,
-        topLeft = Offset(left - u * 0.5f, topY),
-        size = Size(width + u, u * 3.8f),
+        color = CozyColors.GrassMid,
+        topLeft = Offset(left - u * 0.3f, topY - u * 0.15f),
+        size = Size(width + u * 0.6f, u * 0.95f),
+    )
+    drawRect(
+        color = CozyColors.GrassTop,
+        topLeft = Offset(left + u * 0.6f, topY - u * 0.15f),
+        size = Size((width - u * 1.2f).coerceAtLeast(u), u * 0.45f),
+    )
+    // Outer warm wood outline
+    drawRect(
+        color = CozyColors.WoodDark,
+        topLeft = Offset(left - u * 0.5f, topY + u * 0.65f),
+        size = Size(width + u, u * 3.4f),
     )
     // Top warm highlight plank
     drawRect(
-        color = StardewColors.WoodHighlight,
-        topLeft = Offset(left, topY + u * 0.5f),
-        size = Size(width, u * 1.1f),
+        color = CozyColors.WoodTop,
+        topLeft = Offset(left, topY + u * 1.05f),
+        size = Size(width, u * 1.0f),
     )
-    // Mid wood face
+    // Mid wood plank
     drawRect(
-        color = StardewColors.WoodPlaque,
-        topLeft = Offset(left + u * 0.4f, topY + u * 1.6f),
-        size = Size((width - u * 0.8f).coerceAtLeast(u), u * 1.1f),
+        color = CozyColors.WoodMid,
+        topLeft = Offset(left + u * 0.4f, topY + u * 2.05f),
+        size = Size((width - u * 0.8f).coerceAtLeast(u), u * 0.95f),
     )
     // Bottom shadow edge
     drawRect(
-        color = StardewColors.WoodShadow,
-        topLeft = Offset(left + u * 0.8f, topY + u * 2.7f),
-        size = Size((width - u * 1.6f).coerceAtLeast(u), u * 0.7f),
+        color = CozyColors.BorderDeep,
+        topLeft = Offset(left + u * 0.9f, topY + u * 3.0f),
+        size = Size((width - u * 1.8f).coerceAtLeast(u), u * 0.6f),
     )
 }

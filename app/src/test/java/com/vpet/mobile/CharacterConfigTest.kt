@@ -12,6 +12,7 @@ import com.vpet.mobile.model.HairStyle
 import com.vpet.mobile.model.HatStyle
 import com.vpet.mobile.model.LayerSlot
 import com.vpet.mobile.model.ModularCharacterConfig
+import com.vpet.mobile.model.PetNote
 import com.vpet.mobile.model.PropStyle
 import com.vpet.mobile.model.ShopCatalog
 import com.vpet.mobile.model.ShoeStyle
@@ -120,6 +121,43 @@ class CharacterConfigTest {
         assertEquals("chibi/09_props/panic_sweat_resist", cfg.atlasLayerSpecs(AnimType.RESIST_DISMISS).last().entryKey)
         assertEquals("chibi/09_props/door_lonely_dismiss", cfg.atlasLayerSpecs(AnimType.DISMISS_LONELY).last().entryKey)
         assertEquals("chibi/09_props/door_happy_dismiss", cfg.atlasLayerSpecs(AnimType.DISMISS_HAPPY).last().entryKey)
+    }
+
+    @Test
+    fun petNotesJsonRoundTripAndTruncationSafeDefaults() {
+        val longText = "A".repeat(200)
+        val notes = listOf(
+            PetNote(
+                id = "n1",
+                content = longText,
+                remindAtMillis = 1_700_000_000_000L,
+                isUrgent = true,
+                isCompleted = false,
+                createdAtMillis = 1_699_999_000_000L,
+            ),
+            PetNote(
+                id = "n2",
+                content = "Drink water",
+                remindAtMillis = null,
+                isUrgent = false,
+                isCompleted = true,
+                createdAtMillis = 1_699_999_500_000L,
+            ),
+        )
+        val encoded = PetNote.listToJsonString(notes)
+        val decoded = PetNote.listFromJsonString(encoded)
+        assertEquals(2, decoded.size)
+        assertEquals("n1", decoded[0].id)
+        assertEquals(PetNote.MAX_CONTENT_LENGTH, decoded[0].content.length)
+        assertEquals(1_700_000_000_000L, decoded[0].remindAtMillis)
+        assertTrue(decoded[0].isUrgent)
+        assertFalse(decoded[0].isCompleted)
+        assertEquals("n2", decoded[1].id)
+        assertEquals("Drink water", decoded[1].content)
+        assertEquals(null, decoded[1].remindAtMillis)
+        assertTrue(decoded[1].isCompleted)
+        assertTrue(PetNote.listFromJsonString(null).isEmpty())
+        assertTrue(PetNote.listFromJsonString("invalid-json").isEmpty())
     }
 
     @Test

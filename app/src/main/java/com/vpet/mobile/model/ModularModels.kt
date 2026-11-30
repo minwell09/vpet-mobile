@@ -346,6 +346,7 @@ data class AtlasThumbnail(
     val y: Int,
     val frameWidth: Int = 48,
     val frameHeight: Int = 48,
+    val croppedBitmap: ImageBitmap? = null,
 )
 
 data class ModularRenderBundle(
