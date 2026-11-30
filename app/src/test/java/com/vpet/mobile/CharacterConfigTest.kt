@@ -257,7 +257,7 @@ class CharacterConfigTest {
             }
             val vnPropsJson = packJson(ModularCharacterConfig.VN_PROPS_ATLAS_PACK)
             for (item in ShopCatalog.allConsumables) {
-                val animKey = "${body.key}/09_props/${item.id}_${item.animType.key}"
+                val animKey = "${body.propBodyKey}/09_props/${item.id}_${item.animType.key}"
                 assertTrue("Missing VN prop key '$animKey'", vnPropsJson.contains("\"$animKey\":"))
                 assertTrue("Missing VN thumb key '${item.thumbEntryKey}'", vnPropsJson.contains("\"${item.thumbEntryKey}\":"))
             }
