@@ -123,7 +123,7 @@ enum class AnimType(
     HAPPY("happy", "Happy", 8),
     SAD("sad", "Sad", 5),
     TALK("talk", "Talk", 8),
-    WALK("walk", "Walk", 8),
+    WALK("walk", "Walk", 10),
     JUMP("jump", "Jump", 10),
     CLIMB("climb", "Climb", 8),
     DRAGGED("dragged", "Dragged", 10),
@@ -162,6 +162,8 @@ enum class PropStyle(
     PANIC_SWEAT("panic_sweat", "Panic Sweat", AnimType.RESIST_DISMISS, propAnimSuffix = "resist"),
     DOOR_LONELY("door_lonely", "Lonely Door", AnimType.DISMISS_LONELY, exactPropName = "door_lonely_dismiss"),
     DOOR_HAPPY("door_happy", "Happy Door", AnimType.DISMISS_HAPPY, exactPropName = "door_happy_dismiss"),
+    SPEECH_SPARK("speech_spark", "Speech Spark", AnimType.TALK),
+    DUST_STEP("dust_step", "Dust Step", AnimType.WALK),
 }
 
 enum class LayerSlot(val folder: String) {
@@ -220,6 +222,8 @@ data class ModularCharacterConfig(
             AnimType.RESIST_DISMISS -> PropStyle.PANIC_SWEAT
             AnimType.DISMISS_LONELY -> PropStyle.DOOR_LONELY
             AnimType.DISMISS_HAPPY -> PropStyle.DOOR_HAPPY
+            AnimType.TALK -> PropStyle.SPEECH_SPARK
+            AnimType.WALK -> PropStyle.DUST_STEP
             else -> PropStyle.NONE
         }
     }
@@ -227,15 +231,16 @@ data class ModularCharacterConfig(
     /**
      * Ordered 9-layer Texture Atlas lookup specs from bottom (`01_body`) to top (`09_props`):
      * - 12 base animations route to `base_{chibi|standard|tall}`.
-     * - 5 lifestyle animations (`work`, `eat`, `chill`, `watch_movie`, `heal`) route to `lifestyle_{chibi|standard|tall}`.
+     * - Lifestyle animations route to `lifestyle_{chibi|standard|tall}`.
      * - Special VN outfits/hats route their specific layer to `vn_outfits_{chibi|standard|tall}`.
-     * - Layer 9 (`09_props`) routes to `vn_props_48` when [customVnPropId] is provided,
-     *   or `props_all` for built-in lifestyle props.
+     * - Layer 9 (`09_props`) routes to `vn_blankets_48` for `sleep`/`wakeup` when [equippedBlanketId]
+     *   is provided, `vn_props_48` for consumables, or `props_all` for built-in props.
      */
     fun atlasLayerSpecs(
         anim: AnimType,
         propOverride: PropStyle? = null,
         customVnPropId: String? = null,
+        equippedBlanketId: String? = null,
     ): List<AtlasLayerSpec> {
         val bodyKey = bodyType.key
         val charPack = if (anim.isLifestyle) "lifestyle_$bodyKey" else "base_$bodyKey"
@@ -260,7 +265,9 @@ data class ModularCharacterConfig(
             if (hatStyle != HatStyle.NONE) {
                 add(AtlasLayerSpec(LayerSlot.HATS, hatsPack, "08_hats/${hatStyle.key}_$a"))
             }
-            if (!customVnPropId.isNullOrBlank() && (anim == AnimType.EAT || anim == AnimType.HEAL)) {
+            if (!equippedBlanketId.isNullOrBlank() && (anim == AnimType.SLEEP || anim == AnimType.WAKEUP)) {
+                add(AtlasLayerSpec(LayerSlot.PROPS, VN_BLANKETS_ATLAS_PACK, "${equippedBlanketId}_$a"))
+            } else if (!customVnPropId.isNullOrBlank() && (anim == AnimType.EAT || anim == AnimType.HEAL)) {
                 add(AtlasLayerSpec(LayerSlot.PROPS, VN_PROPS_ATLAS_PACK, "$bodyKey/09_props/${customVnPropId}_$a"))
             } else if (activeProp != PropStyle.NONE) {
                 val propEntry = activeProp.exactPropName
@@ -288,6 +295,7 @@ data class ModularCharacterConfig(
     companion object {
         const val PROPS_ATLAS_PACK = "props_all"
         const val VN_PROPS_ATLAS_PACK = "vn_props_48"
+        const val VN_BLANKETS_ATLAS_PACK = "vn_blankets_48"
 
         fun fromJsonString(raw: String?): ModularCharacterConfig {
             if (raw.isNullOrBlank()) return ModularCharacterConfig()

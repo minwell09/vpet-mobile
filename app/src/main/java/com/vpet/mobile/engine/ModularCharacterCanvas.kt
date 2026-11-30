@@ -135,6 +135,22 @@ fun ModularCharacterCanvas(
                 ) {
                     continue
                 }
+                // Speech spark renders on expressive talk frames 1, 3, 5
+                if (activeAnim == AnimType.TALK &&
+                    layer.slot == LayerSlot.PROPS &&
+                    layer.entryKey.contains("speech_spark") &&
+                    currentFrame !in setOf(1, 3, 5)
+                ) {
+                    continue
+                }
+                // Dust step renders on walk push-off frames 1, 5
+                if (activeAnim == AnimType.WALK &&
+                    layer.slot == LayerSlot.PROPS &&
+                    layer.entryKey.contains("dust_step") &&
+                    currentFrame !in setOf(1, 5)
+                ) {
+                    continue
+                }
                 val frameIdx = currentFrame.coerceIn(0, layer.frameCount - 1)
                 val srcX = layer.rect.x + frameIdx * layer.frameWidth
                 val srcY = layer.rect.y

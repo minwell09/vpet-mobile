@@ -44,6 +44,10 @@ class CharacterConfigTest {
         assertEquals(16, ShopCatalog.medicineItems.size)
         assertEquals(48, ShopCatalog.allConsumables.size)
         assertEquals(16, ShopCatalog.outfitsAndHats.size)
+        assertEquals(8, ShopCatalog.blankets.size)
+        assertEquals(GameSaveData.DEFAULT_BLANKET_ID, save.equippedBlanketId)
+        assertTrue(save.isBlanketOwned(GameSaveData.DEFAULT_BLANKET_ID))
+        assertFalse(save.isBlanketOwned("blanket_puffy_con_cong"))
     }
 
     @Test
@@ -59,6 +63,8 @@ class CharacterConfigTest {
         assertEquals(12, AnimType.RESIST_DISMISS.defaultFps)
         assertEquals(6, AnimType.DISMISS_LONELY.defaultFps)
         assertEquals(6, AnimType.DISMISS_HAPPY.defaultFps)
+        assertEquals(8, AnimType.TALK.defaultFps)
+        assertEquals(10, AnimType.WALK.defaultFps)
         assertTrue(AnimType.READ_BOOK.isLifestyle)
         assertTrue(AnimType.STUDY.isLifestyle)
         assertTrue(AnimType.RESIST_DISMISS.isLifestyle)
@@ -121,6 +127,16 @@ class CharacterConfigTest {
         assertEquals("chibi/09_props/panic_sweat_resist", cfg.atlasLayerSpecs(AnimType.RESIST_DISMISS).last().entryKey)
         assertEquals("chibi/09_props/door_lonely_dismiss", cfg.atlasLayerSpecs(AnimType.DISMISS_LONELY).last().entryKey)
         assertEquals("chibi/09_props/door_happy_dismiss", cfg.atlasLayerSpecs(AnimType.DISMISS_HAPPY).last().entryKey)
+        assertEquals("chibi/09_props/speech_spark_talk", cfg.atlasLayerSpecs(AnimType.TALK).last().entryKey)
+        assertEquals("chibi/09_props/dust_step_walk", cfg.atlasLayerSpecs(AnimType.WALK).last().entryKey)
+
+        val sleepWithBlanket = cfg.atlasLayerSpecs(AnimType.SLEEP, equippedBlanketId = "blanket_puffy_con_cong").last()
+        assertEquals(ModularCharacterConfig.VN_BLANKETS_ATLAS_PACK, sleepWithBlanket.packName)
+        assertEquals("blanket_puffy_con_cong_sleep", sleepWithBlanket.entryKey)
+
+        val wakeupWithBlanket = cfg.atlasLayerSpecs(AnimType.WAKEUP, equippedBlanketId = "blanket_thin_cotton").last()
+        assertEquals(ModularCharacterConfig.VN_BLANKETS_ATLAS_PACK, wakeupWithBlanket.packName)
+        assertEquals("blanket_thin_cotton_wakeup", wakeupWithBlanket.entryKey)
     }
 
     @Test
@@ -207,6 +223,13 @@ class CharacterConfigTest {
                 assertTrue("Missing VN prop key '$animKey'", vnPropsJson.contains("\"$animKey\":"))
                 assertTrue("Missing VN thumb key '${item.thumbEntryKey}'", vnPropsJson.contains("\"${item.thumbEntryKey}\":"))
             }
+        }
+
+        val blanketsJson = packJson(ModularCharacterConfig.VN_BLANKETS_ATLAS_PACK)
+        for (blanket in ShopCatalog.blankets) {
+            assertTrue("Missing blanket sleep key '${blanket.id}_sleep'", blanketsJson.contains("\"${blanket.id}_sleep\":"))
+            assertTrue("Missing blanket wakeup key '${blanket.id}_wakeup'", blanketsJson.contains("\"${blanket.id}_wakeup\":"))
+            assertTrue("Missing blanket icon key '${blanket.thumbEntryKey}'", blanketsJson.contains("\"${blanket.thumbEntryKey}\":"))
         }
     }
 }

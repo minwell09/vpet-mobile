@@ -60,6 +60,7 @@ import com.vpet.mobile.model.ModularRenderBundle
 import com.vpet.mobile.model.PetActivity
 import com.vpet.mobile.model.PetNote
 import com.vpet.mobile.model.PropStyle
+import com.vpet.mobile.model.ShopBlanketItem
 import com.vpet.mobile.model.ShopCatalog
 import com.vpet.mobile.model.ShopConsumableItem
 import com.vpet.mobile.model.ShopOutfitItem
@@ -955,7 +956,9 @@ class FloatingPetService : Service() {
                         onEquipHair = ::equipFloatingHair,
                         onEquipHat = ::equipFloatingHat,
                         onEquipGlass = ::equipFloatingGlass,
+                        onEquipBlanket = ::equipFloatingBlanket,
                         onBuyOutfit = ::buyFloatingOutfit,
+                        onBuyBlanket = ::buyFloatingBlanket,
                         onBuyConsumable = ::buyFloatingConsumable,
                         onUseConsumable = ::useFloatingConsumable,
                         onAddNote = ::addFloatingNote,
@@ -1142,10 +1145,10 @@ class FloatingPetService : Service() {
         if (curAnim == AnimType.SLEEP || pendingSleepAfterYawn) {
             pendingSleepAfterYawn = false
             pendingTalkAfterWakeup = true
-            loadAnim(AnimType.WAKEUP, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
+            loadAnim(AnimType.WAKEUP, oneShot = true, flipHorizontal = false, propOverride = null)
         } else {
             pendingTalkAfterWakeup = false
-            loadAnim(AnimType.TALK, oneShot = false, flipHorizontal = false, propOverride = PropStyle.NONE)
+            loadAnim(AnimType.TALK, oneShot = false, flipHorizontal = false, propOverride = null)
         }
         showSpeechBubble(note)
     }
@@ -1282,7 +1285,7 @@ class FloatingPetService : Service() {
 
             PetActivity.CHAT_CHEER -> {
                 val chosen = if (Random.nextBoolean()) AnimType.TALK else AnimType.HAPPY
-                loadAnim(chosen, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
+                loadAnim(chosen, oneShot = true, flipHorizontal = false, propOverride = null)
             }
 
             PetActivity.WORK -> startTimedActivity(AnimType.WORK, PropStyle.DESK_LAPTOP, WORK_DURATION_MS)
@@ -1328,6 +1331,38 @@ class FloatingPetService : Service() {
         petState.update { it.copy(config = updated) }
         serviceScope.launch { prefsStore.saveConfig(updated) }
         showPanelFeedback("Glasses: ${glass.label}")
+        loadAnim(AnimType.HAPPY, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
+    }
+
+    private fun equipFloatingBlanket(item: ShopBlanketItem) {
+        val save = petState.value.saveData
+        if (!save.isBlanketOwned(item.id)) return
+        val updatedSave = save.copy(equippedBlanketId = item.id)
+        petState.update { it.copy(saveData = updatedSave) }
+        serviceScope.launch { prefsStore.saveGameSave(updatedSave) }
+        showPanelFeedback("Blanket: ${item.name}")
+        loadAnim(AnimType.HAPPY, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
+    }
+
+    private fun buyFloatingBlanket(item: ShopBlanketItem) {
+        val save = petState.value.saveData
+        if (save.isBlanketOwned(item.id)) {
+            equipFloatingBlanket(item)
+            return
+        }
+        if (save.coins < item.price) {
+            showPanelFeedback("Need ${item.price} Coins!")
+            loadAnim(AnimType.SAD, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
+            return
+        }
+        val updatedSave = save.copy(
+            coins = save.coins - item.price,
+            ownedBlanketIds = save.ownedBlanketIds + item.id,
+            equippedBlanketId = item.id,
+        )
+        petState.update { it.copy(saveData = updatedSave) }
+        serviceScope.launch { prefsStore.saveGameSave(updatedSave) }
+        showPanelFeedback("Bought ${item.name}! -${item.price} Coins")
         loadAnim(AnimType.HAPPY, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
     }
 
@@ -1424,6 +1459,9 @@ class FloatingPetService : Service() {
         val requests = buildList {
             for (outfit in ShopCatalog.outfitsAndHats) {
                 add(vnOutfitPack to outfit.previewEntryKey())
+            }
+            for (blanket in ShopCatalog.blankets) {
+                add(ModularCharacterConfig.VN_BLANKETS_ATLAS_PACK to blanket.thumbEntryKey)
             }
             for (item in ShopCatalog.allConsumables) {
                 add(ModularCharacterConfig.VN_PROPS_ATLAS_PACK to item.thumbEntryKey)
@@ -1530,8 +1568,9 @@ class FloatingPetService : Service() {
     ) {
         animLoadJob?.cancel()
         val cfg = petState.value.config
+        val blanketId = petState.value.saveData.equippedBlanketId
         animLoadJob = serviceScope.launch {
-            val bundle = spriteRepo.loadModularBundle(cfg, anim, propOverride, customVnPropId)
+            val bundle = spriteRepo.loadModularBundle(cfg, anim, propOverride, customVnPropId, blanketId)
                 ?: spriteRepo.loadModularBundle(cfg, AnimType.IDLE, PropStyle.NONE)
             petState.update { cur ->
                 cur.copy(
@@ -1556,11 +1595,25 @@ class FloatingPetService : Service() {
         loadAnim(AnimType.YAWN, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
     }
 
+    private fun getSafeScreenBounds(params: WindowManager.LayoutParams): Pair<ClosedFloatingPointRange<Float>, ClosedFloatingPointRange<Float>> {
+        val dm = resources.displayMetrics
+        val statusResId = resources.getIdentifier("status_bar_height", "dimen", "android")
+        val statusBarPx = if (statusResId > 0) resources.getDimensionPixelSize(statusResId) else (28 * dm.density).roundToInt()
+        val navResId = resources.getIdentifier("navigation_bar_height", "dimen", "android")
+        val navBarPx = if (navResId > 0) resources.getDimensionPixelSize(navResId) else (48 * dm.density).roundToInt()
+
+        val maxX = (dm.widthPixels - params.width).coerceAtLeast(0).toFloat()
+        val minY = statusBarPx.toFloat().coerceAtMost((dm.heightPixels - params.height).coerceAtLeast(0).toFloat())
+        val maxY = (dm.heightPixels - navBarPx - params.height).coerceAtLeast(minY.roundToInt()).toFloat()
+        return (0f..maxX) to (minY..maxY)
+    }
+
     private fun startAutonomousBehaviorLoop() {
         autonomousJob?.cancel()
         autonomousJob = serviceScope.launch {
             while (true) {
-                delay(Random.nextLong(4200L, 5600L))
+                // Organic 4–8s idle/pause cycle between autonomous roaming actions
+                delay(Random.nextLong(4_000L, 8_000L))
                 if (isDismissing || isDragging || !powerManager.isInteractive || actionBarView != null || miniPanelView != null || speechBubbleView != null) continue
 
                 val cur = petState.value
@@ -1583,18 +1636,21 @@ class FloatingPetService : Service() {
 
                 if (cur.activeAnim == AnimType.IDLE && !cur.isOneShot) {
                     val roll = Random.nextFloat()
+                    val lowEnergy = cur.saveData.stats.energy < 40
                     when {
-                        (hour in 11..13 || hour in 18..20) && roll < 0.35f -> {
+                        lowEnergy && roll < 0.25f -> loadAnim(AnimType.YAWN, oneShot = true, propOverride = PropStyle.NONE)
+
+                        (hour in 11..13 || hour in 18..20) && roll < 0.22f -> {
                             val prop = if (Random.nextBoolean()) PropStyle.FOOD_BURGER else PropStyle.DRINK_BOBA
                             startTimedActivity(AnimType.EAT, prop, EAT_DURATION_MS)
                         }
 
-                        (hour in 9..11 || hour in 14..17) && roll < 0.35f -> {
+                        (hour in 9..11 || hour in 14..17) && roll < 0.22f -> {
                             val prop = if (Random.nextFloat() < 0.7f) PropStyle.DESK_LAPTOP else PropStyle.DESK_BOOK
                             startTimedActivity(AnimType.WORK, prop, WORK_DURATION_MS)
                         }
 
-                        isEvening && roll < 0.35f -> {
+                        isEvening && roll < 0.22f -> {
                             if (Random.nextBoolean()) {
                                 startTimedActivity(AnimType.CHILL, PropStyle.PC_GAMING, CHILL_DURATION_MS)
                             } else {
@@ -1602,8 +1658,9 @@ class FloatingPetService : Service() {
                             }
                         }
 
-                        roll < 0.55f -> startAutonomousWalk()
-                        roll < 0.65f -> loadAnim(AnimType.YAWN, oneShot = true, propOverride = PropStyle.NONE)
+                        roll < 0.66f -> startAutonomous2DRoam()
+                        roll < 0.78f -> startPlayfulHop()
+                        roll < 0.86f -> loadAnim(AnimType.YAWN, oneShot = true, propOverride = PropStyle.NONE)
                         else -> loadAnim(AnimType.BLINK, oneShot = true, propOverride = PropStyle.NONE)
                     }
                 }
@@ -1611,41 +1668,181 @@ class FloatingPetService : Service() {
         }
     }
 
-    private fun startAutonomousWalk() {
+    /**
+     * 2D Diagonal & Free-Plane Roaming (`walk` 10 FPS + `dust_step` on push-off frames):
+     * Moves smoothly toward a random 2D waypoint `(targetX, targetY)` within safe screen bounds
+     * at `~1.3 dp` per tick (`3–6 seconds`), with a 35% chance to latch onto left/right edges
+     * for vertical climbing (`climb` 8 FPS).
+     */
+    private fun startAutonomous2DRoam() {
         val params = overlayParams ?: return
         val dm = resources.displayMetrics
-        val maxX = (dm.widthPixels - params.width).coerceAtLeast(0)
-        if (maxX <= 16) return
+        val (xBounds, yBounds) = getSafeScreenBounds(params)
+        val maxX = xBounds.endInclusive
+        val minY = yBounds.start
+        val maxY = yBounds.endInclusive
+        if (maxX <= 16f && (maxY - minY) <= 16f) return
 
-        val direction = when {
-            params.x < maxX * 0.18f -> 1
-            params.x > maxX * 0.82f -> -1
-            else -> if (Random.nextBoolean()) 1 else -1
+        val startX = params.x.toFloat().coerceIn(0f, maxX)
+        val startY = params.y.toFloat().coerceIn(minY, maxY)
+        val edgeThresholdPx = 8f * dm.density
+
+        // If already near left/right border, 35% chance to immediately climb vertically
+        val nearLeft = startX <= edgeThresholdPx
+        val nearRight = startX >= maxX - edgeThresholdPx
+        if ((nearLeft || nearRight) && Random.nextFloat() < 0.35f) {
+            startVerticalEdgeClimb(onRightEdge = nearRight)
+            return
         }
-        val walkLeft = direction < 0
-        val stepPx = (2.4f * dm.density).coerceAtLeast(2f)
-        val totalTicks = Random.nextInt(55, 95)
+
+        val targetX = Random.nextFloat() * maxX
+        val targetY = minY + Random.nextFloat() * (maxY - minY).coerceAtLeast(1f)
+        val dx = targetX - startX
+        val dy = targetY - startY
+        val dist = hypot(dx.toDouble(), dy.toDouble()).toFloat().coerceAtLeast(1f)
+        val speedPerTickPx = (1.3f * dm.density).coerceAtLeast(1.5f)
+        val vx = (dx / dist) * speedPerTickPx
+        val vy = (dy / dist) * speedPerTickPx
+        val walkLeft = vx < 0f
+
+        val maxTicks = Random.nextInt(90, 180) // ~3–6 seconds at 33ms/tick
 
         walkJob?.cancel()
-        loadAnim(AnimType.WALK, oneShot = false, flipHorizontal = walkLeft, propOverride = PropStyle.NONE)
+        loadAnim(AnimType.WALK, oneShot = false, flipHorizontal = walkLeft, propOverride = null)
 
         walkJob = serviceScope.launch {
-            var floatX = params.x.toFloat()
-            for (tick in 0 until totalTicks) {
-                if (isDismissing || isDragging || !powerManager.isInteractive || actionBarView != null || miniPanelView != null || speechBubbleView != null) return@launch
+            var floatX = startX
+            var floatY = startY
+            for (tick in 0 until maxTicks) {
+                if (isDismissing || isDragging || !powerManager.isInteractive || actionBarView != null || miniPanelView != null || speechBubbleView != null) {
+                    return@launch
+                }
                 if (SystemClock.elapsedRealtime() - lastInteractionMs >= AUTO_SLEEP_AFTER_MS) {
                     triggerYawnThenSleep()
                     return@launch
                 }
-                floatX = (floatX + direction * stepPx).coerceIn(0f, maxX.toFloat())
+
+                floatX = (floatX + vx).coerceIn(0f, maxX)
+                floatY = (floatY + vy).coerceIn(minY, maxY)
                 params.x = floatX.roundToInt()
+                params.y = floatY.roundToInt()
                 updateOverlayLayoutSafe()
-                if ((direction < 0 && params.x <= 0) || (direction > 0 && params.x >= maxX)) {
+
+                // Check if reached waypoint
+                val remDist = hypot((targetX - floatX).toDouble(), (targetY - floatY).toDouble()).toFloat()
+                if (remDist <= speedPerTickPx * 1.5f) break
+
+                // Check if touched left/right screen edge -> 35% chance to climb vertically
+                val hitLeft = floatX <= edgeThresholdPx && vx < 0f
+                val hitRight = floatX >= maxX - edgeThresholdPx && vx > 0f
+                if (hitLeft || hitRight) {
+                    if (Random.nextFloat() < 0.35f) {
+                        startVerticalEdgeClimb(onRightEdge = hitRight)
+                        return@launch
+                    }
                     break
                 }
                 delay(33L)
             }
-            if (!isDragging && petState.value.activeAnim == AnimType.WALK) {
+            if (!isDragging && !isDismissing && petState.value.activeAnim == AnimType.WALK) {
+                loadAnim(AnimType.IDLE, oneShot = false, propOverride = PropStyle.NONE)
+            }
+        }
+    }
+
+    /**
+     * Vertical Edge Climbing (`climb` 8 FPS): latches onto left or right screen border,
+     * climbs up or down along the edge, then playfully hops back onto the main screen area.
+     */
+    private fun startVerticalEdgeClimb(onRightEdge: Boolean) {
+        val params = overlayParams ?: return
+        val dm = resources.displayMetrics
+        val (xBounds, yBounds) = getSafeScreenBounds(params)
+        val maxX = xBounds.endInclusive
+        val minY = yBounds.start
+        val maxY = yBounds.endInclusive
+
+        val climbDir = when {
+            params.y <= minY + 40f * dm.density -> 1
+            params.y >= maxY - 40f * dm.density -> -1
+            else -> if (Random.nextBoolean()) -1 else 1
+        }
+        val climbStepPx = (1.1f * dm.density).coerceAtLeast(1.2f)
+        val climbTicks = Random.nextInt(75, 135) // ~2.5–4.5 seconds
+
+        walkJob?.cancel()
+        params.x = if (onRightEdge) maxX.roundToInt() else 0
+        updateOverlayLayoutSafe()
+        loadAnim(AnimType.CLIMB, oneShot = false, flipHorizontal = !onRightEdge, propOverride = PropStyle.NONE)
+
+        walkJob = serviceScope.launch {
+            var floatY = params.y.toFloat().coerceIn(minY, maxY)
+            for (tick in 0 until climbTicks) {
+                if (isDismissing || isDragging || !powerManager.isInteractive || actionBarView != null || miniPanelView != null || speechBubbleView != null) {
+                    return@launch
+                }
+                floatY = (floatY + climbDir * climbStepPx).coerceIn(minY, maxY)
+                params.y = floatY.roundToInt()
+                updateOverlayLayoutSafe()
+                if ((climbDir < 0 && floatY <= minY) || (climbDir > 0 && floatY >= maxY)) break
+                delay(33L)
+            }
+            if (!isDragging && !isDismissing && petState.value.activeAnim == AnimType.CLIMB) {
+                val hopTargetX = if (onRightEdge) {
+                    (maxX * Random.nextFloat().coerceIn(0.45f, 0.75f))
+                } else {
+                    (maxX * Random.nextFloat().coerceIn(0.25f, 0.55f))
+                }
+                startPlayfulHop(forcedTargetX = hopTargetX, forcedTargetY = floatY)
+            }
+        }
+    }
+
+    /**
+     * Playful Parabolic Arc Hop (`jump` 10 FPS) when changing direction, moving between upper
+     * and lower screen zones, or hopping back off a screen edge.
+     */
+    private fun startPlayfulHop(
+        forcedTargetX: Float? = null,
+        forcedTargetY: Float? = null,
+    ) {
+        val params = overlayParams ?: return
+        val dm = resources.displayMetrics
+        val (xBounds, yBounds) = getSafeScreenBounds(params)
+        val maxX = xBounds.endInclusive
+        val minY = yBounds.start
+        val maxY = yBounds.endInclusive
+
+        val startX = params.x.toFloat().coerceIn(0f, maxX)
+        val startY = params.y.toFloat().coerceIn(minY, maxY)
+        val targetX = (forcedTargetX ?: (startX + Random.nextFloat() * 140f * dm.density - 70f * dm.density))
+            .coerceIn(0f, maxX)
+        val targetY = (forcedTargetY ?: (minY + Random.nextFloat() * (maxY - minY).coerceAtLeast(1f)))
+            .coerceIn(minY, maxY)
+
+        walkJob?.cancel()
+        loadAnim(
+            anim = AnimType.JUMP,
+            oneShot = false,
+            flipHorizontal = targetX < startX,
+            propOverride = PropStyle.NONE,
+        )
+
+        walkJob = serviceScope.launch {
+            val steps = 28 // ~560ms smooth hop
+            val arcLiftPx = 46f * dm.density
+            for (step in 1..steps) {
+                if (isDismissing || isDragging || !powerManager.isInteractive || actionBarView != null || miniPanelView != null || speechBubbleView != null) {
+                    return@launch
+                }
+                val t = step.toFloat() / steps.toFloat()
+                val arc = sin(t * Math.PI).toFloat() * arcLiftPx
+                params.x = (startX + (targetX - startX) * t).roundToInt().coerceIn(0, maxX.roundToInt())
+                params.y = (startY + (targetY - startY) * t - arc).roundToInt().coerceIn(minY.roundToInt(), maxY.roundToInt())
+                updateOverlayLayoutSafe()
+                delay(20L)
+            }
+            if (!isDragging && !isDismissing && petState.value.activeAnim == AnimType.JUMP) {
                 loadAnim(AnimType.IDLE, oneShot = false, propOverride = PropStyle.NONE)
             }
         }
@@ -1674,10 +1871,10 @@ class FloatingPetService : Service() {
                         } else if (cur.isOneShot && !isDragging && !isDismissing) {
                             if (pendingTalkAfterWakeup && cur.activeAnim == AnimType.WAKEUP) {
                                 pendingTalkAfterWakeup = false
-                                loadAnim(AnimType.TALK, oneShot = false, flipHorizontal = false, propOverride = PropStyle.NONE)
+                                loadAnim(AnimType.TALK, oneShot = false, flipHorizontal = false, propOverride = null)
                             } else if (pendingSleepAfterYawn && cur.activeAnim == AnimType.YAWN) {
                                 pendingSleepAfterYawn = false
-                                loadAnim(AnimType.SLEEP, oneShot = false, flipHorizontal = false, propOverride = PropStyle.NONE)
+                                loadAnim(AnimType.SLEEP, oneShot = false, flipHorizontal = false, propOverride = null)
                             } else {
                                 loadAnim(AnimType.IDLE, oneShot = false, propOverride = PropStyle.NONE)
                             }

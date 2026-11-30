@@ -20,6 +20,7 @@ import com.vpet.mobile.model.MainSectionTab
 import com.vpet.mobile.model.ModularCharacterConfig
 import com.vpet.mobile.model.ModularRenderBundle
 import com.vpet.mobile.model.PetActivity
+import com.vpet.mobile.model.ShopBlanketItem
 import com.vpet.mobile.model.ShopCatalog
 import com.vpet.mobile.model.ShopConsumableItem
 import com.vpet.mobile.model.ShopOutfitItem
@@ -190,6 +191,32 @@ class CharacterViewModel(application: Application) : AndroidViewModel(applicatio
             prefsStore.saveGameSave(updatedSave)
             prefsStore.saveConfig(updatedConfig)
         }
+        showFeedback("Purchased ${item.name}! -${item.price} Coins")
+        loadAnim(AnimType.HAPPY, oneShot = true, badge = "★")
+    }
+
+    fun purchaseBlanket(item: ShopBlanketItem) {
+        val currentSave = _uiState.value.saveData
+        if (currentSave.isBlanketOwned(item.id)) {
+            val updatedSave = currentSave.copy(equippedBlanketId = item.id)
+            _uiState.update { it.copy(saveData = updatedSave) }
+            viewModelScope.launch { prefsStore.saveGameSave(updatedSave) }
+            showFeedback("Equipped ${item.name}!")
+            loadAnim(AnimType.HAPPY, oneShot = true, badge = "★")
+            return
+        }
+        if (currentSave.coins < item.price) {
+            showFeedback("Not enough Coins! Need ${item.price} Coins.")
+            loadAnim(AnimType.SAD, oneShot = true, badge = "...")
+            return
+        }
+        val updatedSave = currentSave.copy(
+            coins = currentSave.coins - item.price,
+            ownedBlanketIds = currentSave.ownedBlanketIds + item.id,
+            equippedBlanketId = item.id,
+        )
+        _uiState.update { it.copy(saveData = updatedSave) }
+        viewModelScope.launch { prefsStore.saveGameSave(updatedSave) }
         showFeedback("Purchased ${item.name}! -${item.price} Coins")
         loadAnim(AnimType.HAPPY, oneShot = true, badge = "★")
     }
@@ -400,11 +427,13 @@ class CharacterViewModel(application: Application) : AndroidViewModel(applicatio
     ) {
         loadJob?.cancel()
         val cfg = _uiState.value.config
+        val blanketId = _uiState.value.saveData.equippedBlanketId
         loadJob = viewModelScope.launch {
             val bundle = spriteRepo.loadModularBundle(
                 config = cfg,
                 anim = anim,
                 customVnPropId = customVnPropId,
+                equippedBlanketId = blanketId,
             ) ?: spriteRepo.loadModularBundle(cfg, AnimType.IDLE)
             _uiState.update { cur ->
                 cur.copy(
@@ -448,6 +477,7 @@ class CharacterViewModel(application: Application) : AndroidViewModel(applicatio
 
             MainSectionTab.SHOP -> when (state.selectedShopTab) {
                 ShopSubTab.OUTFITS -> ShopCatalog.outfitsAndHats.map { vnOutfitPack to it.previewEntryKey() }
+                ShopSubTab.BLANKETS -> ShopCatalog.blankets.map { ModularCharacterConfig.VN_BLANKETS_ATLAS_PACK to it.thumbEntryKey }
                 ShopSubTab.FOOD -> ShopCatalog.foodItems.map { ModularCharacterConfig.VN_PROPS_ATLAS_PACK to it.thumbEntryKey }
                 ShopSubTab.DRINKS -> ShopCatalog.drinkItems.map { ModularCharacterConfig.VN_PROPS_ATLAS_PACK to it.thumbEntryKey }
                 ShopSubTab.MEDICINE -> ShopCatalog.medicineItems.map { ModularCharacterConfig.VN_PROPS_ATLAS_PACK to it.thumbEntryKey }

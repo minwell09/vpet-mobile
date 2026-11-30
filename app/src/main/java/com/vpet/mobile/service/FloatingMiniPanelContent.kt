@@ -60,6 +60,7 @@ import com.vpet.mobile.model.HatStyle
 import com.vpet.mobile.model.ModularCharacterConfig
 import com.vpet.mobile.model.PetActivity
 import com.vpet.mobile.model.PetNote
+import com.vpet.mobile.model.ShopBlanketItem
 import com.vpet.mobile.model.ShopCatalog
 import com.vpet.mobile.model.ShopConsumableItem
 import com.vpet.mobile.model.ShopOutfitItem
@@ -164,7 +165,9 @@ fun FloatingMiniPanelContent(
     onEquipHair: (HairStyle) -> Unit,
     onEquipHat: (HatStyle) -> Unit,
     onEquipGlass: (GlassStyle) -> Unit,
+    onEquipBlanket: (ShopBlanketItem) -> Unit,
     onBuyOutfit: (ShopOutfitItem) -> Unit,
+    onBuyBlanket: (ShopBlanketItem) -> Unit,
     onBuyConsumable: (ShopConsumableItem) -> Unit,
     onUseConsumable: (ShopConsumableItem) -> Unit,
     onAddNote: (content: String, remindDelayMinutes: Int?, isUrgent: Boolean) -> Unit,
@@ -319,6 +322,7 @@ fun FloatingMiniPanelContent(
                                 onEquipHair = onEquipHair,
                                 onEquipHat = onEquipHat,
                                 onEquipGlass = onEquipGlass,
+                                onEquipBlanket = onEquipBlanket,
                             )
                         }
 
@@ -334,6 +338,7 @@ fun FloatingMiniPanelContent(
                                 shopFilter = shopFilter,
                                 onFilterSelected = { shopFilter = it },
                                 onBuyOutfit = onBuyOutfit,
+                                onBuyBlanket = onBuyBlanket,
                                 onBuyConsumable = onBuyConsumable,
                             )
                         }
@@ -374,6 +379,7 @@ private fun MiniStatsBody(
     onEquipHair: (HairStyle) -> Unit,
     onEquipHat: (HatStyle) -> Unit,
     onEquipGlass: (GlassStyle) -> Unit,
+    onEquipBlanket: (ShopBlanketItem) -> Unit,
 ) {
     val stats = saveData.stats
     val isPoorCondition = stats.mood < 50 || stats.hunger < 40 || stats.health < 40
@@ -475,6 +481,17 @@ private fun MiniStatsBody(
         selectedItem = config.glassStyle,
         itemLabel = { it.label },
         onSelect = onEquipGlass,
+    )
+
+    val ownedBlankets = ShopCatalog.blankets.filter { saveData.isBlanketOwned(it.id) }
+    val equippedBlanket = ownedBlankets.firstOrNull { it.id == saveData.equippedBlanketId }
+        ?: ownedBlankets.first()
+    WardrobeCarouselRow(
+        categoryLabel = "Blankets",
+        items = ownedBlankets,
+        selectedItem = equippedBlanket,
+        itemLabel = { it.name },
+        onSelect = onEquipBlanket,
     )
 }
 
@@ -725,16 +742,20 @@ private fun MiniShopBody(
     shopFilter: ShopSubTab,
     onFilterSelected: (ShopSubTab) -> Unit,
     onBuyOutfit: (ShopOutfitItem) -> Unit,
+    onBuyBlanket: (ShopBlanketItem) -> Unit,
     onBuyConsumable: (ShopConsumableItem) -> Unit,
 ) {
     val shortLabels = mapOf(
         ShopSubTab.OUTFITS to "Outfits",
+        ShopSubTab.BLANKETS to "Blankets",
         ShopSubTab.FOOD to "Food",
         ShopSubTab.DRINKS to "Drinks",
         ShopSubTab.MEDICINE to "Med",
     )
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         ShopSubTab.entries.forEach { tab ->
@@ -742,8 +763,7 @@ private fun MiniShopBody(
                 label = shortLabels[tab] ?: tab.label,
                 selected = tab == shopFilter,
                 onClick = { onFilterSelected(tab) },
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
             )
         }
     }
@@ -767,6 +787,45 @@ private fun MiniShopBody(
                             pillContainerColor = if (owned) CozyColors.StatHealthBg else CozyColors.GoldCoinBg,
                             pillTextColor = if (owned) CozyColors.SageGreenDark else CozyColors.TextPrimary,
                             onClick = { onBuyOutfit(item) },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    if (row.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+
+        ShopSubTab.BLANKETS -> {
+            ShopCatalog.blankets.chunked(2).forEach { row ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    row.forEach { item ->
+                        val owned = saveData.isBlanketOwned(item.id)
+                        val equipped = saveData.equippedBlanketId == item.id
+                        val thumbKey = "${ModularCharacterConfig.VN_BLANKETS_ATLAS_PACK}:${item.thumbEntryKey}"
+                        CozyItemCard(
+                            label = item.name,
+                            selected = equipped,
+                            thumbnail = thumbnails[thumbKey],
+                            swatchColor = Color(item.swatchColor),
+                            pillText = when {
+                                equipped -> "Equipped"
+                                owned -> "Owned"
+                                else -> "🪙 ${item.price}"
+                            },
+                            pillContainerColor = when {
+                                equipped -> CozyColors.Terracotta
+                                owned -> CozyColors.StatHealthBg
+                                else -> CozyColors.GoldCoinBg
+                            },
+                            pillTextColor = when {
+                                equipped -> CozyColors.TextOnAccent
+                                owned -> CozyColors.SageGreenDark
+                                else -> CozyColors.TextPrimary
+                            },
+                            onClick = { onBuyBlanket(item) },
                             modifier = Modifier.weight(1f),
                         )
                     }

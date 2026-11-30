@@ -21,9 +21,26 @@ enum class WardrobeSubTab(val label: String) {
 
 enum class ShopSubTab(val label: String) {
     OUTFITS("Outfits & Hats"),
+    BLANKETS("Blankets"),
     FOOD("Food"),
     DRINKS("Drinks"),
     MEDICINE("Medicine"),
+}
+
+enum class BlanketType(val label: String) {
+    THIN("Thin Blanket"),
+    PUFFY("Puffy Duvet"),
+}
+
+data class ShopBlanketItem(
+    val id: String,
+    val name: String,
+    val type: BlanketType,
+    val price: Int,
+    val swatchColor: Long,
+) {
+    val thumbEntryKey: String
+        get() = "icon_$id"
 }
 
 enum class ConsumableCategory(val label: String) {
@@ -51,6 +68,8 @@ data class GameSaveData(
     val stats: PetStats = PetStats(),
     val unlockedIds: Set<String> = emptySet(),
     val inventory: Map<String, Int> = emptyMap(),
+    val equippedBlanketId: String = DEFAULT_BLANKET_ID,
+    val ownedBlanketIds: Set<String> = setOf(DEFAULT_BLANKET_ID),
 ) {
     fun isTopUnlocked(style: TopStyle): Boolean =
         !style.isVnOutfit || unlockedIds.contains(outfitUnlockId(style.key))
@@ -60,6 +79,9 @@ data class GameSaveData(
 
     fun isHatUnlocked(style: HatStyle): Boolean =
         !style.isVnOutfit || unlockedIds.contains(hatUnlockId(style.key))
+
+    fun isBlanketOwned(blanketId: String): Boolean =
+        blanketId == DEFAULT_BLANKET_ID || ownedBlanketIds.contains(blanketId)
 
     fun quantityOf(consumableId: String): Int = inventory[consumableId] ?: 0
 
@@ -75,10 +97,13 @@ data class GameSaveData(
             if (v > 0) invObj.put(k, v)
         }
         put("inventory", invObj)
+        put("equippedBlanketId", equippedBlanketId)
+        put("ownedBlanketIds", JSONArray((ownedBlanketIds + DEFAULT_BLANKET_ID).sorted()))
     }.toString()
 
     companion object {
         const val DEFAULT_STARTING_COINS = 500
+        const val DEFAULT_BLANKET_ID = "blanket_thin_cotton"
 
         fun outfitUnlockId(key: String): String = "outfit:$key"
         fun hatUnlockId(key: String): String = "hat:$key"
@@ -105,6 +130,20 @@ data class GameSaveData(
                         if (qty > 0) inv[k] = qty
                     }
                 }
+                val ownedBlankets = mutableSetOf(DEFAULT_BLANKET_ID)
+                val blanketsArr = obj.optJSONArray("ownedBlanketIds")
+                if (blanketsArr != null) {
+                    for (i in 0 until blanketsArr.length()) {
+                        val id = blanketsArr.optString(i)
+                        if (id.isNotBlank()) ownedBlankets.add(id)
+                    }
+                }
+                val rawEquipped = obj.optString("equippedBlanketId", DEFAULT_BLANKET_ID)
+                val equippedBlanket = if (rawEquipped.isNotBlank() && ownedBlankets.contains(rawEquipped)) {
+                    rawEquipped
+                } else {
+                    DEFAULT_BLANKET_ID
+                }
                 GameSaveData(
                     coins = obj.optInt("coins", DEFAULT_STARTING_COINS).coerceAtLeast(0),
                     stats = PetStats(
@@ -115,6 +154,8 @@ data class GameSaveData(
                     ).clamped(),
                     unlockedIds = unlocked,
                     inventory = inv,
+                    equippedBlanketId = equippedBlanket,
+                    ownedBlanketIds = ownedBlankets,
                 )
             } catch (_: Exception) {
                 GameSaveData()
@@ -463,6 +504,20 @@ object ShopCatalog {
         ShopConsumableItem("med_tui_chuom_nong", "Hot Water Bottle", ConsumableCategory.MEDICINE, 35, healthDelta = 24, energyDelta = 16, moodDelta = 6),
         ShopConsumableItem("med_vi_thuoc_cam", "Cold Relief Pack", ConsumableCategory.MEDICINE, 45, healthDelta = 36, energyDelta = 14),
     )
+
+    val blankets: List<ShopBlanketItem> = listOf(
+        // 4 Thin Blankets
+        ShopBlanketItem("blanket_thin_cotton", "Cotton Striped Blanket", BlanketType.THIN, 0, 0xFFE8DDD0L),
+        ShopBlanketItem("blanket_thin_linen", "Linen Cream Blanket", BlanketType.THIN, 120, 0xFFF5EFE6L),
+        ShopBlanketItem("blanket_thin_bamboo", "Mint Bamboo Blanket", BlanketType.THIN, 140, 0xFFA7F3D0L),
+        ShopBlanketItem("blanket_thin_lotus", "Hue Lotus Silk Blanket", BlanketType.THIN, 160, 0xFFFBCFE8L),
+        // 4 Puffy Duvets
+        ShopBlanketItem("blanket_puffy_white", "Fluffy White Duvet", BlanketType.PUFFY, 200, 0xFFF1F5F9L),
+        ShopBlanketItem("blanket_puffy_con_cong", "Traditional Peacock Duvet", BlanketType.PUFFY, 250, 0xFF0D9488L),
+        ShopBlanketItem("blanket_puffy_plaid", "Warm Plaid Duvet", BlanketType.PUFFY, 220, 0xFFDC2626L),
+        ShopBlanketItem("blanket_puffy_bear", "Cozy Bear Duvet", BlanketType.PUFFY, 240, 0xFFB45309L),
+    )
+    val blanketsById: Map<String, ShopBlanketItem> = blankets.associateBy { it.id }
 
     val allConsumables: List<ShopConsumableItem> = foodItems + drinkItems + medicineItems
     val consumablesById: Map<String, ShopConsumableItem> = allConsumables.associateBy { it.id }

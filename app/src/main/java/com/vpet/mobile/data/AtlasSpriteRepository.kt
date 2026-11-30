@@ -71,6 +71,7 @@ class AtlasSpriteRepository(private val appContext: Context) {
         anim: AnimType,
         propOverride: PropStyle? = null,
         customVnPropId: String? = null,
+        equippedBlanketId: String? = null,
     ): ModularRenderBundle? = withContext(Dispatchers.IO) {
         if (cachedManifest == null) {
             getManifest()?.let { m ->
@@ -78,7 +79,7 @@ class AtlasSpriteRepository(private val appContext: Context) {
             }
         }
 
-        val specs = config.atlasLayerSpecs(anim, propOverride, customVnPropId)
+        val specs = config.atlasLayerSpecs(anim, propOverride, customVnPropId, equippedBlanketId)
         val drawables = ArrayList<AtlasLayerDrawable>(specs.size)
 
         for (spec in specs) {
@@ -244,17 +245,25 @@ class AtlasSpriteRepository(private val appContext: Context) {
     private fun parseAtlasMapJson(raw: String): Map<String, AtlasFrameRect> {
         return try {
             val root = JSONObject(raw)
-            val result = HashMap<String, AtlasFrameRect>(root.length())
-            val keys = root.keys()
+            val framesRoot = root.optJSONObject("frames") ?: root
+            val result = HashMap<String, AtlasFrameRect>(framesRoot.length())
+            val keys = framesRoot.keys()
             while (keys.hasNext()) {
                 val key = keys.next()
-                val obj = root.optJSONObject(key) ?: continue
+                val obj = framesRoot.optJSONObject(key) ?: continue
+                val w = obj.optInt("w", 48)
+                val h = obj.optInt("h", 48).coerceAtLeast(1)
+                val computedFrames = if (obj.has("frames")) {
+                    obj.optInt("frames", 1).coerceAtLeast(1)
+                } else {
+                    (w / h).coerceAtLeast(1)
+                }
                 result[key] = AtlasFrameRect(
                     x = obj.optInt("x"),
                     y = obj.optInt("y"),
-                    w = obj.optInt("w", 48),
-                    h = obj.optInt("h", 48),
-                    frames = obj.optInt("frames", 1).coerceAtLeast(1),
+                    w = w,
+                    h = h,
+                    frames = computedFrames,
                 )
             }
             result

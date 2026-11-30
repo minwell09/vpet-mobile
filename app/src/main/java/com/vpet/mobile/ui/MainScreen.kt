@@ -763,6 +763,39 @@ private fun ShopSection(
                     }
                 }
 
+                ShopSubTab.BLANKETS -> {
+                    CozySectionHeader("Blankets & Puffy Duvets (8 Styles)")
+                    GridRows(items = ShopCatalog.blankets, columns = 2) { item ->
+                        val owned = save.isBlanketOwned(item.id)
+                        val equipped = save.equippedBlanketId == item.id
+                        val thumbKey = "${ModularCharacterConfig.VN_BLANKETS_ATLAS_PACK}:${item.thumbEntryKey}"
+                        CozyItemCard(
+                            label = item.name,
+                            selected = equipped,
+                            thumbnail = state.thumbnails[thumbKey],
+                            swatchColor = Color(item.swatchColor),
+                            pillText = when {
+                                equipped -> "Equipped"
+                                owned -> "Owned"
+                                else -> "🪙 ${item.price}"
+                            },
+                            pillContainerColor = when {
+                                equipped -> CozyColors.Terracotta
+                                owned -> CozyColors.StatHealthBg
+                                else -> CozyColors.GoldCoinBg
+                            },
+                            pillTextColor = when {
+                                equipped -> CozyColors.TextOnAccent
+                                owned -> CozyColors.SageGreenDark
+                                else -> CozyColors.TextPrimary
+                            },
+                            badgeText = item.type.label,
+                            badgeColor = CozyColors.BorderDeep,
+                            onClick = { vm.purchaseBlanket(item) },
+                        )
+                    }
+                }
+
                 ShopSubTab.FOOD -> {
                     CozySectionHeader("Vietnamese Food (16 Dishes)")
                     ConsumableShopGrid(
