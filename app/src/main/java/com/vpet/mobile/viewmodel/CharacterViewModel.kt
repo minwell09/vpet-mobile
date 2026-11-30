@@ -9,7 +9,9 @@ import com.vpet.mobile.model.AnimType
 import com.vpet.mobile.model.AtlasThumbnail
 import com.vpet.mobile.model.BodyType
 import com.vpet.mobile.model.BottomStyle
+import com.vpet.mobile.model.EyeColor
 import com.vpet.mobile.model.FaceType
+import com.vpet.mobile.model.FacialDetail
 import com.vpet.mobile.model.GameSaveData
 import com.vpet.mobile.model.Gender
 import com.vpet.mobile.model.GlassStyle
@@ -41,8 +43,9 @@ import kotlin.random.Random
 data class CharacterUiState(
     val config: ModularCharacterConfig = ModularCharacterConfig(),
     val saveData: GameSaveData = GameSaveData(),
+    val availableBodyTypes: Set<BodyType> = BodyType.entries.toSet(),
     val selectedSection: MainSectionTab = MainSectionTab.WARDROBE,
-    val selectedWardrobeTab: WardrobeSubTab = WardrobeSubTab.HAIR,
+    val selectedWardrobeTab: WardrobeSubTab = WardrobeSubTab.BODY,
     val selectedShopTab: ShopSubTab = ShopSubTab.OUTFITS,
     val activeAnim: AnimType = AnimType.IDLE,
     val isOneShot: Boolean = false,
@@ -71,9 +74,21 @@ class CharacterViewModel(application: Application) : AndroidViewModel(applicatio
 
     init {
         viewModelScope.launch {
+            val availableBodies = spriteRepo.getAvailableBodyTypes()
             val savedConfig = prefsStore.loadConfig()
+            val safeConfig = if (availableBodies.contains(savedConfig.bodyType)) {
+                savedConfig
+            } else {
+                savedConfig.copy(bodyType = availableBodies.firstOrNull() ?: BodyType.STANDARD)
+            }
             val savedGame = prefsStore.loadGameSave()
-            _uiState.update { it.copy(config = savedConfig, saveData = savedGame) }
+            _uiState.update {
+                it.copy(
+                    config = safeConfig,
+                    saveData = savedGame,
+                    availableBodyTypes = availableBodies,
+                )
+            }
             loadAnim(AnimType.IDLE, oneShot = false, badge = null)
             preloadCurrentTabThumbnails()
             startAmbientBlinkLoop()
@@ -115,10 +130,18 @@ class CharacterViewModel(application: Application) : AndroidViewModel(applicatio
         preloadCurrentTabThumbnails()
     }
 
-    fun updateBodyType(bodyType: BodyType) = applyEquipmentChange { it.copy(bodyType = bodyType) }
+    fun updateBodyType(bodyType: BodyType) {
+        if (!_uiState.value.availableBodyTypes.contains(bodyType)) {
+            showFeedback("${bodyType.label} pack not uploaded yet")
+            return
+        }
+        applyEquipmentChange { it.copy(bodyType = bodyType) }
+    }
     fun updateGender(gender: Gender) = applyEquipmentChange { it.copy(gender = gender) }
     fun updateSkinTone(skinTone: SkinTone) = applyEquipmentChange { it.copy(skinTone = skinTone) }
     fun updateFaceType(faceType: FaceType) = applyEquipmentChange { it.copy(faceType = faceType) }
+    fun updateEyeColor(eyeColor: EyeColor) = applyEquipmentChange { it.copy(eyeColor = eyeColor) }
+    fun updateFacialDetail(detail: FacialDetail) = applyEquipmentChange { it.copy(facialDetail = detail) }
     fun updateHairStyle(hairStyle: HairStyle) = applyEquipmentChange { it.copy(hairStyle = hairStyle) }
     fun updateHairColor(hairColor: HairColor) = applyEquipmentChange { it.copy(hairColor = hairColor) }
     fun updateShoeStyle(shoeStyle: ShoeStyle) = applyEquipmentChange { it.copy(shoeStyle = shoeStyle) }
@@ -279,11 +302,11 @@ class CharacterViewModel(application: Application) : AndroidViewModel(applicatio
 
             else -> {
                 val badge = when (activity) {
-                    PetActivity.WORK -> "+50🪙"
-                    PetActivity.STUDY -> "+30🪙"
-                    PetActivity.READ_BOOK -> "📖"
-                    PetActivity.PC_GAMING -> "🎮"
-                    PetActivity.WATCH_MOVIE -> "🍿"
+                    PetActivity.WORK -> "+50"
+                    PetActivity.STUDY -> "+30"
+                    PetActivity.READ_BOOK -> "READ"
+                    PetActivity.PC_GAMING -> "PLAY"
+                    PetActivity.WATCH_MOVIE -> "FILM"
                     else -> null
                 }
                 showFeedback("${activity.title}: ${activity.subtitle}")
@@ -457,9 +480,15 @@ class CharacterViewModel(application: Application) : AndroidViewModel(applicatio
 
         val requests: List<Pair<String, String>> = when (state.selectedSection) {
             MainSectionTab.WARDROBE -> when (state.selectedWardrobeTab) {
-                WardrobeSubTab.HAIR -> HairStyle.entries.map { basePack to "06_hair/${it.key}_${cfg.hairColor.key}_idle" }
-                WardrobeSubTab.FACE -> FaceType.entries.map { basePack to "02_face/${it.key}_${cfg.skinTone.key}_idle" } +
-                    SkinTone.entries.map { basePack to "01_body/${cfg.gender.key}_${it.key}_idle" }
+                WardrobeSubTab.BODY -> SkinTone.entries.map {
+                    basePack to "01_body/${cfg.gender.key}_${it.spriteToneKey}_idle"
+                }
+                WardrobeSubTab.FACE -> FaceType.entries.map {
+                    basePack to "02_face/${it.key}_${cfg.skinTone.spriteToneKey}_idle"
+                }
+                WardrobeSubTab.HAIR -> HairStyle.entries.map {
+                    basePack to "06_hair/${it.key}_${cfg.hairColor.spriteColorKey}_idle"
+                }
                 WardrobeSubTab.TOPS -> TopStyle.entries.map {
                     (if (it.isVnOutfit) vnOutfitPack else basePack) to "05_tops/${it.key}_idle"
                 }

@@ -122,7 +122,8 @@ fun CozyPillChip(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    leadingEmoji: String? = null,
+    enabled: Boolean = true,
+    leadingIconName: String? = null,
     selectedContainerColor: Color = CozyColors.Terracotta,
     selectedContentColor: Color = CozyColors.TextOnAccent,
     unselectedContainerColor: Color = CozyColors.IvorySurface,
@@ -130,35 +131,50 @@ fun CozyPillChip(
     borderColor: Color = if (selected) selectedContainerColor else CozyColors.BorderSoft,
     contentPadding: PaddingValues = PaddingValues(horizontal = 10.dp, vertical = 5.dp),
 ) {
+    val effectiveContainer = when {
+        !enabled -> CozyColors.CreamSoft.copy(alpha = 0.6f)
+        selected -> selectedContainerColor
+        else -> unselectedContainerColor
+    }
+    val effectiveContent = when {
+        !enabled -> CozyColors.TextMuted.copy(alpha = 0.6f)
+        selected -> selectedContentColor
+        else -> unselectedContentColor
+    }
     Surface(
         onClick = onClick,
+        enabled = enabled,
         modifier = modifier,
         shape = RoundedCornerShape(50),
-        color = if (selected) selectedContainerColor else unselectedContainerColor,
-        border = BorderStroke(1.dp, borderColor),
-        shadowElevation = if (selected) 2.dp else 0.dp,
+        color = effectiveContainer,
+        border = BorderStroke(1.dp, if (enabled) borderColor else CozyColors.BorderSoft.copy(alpha = 0.5f)),
+        shadowElevation = if (selected && enabled) 2.dp else 0.dp,
     ) {
         Row(
             modifier = Modifier.padding(contentPadding),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
         ) {
-            if (!leadingEmoji.isNullOrBlank()) {
-                Text(
-                    text = leadingEmoji,
-                    fontSize = 11.sp,
-                    maxLines = 1,
+            if (!leadingIconName.isNullOrBlank()) {
+                PixelIcon(
+                    name = leadingIconName,
+                    modifier = Modifier.size(13.dp),
+                    fallbackTint = effectiveContent,
                 )
-                Spacer(Modifier.width(3.dp))
+                if (label.isNotEmpty()) {
+                    Spacer(Modifier.width(4.dp))
+                }
             }
-            Text(
-                text = label,
-                fontSize = 12.sp,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
-                color = if (selected) selectedContentColor else unselectedContentColor,
-                maxLines = 1,
-                softWrap = false,
-            )
+            if (label.isNotEmpty()) {
+                Text(
+                    text = label,
+                    fontSize = 11.5.sp,
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+                    color = effectiveContent,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
         }
     }
 }
@@ -177,6 +193,7 @@ fun CozyItemCard(
     thumbnail: AtlasThumbnail? = null,
     swatchColor: Color? = null,
     pillText: String? = null,
+    pillIconName: String? = null,
     pillContainerColor: Color = CozyColors.GoldCoinBg,
     pillTextColor: Color = CozyColors.TextPrimary,
     badgeText: String? = null,
@@ -243,8 +260,9 @@ fun CozyItemCard(
                     }
                     else -> {
                         Text(
-                            text = if (locked) "🔒" else "∅",
-                            fontSize = 18.sp,
+                            text = if (locked) "LOCK" else "--",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
                             color = CozyColors.TextMuted,
                         )
                     }
@@ -267,13 +285,21 @@ fun CozyItemCard(
             )
 
             if (pillText != null) {
-                Box(
-                    contentAlignment = Alignment.Center,
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(3.dp),
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
                         .background(pillContainerColor)
                         .padding(horizontal = 8.dp, vertical = 2.dp),
                 ) {
+                    if (!pillIconName.isNullOrBlank()) {
+                        PixelIcon(
+                            name = pillIconName,
+                            modifier = Modifier.size(11.dp),
+                            fallbackTint = pillTextColor,
+                        )
+                    }
                     Text(
                         text = pillText,
                         fontSize = 10.5.sp,

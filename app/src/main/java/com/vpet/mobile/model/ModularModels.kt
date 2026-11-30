@@ -3,27 +3,66 @@ package com.vpet.mobile.model
 import androidx.compose.ui.graphics.ImageBitmap
 import org.json.JSONObject
 
-enum class BodyType(val key: String, val label: String, val shortLabel: String) {
-    CHIBI("chibi", "Chibi", "Chibi"),
-    STANDARD("standard", "Standard", "Std"),
-    TALL("tall", "Tall", "Tall"),
+enum class BodyType(
+    val key: String,
+    val label: String,
+    val shortLabel: String,
+    val propBodyKey: String,
+) {
+    TINY_CHIBI("tiny_chibi", "Tiny Chibi", "Mini", propBodyKey = "chibi"),
+    CHIBI("chibi", "Chibi", "Chibi", propBodyKey = "chibi"),
+    STANDARD("standard", "Standard", "Std", propBodyKey = "standard"),
+    TALL("tall", "Tall", "Tall", propBodyKey = "tall"),
+    ATHLETIC("athletic", "Athletic", "Fit", propBodyKey = "tall"),
+    CURVY_SOFT("curvy_soft", "Curvy Soft", "Soft", propBodyKey = "standard"),
 }
 
 enum class Gender(val key: String, val label: String, val symbol: String) {
-    FEMALE("female", "Female", "♀"),
-    MALE("male", "Male", "♂"),
+    FEMALE("female", "Female", "F"),
+    MALE("male", "Male", "M"),
 }
 
-enum class SkinTone(val key: String, val label: String, val swatchColor: Long) {
-    LIGHT("light", "Light", 0xFFFFE2D1L),
-    TAN("tan", "Tan", 0xFFB57C58L),
-    DARK("dark", "Dark", 0xFF634133L),
+enum class SkinTone(
+    val key: String,
+    val label: String,
+    val swatchColor: Long,
+    val spriteToneKey: String,
+) {
+    PORCELAIN("porcelain", "Porcelain", 0xFFFFF5EBL, spriteToneKey = "light"),
+    WARM_IVORY("warm_ivory", "Warm Ivory", 0xFFFFDFC4L, spriteToneKey = "light"),
+    NATURAL_FAIR("natural_fair", "Natural Fair", 0xFFF8D1B5L, spriteToneKey = "light"),
+    HONEY_TAN("honey_tan", "Honey Tan", 0xFFD99B66L, spriteToneKey = "tan"),
+    GOLDEN_OLIVE("golden_olive", "Golden Olive", 0xFFC69C6DL, spriteToneKey = "tan"),
+    DEEP_COCOA("deep_cocoa", "Deep Cocoa", 0xFF8D5524L, spriteToneKey = "dark"),
 }
 
-enum class FaceType(val key: String, val label: String) {
-    ROUND("round", "Round"),
-    SHARP("sharp", "Sharp"),
-    SOFT("soft", "Soft"),
+enum class FaceType(
+    val key: String,
+    val label: String,
+    val fallbackKey: String,
+) {
+    ROUND("round", "Round", fallbackKey = "round"),
+    SHARP("sharp", "Sharp", fallbackKey = "sharp"),
+    GENTLE("gentle", "Gentle", fallbackKey = "soft"),
+    CAT_EYE("cat_eye", "Cat Eye", fallbackKey = "sharp"),
+}
+
+enum class EyeColor(val key: String, val label: String, val swatchColor: Long) {
+    BROWN("brown", "Brown", 0xFF6B4226L),
+    BLACK("black", "Black", 0xFF1E293BL),
+    BLUE("blue", "Blue", 0xFF3B82F6L),
+    GREEN("green", "Green", 0xFF10B981L),
+    AMBER("amber", "Amber", 0xFFD97706L),
+    VIOLET("violet", "Violet", 0xFF8B5CF6L),
+}
+
+enum class FacialDetail(val key: String, val label: String) {
+    NONE("none", "None"),
+    ROSY_CHEEKS("rosy_cheeks", "Rosy Cheeks"),
+    FRECKLES("freckles", "Freckles"),
+    BEAUTY_MARK("beauty_mark", "Beauty Mark"),
+    NOSE_BANDAID("nose_bandaid", "Nose Bandaid"),
+    SLEEPY_EYES("sleepy_eyes", "Sleepy Eyes"),
 }
 
 enum class ShoeStyle(val key: String, val label: String) {
@@ -75,11 +114,24 @@ enum class HairStyle(val key: String, val label: String) {
     SPIKY("spiky", "Spiky"),
     PARTED("parted", "Parted"),
     WAVY("wavy", "Wavy"),
+    MESSY_BUN("messy_bun", "Messy Bun"),
+    WOLF_CUT("wolf_cut", "Wolf Cut"),
+    SIDE_BRAID("side_braid", "Side Braid"),
+    UNDERCUT("undercut", "Undercut"),
 }
 
-enum class HairColor(val key: String, val label: String, val swatchColor: Long) {
-    BROWN("brown", "Brown", 0xFF6B4226L),
-    BLACK("black", "Black", 0xFF232026L),
+enum class HairColor(
+    val key: String,
+    val label: String,
+    val swatchColor: Long,
+    val spriteColorKey: String,
+) {
+    BROWN("brown", "Brown", 0xFF7F4F24L, spriteColorKey = "brown"),
+    BLACK("black", "Black", 0xFF334155L, spriteColorKey = "black"),
+    ASH_GREY("ash_grey", "Ash Grey", 0xFF94A3B8L, spriteColorKey = "black"),
+    MILK_TEA("milk_tea", "Milk Tea", 0xFFD6B588L, spriteColorKey = "brown"),
+    CRIMSON("crimson", "Crimson", 0xFFDC2626L, spriteColorKey = "brown"),
+    SAKURA_PINK("sakura_pink", "Sakura Pink", 0xFFF472B6L, spriteColorKey = "brown"),
 }
 
 enum class GlassStyle(val key: String, val label: String) {
@@ -187,8 +239,10 @@ data class AtlasLayerSpec(
 data class ModularCharacterConfig(
     val bodyType: BodyType = BodyType.STANDARD,
     val gender: Gender = Gender.FEMALE,
-    val skinTone: SkinTone = SkinTone.LIGHT,
+    val skinTone: SkinTone = SkinTone.WARM_IVORY,
     val faceType: FaceType = FaceType.ROUND,
+    val eyeColor: EyeColor = EyeColor.BROWN,
+    val facialDetail: FacialDetail = FacialDetail.NONE,
     val shoeStyle: ShoeStyle = ShoeStyle.SNEAKERS,
     val bottomStyle: BottomStyle = BottomStyle.JEANS,
     val topStyle: TopStyle = TopStyle.SHIRT,
@@ -243,6 +297,9 @@ data class ModularCharacterConfig(
         equippedBlanketId: String? = null,
     ): List<AtlasLayerSpec> {
         val bodyKey = bodyType.key
+        val propBody = bodyType.propBodyKey
+        val skinKey = skinTone.spriteToneKey
+        val hairColorKey = hairColor.spriteColorKey
         val charPack = if (anim.isLifestyle) "lifestyle_$bodyKey" else "base_$bodyKey"
         val vnOutfitPack = "vn_outfits_$bodyKey"
         val a = anim.key
@@ -253,12 +310,12 @@ data class ModularCharacterConfig(
         val hatsPack = if (hatStyle.isVnOutfit) vnOutfitPack else charPack
 
         return buildList {
-            add(AtlasLayerSpec(LayerSlot.BODY, charPack, "01_body/${gender.key}_${skinTone.key}_$a"))
-            add(AtlasLayerSpec(LayerSlot.FACE, charPack, "02_face/${faceType.key}_${skinTone.key}_$a"))
+            add(AtlasLayerSpec(LayerSlot.BODY, charPack, "01_body/${gender.key}_${skinKey}_$a"))
+            add(AtlasLayerSpec(LayerSlot.FACE, charPack, "02_face/${faceType.key}_${skinKey}_$a"))
             add(AtlasLayerSpec(LayerSlot.SHOES, charPack, "03_shoes/${shoeStyle.key}_$a"))
             add(AtlasLayerSpec(LayerSlot.BOTTOMS, bottomsPack, "04_bottoms/${bottomStyle.key}_$a"))
             add(AtlasLayerSpec(LayerSlot.TOPS, topsPack, "05_tops/${topStyle.key}_$a"))
-            add(AtlasLayerSpec(LayerSlot.HAIR, charPack, "06_hair/${hairStyle.key}_${hairColor.key}_$a"))
+            add(AtlasLayerSpec(LayerSlot.HAIR, charPack, "06_hair/${hairStyle.key}_${hairColorKey}_$a"))
             if (glassStyle != GlassStyle.NONE) {
                 add(AtlasLayerSpec(LayerSlot.GLASSES, charPack, "07_glasses/${glassStyle.key}_$a"))
             }
@@ -268,11 +325,11 @@ data class ModularCharacterConfig(
             if (!equippedBlanketId.isNullOrBlank() && (anim == AnimType.SLEEP || anim == AnimType.WAKEUP)) {
                 add(AtlasLayerSpec(LayerSlot.PROPS, VN_BLANKETS_ATLAS_PACK, "${equippedBlanketId}_$a"))
             } else if (!customVnPropId.isNullOrBlank() && (anim == AnimType.EAT || anim == AnimType.HEAL)) {
-                add(AtlasLayerSpec(LayerSlot.PROPS, VN_PROPS_ATLAS_PACK, "$bodyKey/09_props/${customVnPropId}_$a"))
+                add(AtlasLayerSpec(LayerSlot.PROPS, VN_PROPS_ATLAS_PACK, "$propBody/09_props/${customVnPropId}_$a"))
             } else if (activeProp != PropStyle.NONE) {
                 val propEntry = activeProp.exactPropName
                     ?: "${activeProp.key}_${activeProp.propAnimSuffix ?: a}"
-                add(AtlasLayerSpec(LayerSlot.PROPS, PROPS_ATLAS_PACK, "$bodyKey/09_props/$propEntry"))
+                add(AtlasLayerSpec(LayerSlot.PROPS, PROPS_ATLAS_PACK, "$propBody/09_props/$propEntry"))
             }
         }
     }
@@ -282,6 +339,8 @@ data class ModularCharacterConfig(
         put("gender", gender.key)
         put("skinTone", skinTone.key)
         put("faceType", faceType.key)
+        put("eyeColor", eyeColor.key)
+        put("facialDetail", facialDetail.key)
         put("shoeStyle", shoeStyle.key)
         put("bottomStyle", bottomStyle.key)
         put("topStyle", topStyle.key)
@@ -301,11 +360,25 @@ data class ModularCharacterConfig(
             if (raw.isNullOrBlank()) return ModularCharacterConfig()
             return try {
                 val obj = JSONObject(raw)
+                val rawSkin = obj.optString("skinTone")
+                val resolvedSkin = when (rawSkin) {
+                    "light" -> SkinTone.WARM_IVORY
+                    "tan" -> SkinTone.HONEY_TAN
+                    "dark" -> SkinTone.DEEP_COCOA
+                    else -> SkinTone.entries.firstOrNull { it.key == rawSkin } ?: SkinTone.WARM_IVORY
+                }
+                val rawFace = obj.optString("faceType")
+                val resolvedFace = when (rawFace) {
+                    "soft" -> FaceType.GENTLE
+                    else -> FaceType.entries.firstOrNull { it.key == rawFace } ?: FaceType.ROUND
+                }
                 ModularCharacterConfig(
                     bodyType = BodyType.entries.firstOrNull { it.key == obj.optString("bodyType") } ?: BodyType.STANDARD,
                     gender = Gender.entries.firstOrNull { it.key == obj.optString("gender") } ?: Gender.FEMALE,
-                    skinTone = SkinTone.entries.firstOrNull { it.key == obj.optString("skinTone") } ?: SkinTone.LIGHT,
-                    faceType = FaceType.entries.firstOrNull { it.key == obj.optString("faceType") } ?: FaceType.ROUND,
+                    skinTone = resolvedSkin,
+                    faceType = resolvedFace,
+                    eyeColor = EyeColor.entries.firstOrNull { it.key == obj.optString("eyeColor") } ?: EyeColor.BROWN,
+                    facialDetail = FacialDetail.entries.firstOrNull { it.key == obj.optString("facialDetail") } ?: FacialDetail.NONE,
                     shoeStyle = ShoeStyle.entries.firstOrNull { it.key == obj.optString("shoeStyle") } ?: ShoeStyle.SNEAKERS,
                     bottomStyle = BottomStyle.entries.firstOrNull { it.key == obj.optString("bottomStyle") } ?: BottomStyle.JEANS,
                     topStyle = TopStyle.entries.firstOrNull { it.key == obj.optString("topStyle") } ?: TopStyle.SHIRT,

@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -69,17 +68,18 @@ import com.vpet.mobile.model.TopStyle
 import com.vpet.mobile.ui.components.CozyFloatingCard
 import com.vpet.mobile.ui.components.CozyItemCard
 import com.vpet.mobile.ui.components.CozyPillChip
+import com.vpet.mobile.ui.components.PixelIcon
 import com.vpet.mobile.ui.theme.CozyColors
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-enum class FloatingPanelTab(val label: String, val icon: String) {
-    STATS("Stats", "📊"),
-    PLAY("Play", "🎮"),
-    SHOP("Shop", "🛍"),
-    BAG("Bag", "🎒"),
-    NOTES("Notes", "📝"),
+enum class FloatingPanelTab(val label: String, val iconName: String) {
+    STATS("Stats", "ic_tab_stats"),
+    PLAY("Play", "ic_tab_play"),
+    SHOP("Shop", "ic_tab_shop"),
+    BAG("Bag", "ic_tab_bag"),
+    NOTES("Notes", "ic_tab_notes"),
 }
 
 private enum class ReminderPreset(val label: String, val delayMinutes: Int?) {
@@ -92,7 +92,7 @@ private enum class ReminderPreset(val label: String, val delayMinutes: Int?) {
 /**
  * Sleek Floating Action Pill Bar (Single Tap on Pet):
  * RoundedCornerShape(20.dp), soft cream #FFFDF7, subtle warm border #785A46, soft shadow,
- * 5 clean icon+label tabs (`Stats` | `Play` | `Shop` | `Bag` | `Notes`) with zero truncation.
+ * 5 clean custom PixelIcon + label tabs (`Stats` | `Play` | `Shop` | `Bag` | `Notes`).
  */
 @Composable
 fun FloatingActionPillBar(
@@ -119,17 +119,16 @@ fun FloatingActionPillBar(
             FloatingPanelTab.entries.forEach { tab ->
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(14.dp))
                         .clickable { onTabSelected(tab) }
                         .padding(vertical = 3.dp),
                 ) {
-                    Text(
-                        text = tab.icon,
-                        fontSize = 14.sp,
-                        maxLines = 1,
+                    PixelIcon(
+                        name = tab.iconName,
+                        modifier = Modifier.size(18.dp),
                     )
                     Text(
                         text = tab.label,
@@ -148,7 +147,7 @@ fun FloatingActionPillBar(
 /**
  * Compact Cozy Floating Card (`width = 276.dp`, `maxHeight = 320.dp`):
  * Double-bevel ivory surface, Coins badge, centered title, circular 28.dp close button,
- * 5 clean tabs (`Stats` | `Play` | `Shop` | `Bag` | `Notes`), and zero text truncation.
+ * 5 clean tabs (`Stats` | `Play` | `Shop` | `Bag` | `Notes`), 100% custom PixelIcons.
  */
 @Composable
 fun FloatingMiniPanelContent(
@@ -201,27 +200,39 @@ fun FloatingMiniPanelContent(
                         border = BorderStroke(1.dp, CozyColors.StatHunger.copy(alpha = 0.45f)),
                         modifier = Modifier.align(Alignment.CenterStart),
                     ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                        ) {
+                            PixelIcon(name = "ic_coin", modifier = Modifier.size(13.dp))
+                            Text(
+                                text = "${saveData.coins}",
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = CozyColors.TextPrimary,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        }
+                    }
+
+                    // Center: Subtle Title with PixelIcon
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier.align(Alignment.Center),
+                    ) {
+                        PixelIcon(name = activeTab.iconName, modifier = Modifier.size(15.dp))
                         Text(
-                            text = "🪙 ${saveData.coins}",
-                            fontSize = 11.5.sp,
-                            fontWeight = FontWeight.ExtraBold,
+                            text = activeTab.label,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
                             color = CozyColors.TextPrimary,
                             maxLines = 1,
                             softWrap = false,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                         )
                     }
-
-                    // Center: Subtle Title
-                    Text(
-                        text = "${activeTab.icon} ${activeTab.label}",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = CozyColors.TextPrimary,
-                        maxLines = 1,
-                        softWrap = false,
-                        modifier = Modifier.align(Alignment.Center),
-                    )
 
                     // Right: Circular 28.dp Close Button
                     Box(
@@ -234,16 +245,15 @@ fun FloatingMiniPanelContent(
                             .border(1.dp, CozyColors.Terracotta.copy(alpha = 0.5f), CircleShape)
                             .clickable(onClick = onClose),
                     ) {
-                        Text(
-                            text = "✕",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = CozyColors.Terracotta,
+                        PixelIcon(
+                            name = "ic_close_x",
+                            modifier = Modifier.size(13.dp),
+                            fallbackTint = CozyColors.Terracotta,
                         )
                     }
                 }
 
-                // 5 Compact Icon+Label Tabs: Stats | Play | Shop | Bag | Notes
+                // 5 Compact PixelIcon+Label Tabs: Stats | Play | Shop | Bag | Notes
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -256,6 +266,7 @@ fun FloatingMiniPanelContent(
                         val selected = tab == activeTab
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(1.dp),
                             modifier = Modifier
                                 .weight(1f)
                                 .clip(RoundedCornerShape(10.dp))
@@ -268,10 +279,10 @@ fun FloatingMiniPanelContent(
                                 }
                                 .padding(vertical = 4.dp),
                         ) {
-                            Text(
-                                text = tab.icon,
-                                fontSize = 11.sp,
-                                maxLines = 1,
+                            PixelIcon(
+                                name = tab.iconName,
+                                modifier = Modifier.size(15.dp),
+                                fallbackTint = if (selected) CozyColors.TextOnAccent else CozyColors.TextSecondary,
                             )
                             Text(
                                 text = tab.label,
@@ -411,30 +422,30 @@ private fun MiniStatsBody(
         }
     }
 
-    // 4 Distinct Rounded Progress Bars with Icons & 100/100 values
+    // 4 Distinct Rounded Progress Bars with Custom PixelIcons & 100/100 values
     CozyStatProgressRow(
-        icon = "🍔",
+        iconName = "ic_stat_hunger",
         label = "Hunger",
         value = stats.hunger,
         fillColor = CozyColors.StatHunger,
         trackColor = CozyColors.StatHungerBg,
     )
     CozyStatProgressRow(
-        icon = "⚡",
+        iconName = "ic_stat_energy",
         label = "Energy",
         value = stats.energy,
         fillColor = CozyColors.StatEnergy,
         trackColor = CozyColors.StatEnergyBg,
     )
     CozyStatProgressRow(
-        icon = "💖",
+        iconName = "ic_stat_mood",
         label = "Mood",
         value = stats.mood,
         fillColor = CozyColors.StatMood,
         trackColor = CozyColors.StatMoodBg,
     )
     CozyStatProgressRow(
-        icon = "❤️",
+        iconName = "ic_stat_health",
         label = "Health",
         value = stats.health,
         fillColor = CozyColors.StatHealth,
@@ -497,7 +508,7 @@ private fun MiniStatsBody(
 
 @Composable
 private fun CozyStatProgressRow(
-    icon: String,
+    iconName: String,
     label: String,
     value: Int,
     fillColor: Color,
@@ -520,7 +531,7 @@ private fun CozyStatProgressRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Text(text = icon, fontSize = 11.sp)
+                PixelIcon(name = iconName, modifier = Modifier.size(13.dp), fallbackTint = activeFill)
                 Text(
                     text = if (isLow) "$label !" else label,
                     fontSize = 11.5.sp,
@@ -596,74 +607,81 @@ private fun <T> WardrobeCarouselRow(
     }
 }
 
+private data class FloatingActivityBadge(
+    val text: String,
+    val iconName: String,
+    val bg: Color,
+    val fg: Color,
+)
+
 private data class FloatingActivityCardData(
     val activity: PetActivity,
-    val icon: String,
+    val iconName: String,
     val title: String,
-    val badges: List<Triple<String, Color, Color>>,
+    val badges: List<FloatingActivityBadge>,
 )
 
 private val FLOATING_ACTIVITY_CARDS = listOf(
     FloatingActivityCardData(
         activity = PetActivity.WORK,
-        icon = "💻",
+        iconName = "ic_act_work",
         title = "Work",
         badges = listOf(
-            Triple("+50 🪙", CozyColors.GoldCoinBg, Color(0xFFB45309)),
-            Triple("-15 ⚡", CozyColors.StatEnergyBg, Color(0xFF0369A1)),
+            FloatingActivityBadge("+50", "ic_coin", CozyColors.GoldCoinBg, Color(0xFFB45309)),
+            FloatingActivityBadge("-15", "ic_stat_energy", CozyColors.StatEnergyBg, Color(0xFF0369A1)),
         ),
     ),
     FloatingActivityCardData(
         activity = PetActivity.STUDY,
-        icon = "✏️",
+        iconName = "ic_act_study",
         title = "Study",
         badges = listOf(
-            Triple("+30 🪙", CozyColors.GoldCoinBg, Color(0xFFB45309)),
-            Triple("-10 ⚡", CozyColors.StatEnergyBg, Color(0xFF0369A1)),
+            FloatingActivityBadge("+30", "ic_coin", CozyColors.GoldCoinBg, Color(0xFFB45309)),
+            FloatingActivityBadge("-10", "ic_stat_energy", CozyColors.StatEnergyBg, Color(0xFF0369A1)),
         ),
     ),
     FloatingActivityCardData(
         activity = PetActivity.READ_BOOK,
-        icon = "📖",
+        iconName = "ic_act_read",
         title = "Read Book",
         badges = listOf(
-            Triple("+15 💖", CozyColors.StatMoodBg, Color(0xFFBE185D)),
-            Triple("+10 ⚡", CozyColors.StatEnergyBg, Color(0xFF0369A1)),
+            FloatingActivityBadge("+15", "ic_stat_mood", CozyColors.StatMoodBg, Color(0xFFBE185D)),
+            FloatingActivityBadge("+10", "ic_stat_energy", CozyColors.StatEnergyBg, Color(0xFF0369A1)),
         ),
     ),
     FloatingActivityCardData(
         activity = PetActivity.PC_GAMING,
-        icon = "🎮",
+        iconName = "ic_act_gaming",
         title = "PC Gaming",
         badges = listOf(
-            Triple("+20 💖", CozyColors.StatMoodBg, Color(0xFFBE185D)),
-            Triple("-10 ⚡", CozyColors.StatEnergyBg, Color(0xFF0369A1)),
+            FloatingActivityBadge("+20", "ic_stat_mood", CozyColors.StatMoodBg, Color(0xFFBE185D)),
+            FloatingActivityBadge("-10", "ic_stat_energy", CozyColors.StatEnergyBg, Color(0xFF0369A1)),
         ),
     ),
     FloatingActivityCardData(
         activity = PetActivity.WATCH_MOVIE,
-        icon = "🎬",
+        iconName = "ic_act_movie",
         title = "Watch Movie",
         badges = listOf(
-            Triple("+25 💖", CozyColors.StatMoodBg, Color(0xFFBE185D)),
-            Triple("-5 🍔", CozyColors.StatHungerBg, Color(0xFFB45309)),
+            FloatingActivityBadge("+25", "ic_stat_mood", CozyColors.StatMoodBg, Color(0xFFBE185D)),
+            FloatingActivityBadge("-5", "ic_stat_hunger", CozyColors.StatHungerBg, Color(0xFFB45309)),
         ),
     ),
     FloatingActivityCardData(
         activity = PetActivity.REST_SLEEP,
-        icon = "😴",
+        iconName = "ic_act_sleep",
         title = "Sleep",
         badges = listOf(
-            Triple("+40 ⚡", CozyColors.StatEnergyBg, Color(0xFF0369A1)),
+            FloatingActivityBadge("+40", "ic_stat_energy", CozyColors.StatEnergyBg, Color(0xFF0369A1)),
         ),
     ),
     FloatingActivityCardData(
         activity = PetActivity.CHAT_CHEER,
-        icon = "💬",
+        iconName = "ic_act_chat",
         title = "Chat",
         badges = listOf(
-            Triple("+10 💖", CozyColors.StatMoodBg, Color(0xFFBE185D)),
-            Triple("+10 🪙", CozyColors.GoldCoinBg, Color(0xFFB45309)),
+            FloatingActivityBadge("+10", "ic_stat_mood", CozyColors.StatMoodBg, Color(0xFFBE185D)),
+            FloatingActivityBadge("+10", "ic_coin", CozyColors.GoldCoinBg, Color(0xFFB45309)),
         ),
     ),
 )
@@ -692,9 +710,9 @@ private fun MiniPlayBody(
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(3.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            Text(text = card.icon, fontSize = 13.sp)
+                            PixelIcon(name = card.iconName, modifier = Modifier.size(16.dp))
                             Text(
                                 text = card.title,
                                 fontSize = 11.5.sp,
@@ -708,20 +726,27 @@ private fun MiniPlayBody(
                             horizontalArrangement = Arrangement.spacedBy(3.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            card.badges.forEach { (badgeText, bg, fg) ->
-                                Box(
+                            card.badges.forEach { badge ->
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(2.dp),
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(50))
-                                        .background(bg)
+                                        .background(badge.bg)
                                         .padding(horizontal = 5.dp, vertical = 1.5.dp),
                                 ) {
                                     Text(
-                                        text = badgeText,
+                                        text = badge.text,
                                         fontSize = 9.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = fg,
+                                        color = badge.fg,
                                         maxLines = 1,
                                         softWrap = false,
+                                    )
+                                    PixelIcon(
+                                        name = badge.iconName,
+                                        modifier = Modifier.size(9.dp),
+                                        fallbackTint = badge.fg,
                                     )
                                 }
                             }
@@ -761,6 +786,7 @@ private fun MiniShopBody(
         ShopSubTab.entries.forEach { tab ->
             CozyPillChip(
                 label = shortLabels[tab] ?: tab.label,
+                leadingIconName = tab.iconName,
                 selected = tab == shopFilter,
                 onClick = { onFilterSelected(tab) },
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
@@ -783,7 +809,8 @@ private fun MiniShopBody(
                             label = item.name,
                             selected = owned,
                             thumbnail = thumbnails[thumbKey],
-                            pillText = if (owned) "Owned" else "🪙 ${item.price}",
+                            pillText = if (owned) "Owned" else "${item.price}",
+                            pillIconName = if (owned) null else "ic_coin",
                             pillContainerColor = if (owned) CozyColors.StatHealthBg else CozyColors.GoldCoinBg,
                             pillTextColor = if (owned) CozyColors.SageGreenDark else CozyColors.TextPrimary,
                             onClick = { onBuyOutfit(item) },
@@ -813,8 +840,9 @@ private fun MiniShopBody(
                             pillText = when {
                                 equipped -> "Equipped"
                                 owned -> "Owned"
-                                else -> "🪙 ${item.price}"
+                                else -> "${item.price}"
                             },
+                            pillIconName = if (equipped || owned) null else "ic_coin",
                             pillContainerColor = when {
                                 equipped -> CozyColors.Terracotta
                                 owned -> CozyColors.StatHealthBg
@@ -853,7 +881,8 @@ private fun MiniShopBody(
                             label = item.name,
                             selected = qty > 0,
                             thumbnail = thumbnails[thumbKey],
-                            pillText = "🪙 ${item.price}",
+                            pillText = "${item.price}",
+                            pillIconName = "ic_coin",
                             pillContainerColor = CozyColors.GoldCoinBg,
                             pillTextColor = CozyColors.TextPrimary,
                             badgeText = if (qty > 0) "x$qty" else null,
@@ -896,6 +925,7 @@ private fun MiniBagBody(
             )
             CozyPillChip(
                 label = "Go to Shop",
+                leadingIconName = "ic_tab_shop",
                 selected = true,
                 onClick = onOpenShop,
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
@@ -1049,7 +1079,7 @@ private fun MiniNotesBody(
         }
         CozyPillChip(
             label = "Urgent",
-            leadingEmoji = "🔥",
+            leadingIconName = "ic_bell_reminder",
             selected = isUrgent,
             onClick = { isUrgent = !isUrgent },
             selectedContainerColor = CozyColors.UrgentRed,
@@ -1073,8 +1103,8 @@ private fun MiniNotesBody(
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                text = "No notes yet. Add one & earn +15 🪙 when done!",
-                fontSize = 11.5.sp,
+                text = "No notes yet. Reminders cost 10 Coins (Freeze: 15 Coins).",
+                fontSize = 11.sp,
                 color = CozyColors.TextMuted,
             )
         }
@@ -1133,7 +1163,7 @@ private fun NoteCardItem(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(7.dp),
         ) {
-            // Checkbox circle
+            // Checkbox circle with ic_check_done
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
@@ -1148,11 +1178,10 @@ private fun NoteCardItem(
                     .clickable(enabled = !note.isCompleted, onClick = onComplete),
             ) {
                 if (note.isCompleted) {
-                    Text(
-                        text = "✓",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = CozyColors.TextOnAccent,
+                    PixelIcon(
+                        name = "ic_check_done",
+                        modifier = Modifier.size(12.dp),
+                        fallbackTint = CozyColors.TextOnAccent,
                     )
                 }
             }
@@ -1173,14 +1202,21 @@ private fun NoteCardItem(
                 if (!note.isCompleted && (note.remindAtMillis != null || note.isUrgent)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         if (note.remindAtMillis != null) {
-                            Box(
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(3.dp),
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(50))
                                     .background(CozyColors.StatEnergyBg)
                                     .padding(horizontal = 5.dp, vertical = 1.dp),
                             ) {
+                                PixelIcon(
+                                    name = "ic_bell_reminder",
+                                    modifier = Modifier.size(9.dp),
+                                    fallbackTint = Color(0xFF0369A1),
+                                )
                                 Text(
-                                    text = "⏰ ${timeFormatter.format(Date(note.remindAtMillis))}",
+                                    text = timeFormatter.format(Date(note.remindAtMillis)),
                                     fontSize = 9.5.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color(0xFF0369A1),
@@ -1196,7 +1232,7 @@ private fun NoteCardItem(
                                     .padding(horizontal = 5.dp, vertical = 1.dp),
                             ) {
                                 Text(
-                                    text = "🔥 Urgent",
+                                    text = "Urgent",
                                     fontSize = 9.5.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = CozyColors.UrgentRed,
@@ -1208,7 +1244,7 @@ private fun NoteCardItem(
                 }
             }
 
-            // Delete button
+            // Delete button with ic_close_x
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
@@ -1216,11 +1252,10 @@ private fun NoteCardItem(
                     .clip(CircleShape)
                     .clickable(onClick = onDelete),
             ) {
-                Text(
-                    text = "✕",
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = CozyColors.TextMuted,
+                PixelIcon(
+                    name = "ic_close_x",
+                    modifier = Modifier.size(11.dp),
+                    fallbackTint = CozyColors.TextMuted,
                 )
             }
         }
@@ -1229,14 +1264,17 @@ private fun NoteCardItem(
 
 /**
  * Proactive Pixel Speech Bubble displayed directly above the floating pet when a reminder fires.
- * RoundedCornerShape(14.dp), warm ivory #FFFDF7, 1.5.dp #6B4E3D border, bottom pointer triangle.
+ * Deducts 10 Coins on trigger (`Reminder (-10 Coins)`), offers `Done` (no reward/refund) and
+ * `Freeze 10m (-15 Coins)` (disabled when coins < 15).
  */
 @Composable
 fun PetReminderSpeechBubble(
     note: PetNote,
+    currentCoins: Int,
     onDone: () -> Unit,
-    onSnooze: () -> Unit,
+    onFreeze: () -> Unit,
 ) {
+    val canAffordFreeze = currentCoins >= PetNote.FREEZE_FEE_COINS
     val bubbleShape = RoundedCornerShape(14.dp)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -1256,13 +1294,23 @@ fun PetReminderSpeechBubble(
             Column(
                 verticalArrangement = Arrangement.spacedBy(5.dp),
             ) {
-                Text(
-                    text = "🔔 Reminder",
-                    fontSize = 11.5.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = CozyColors.Terracotta,
-                    maxLines = 1,
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    PixelIcon(
+                        name = "ic_bell_reminder",
+                        modifier = Modifier.size(13.dp),
+                        fallbackTint = CozyColors.Terracotta,
+                    )
+                    Text(
+                        text = "Reminder (-${PetNote.REMINDER_FEE_COINS} Coins)",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = CozyColors.Terracotta,
+                        maxLines = 1,
+                    )
+                }
                 Text(
                     text = note.content,
                     fontSize = 12.sp,
@@ -1276,18 +1324,26 @@ fun PetReminderSpeechBubble(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
+                    // Done button (ic_check_done, no Coin add/refund)
                     Surface(
                         onClick = onDone,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(0.9f),
                         shape = RoundedCornerShape(50),
                         color = CozyColors.SageGreen,
                     ) {
-                        Box(
-                            contentAlignment = Alignment.Center,
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 5.dp),
                         ) {
+                            PixelIcon(
+                                name = "ic_check_done",
+                                modifier = Modifier.size(11.dp),
+                                fallbackTint = CozyColors.TextOnAccent,
+                            )
+                            Spacer(Modifier.size(4.dp))
                             Text(
-                                text = "Done (+15 🪙)",
+                                text = "Done",
                                 fontSize = 10.5.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = CozyColors.TextOnAccent,
@@ -1296,25 +1352,48 @@ fun PetReminderSpeechBubble(
                             )
                         }
                     }
+
+                    // Freeze 10m (-15 Coins) button
                     Surface(
-                        onClick = onSnooze,
-                        modifier = Modifier.weight(1f),
+                        onClick = onFreeze,
+                        enabled = canAffordFreeze,
+                        modifier = Modifier.weight(1.35f),
                         shape = RoundedCornerShape(50),
-                        color = CozyColors.CreamSoft,
-                        border = BorderStroke(1.dp, CozyColors.BorderWarm.copy(alpha = 0.5f)),
+                        color = if (canAffordFreeze) CozyColors.GoldCoinBg else CozyColors.CreamSoft,
+                        border = BorderStroke(
+                            1.dp,
+                            if (canAffordFreeze) CozyColors.BorderWarm.copy(alpha = 0.55f) else CozyColors.BorderSoft,
+                        ),
                     ) {
-                        Box(
-                            contentAlignment = Alignment.Center,
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 5.dp),
                         ) {
-                            Text(
-                                text = "Snooze 10m",
-                                fontSize = 10.5.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = CozyColors.TextPrimary,
-                                maxLines = 1,
-                                softWrap = false,
-                            )
+                            if (canAffordFreeze) {
+                                PixelIcon(
+                                    name = "ic_coin",
+                                    modifier = Modifier.size(11.dp),
+                                )
+                                Spacer(Modifier.size(3.dp))
+                                Text(
+                                    text = "Freeze 10m (-${PetNote.FREEZE_FEE_COINS})",
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = CozyColors.TextPrimary,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                )
+                            } else {
+                                Text(
+                                    text = "Not enough Coins",
+                                    fontSize = 9.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = CozyColors.TextMuted,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                )
+                            }
                         }
                     }
                 }

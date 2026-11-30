@@ -1065,20 +1065,17 @@ class FloatingPetService : Service() {
         val updatedNotes = currentNotes.map { note ->
             if (note.id == noteId) note.copy(isCompleted = true) else note
         }
-        val curSave = petState.value.saveData
-        val updatedSave = curSave.copy(coins = curSave.coins + PetNote.COMPLETION_REWARD_COINS)
         lastUrgentRemindedAt.remove(noteId)
         triggeredScheduledAt.remove(noteId)
 
-        petState.update { it.copy(notes = updatedNotes, saveData = updatedSave) }
+        petState.update { it.copy(notes = updatedNotes) }
         serviceScope.launch {
             prefsStore.saveNotes(updatedNotes)
-            prefsStore.saveGameSave(updatedSave)
         }
         if (petState.value.activeReminderNote?.id == noteId) {
             hideSpeechBubble()
         }
-        showPanelFeedback("Task done! +${PetNote.COMPLETION_REWARD_COINS} 🪙")
+        showPanelFeedback("Task completed!")
         loadAnim(AnimType.HAPPY, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
     }
 
@@ -1134,6 +1131,14 @@ class FloatingPetService : Service() {
         val now = System.currentTimeMillis()
         lastUrgentRemindedAt[note.id] = now
         lastInteractionMs = SystemClock.elapsedRealtime()
+
+        // Deduct 10 Coins reminder service fee
+        val curSave = petState.value.saveData
+        val chargedSave = curSave.copy(
+            coins = (curSave.coins - PetNote.REMINDER_FEE_COINS).coerceAtLeast(0),
+        )
+        petState.update { it.copy(saveData = chargedSave) }
+        serviceScope.launch { prefsStore.saveGameSave(chargedSave) }
 
         walkJob?.cancel()
         throwJob?.cancel()
@@ -1200,8 +1205,9 @@ class FloatingPetService : Service() {
                     val activeNote = state.activeReminderNote ?: note
                     PetReminderSpeechBubble(
                         note = activeNote,
+                        currentCoins = state.saveData.coins,
                         onDone = { completeReminderNote(activeNote.id) },
-                        onSnooze = { snoozeReminderNote(activeNote.id) },
+                        onFreeze = { freezeReminderNote(activeNote.id) },
                     )
                 }
             }
@@ -1232,17 +1238,26 @@ class FloatingPetService : Service() {
         completeFloatingNote(noteId)
     }
 
-    private fun snoozeReminderNote(noteId: String) {
+    private fun freezeReminderNote(noteId: String) {
+        val curSave = petState.value.saveData
+        if (curSave.coins < PetNote.FREEZE_FEE_COINS) {
+            showPanelFeedback("Not enough Coins")
+            return
+        }
         pendingTalkAfterWakeup = false
         val now = System.currentTimeMillis()
         val snoozedUntil = now + SNOOZE_DURATION_MS
+        val updatedSave = curSave.copy(coins = (curSave.coins - PetNote.FREEZE_FEE_COINS).coerceAtLeast(0))
         val updatedNotes = petState.value.notes.map { note ->
             if (note.id == noteId) note.copy(remindAtMillis = snoozedUntil) else note
         }
         lastUrgentRemindedAt[noteId] = now
         triggeredScheduledAt.remove(noteId)
-        petState.update { it.copy(notes = updatedNotes) }
-        serviceScope.launch { prefsStore.saveNotes(updatedNotes) }
+        petState.update { it.copy(notes = updatedNotes, saveData = updatedSave) }
+        serviceScope.launch {
+            prefsStore.saveGameSave(updatedSave)
+            prefsStore.saveNotes(updatedNotes)
+        }
         hideSpeechBubble()
         if (!isDragging && !isDismissing) {
             loadAnim(AnimType.IDLE, oneShot = false, flipHorizontal = false, propOverride = PropStyle.NONE)

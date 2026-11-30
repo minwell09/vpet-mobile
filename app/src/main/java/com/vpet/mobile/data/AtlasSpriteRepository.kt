@@ -11,6 +11,9 @@ import com.vpet.mobile.model.AnimType
 import com.vpet.mobile.model.AtlasFrameRect
 import com.vpet.mobile.model.AtlasLayerDrawable
 import com.vpet.mobile.model.AtlasThumbnail
+import com.vpet.mobile.model.BodyType
+import com.vpet.mobile.model.FaceType
+import com.vpet.mobile.model.HairStyle
 import com.vpet.mobile.model.ModularCharacterConfig
 import com.vpet.mobile.model.ModularRenderBundle
 import com.vpet.mobile.model.PropStyle
@@ -66,6 +69,18 @@ class AtlasSpriteRepository(private val appContext: Context) {
         return loaded
     }
 
+    /**
+     * Dynamically parses available [BodyType] variants from `dist/manifest.json`
+     * (checking that both `base_<key>.png` and `base_<key>.json` exist in the manifest).
+     */
+    fun getAvailableBodyTypes(): Set<BodyType> {
+        val files = getManifest()?.files?.keys ?: return setOf(BodyType.CHIBI, BodyType.STANDARD, BodyType.TALL)
+        val available = BodyType.entries.filter { body ->
+            files.contains("base_${body.key}.png") && files.contains("base_${body.key}.json")
+        }.toSet()
+        return available.ifEmpty { setOf(BodyType.STANDARD) }
+    }
+
     suspend fun loadModularBundle(
         config: ModularCharacterConfig,
         anim: AnimType,
@@ -88,23 +103,7 @@ class AtlasSpriteRepository(private val appContext: Context) {
                 Log.w(TAG, "Missing atlas pack: dist/${spec.packName}.{png,json}")
                 continue
             }
-            var rect = pack.framesMap[spec.entryKey]
-            var resolvedKey = spec.entryKey
-            if (rect == null) {
-                val fallbackSuffix = when (anim) {
-                    AnimType.THROWN, AnimType.RESIST_DISMISS -> "_dragged"
-                    AnimType.LAND_MATTRESS -> "_jump"
-                    AnimType.READ_BOOK, AnimType.STUDY -> "_work"
-                    AnimType.DISMISS_LONELY -> "_sad"
-                    AnimType.DISMISS_HAPPY -> "_happy"
-                    else -> null
-                }
-                if (fallbackSuffix != null) {
-                    val fallbackKey = spec.entryKey.replace("_${anim.key}", fallbackSuffix)
-                    rect = pack.framesMap[fallbackKey]
-                    if (rect != null) resolvedKey = fallbackKey
-                }
-            }
+            var (resolvedKey, rect) = resolveFrameWithFallback(pack.framesMap, spec.entryKey, anim)
             if (rect == null) {
                 Log.w(TAG, "Missing atlas key '${spec.entryKey}' in pack '${spec.packName}'")
                 continue
@@ -146,7 +145,8 @@ class AtlasSpriteRepository(private val appContext: Context) {
             thumbnailCache.get(cacheKey)?.let { return@withContext it }
         }
         val pack = getOrLoadPack(packName) ?: return@withContext null
-        val rect = pack.framesMap[entryKey] ?: return@withContext null
+        val (_, rect) = resolveFrameWithFallback(pack.framesMap, entryKey, AnimType.IDLE)
+        if (rect == null) return@withContext null
         val cropped = cropAtlasFrameToVisibleBounds(
             atlasBitmap = pack.bitmap,
             x = rect.x,
@@ -166,6 +166,52 @@ class AtlasSpriteRepository(private val appContext: Context) {
             thumbnailCache.put(cacheKey, thumb)
         }
         thumb
+    }
+
+    private fun resolveFrameWithFallback(
+        framesMap: Map<String, AtlasFrameRect>,
+        entryKey: String,
+        anim: AnimType,
+    ): Pair<String, AtlasFrameRect?> {
+        framesMap[entryKey]?.let { return entryKey to it }
+
+        // 1. Face style fallbacks (e.g. gentle -> soft, cat_eye -> sharp on classic 3-face packs)
+        if (entryKey.startsWith("02_face/")) {
+            for (face in FaceType.entries) {
+                val prefix = "02_face/${face.key}_"
+                if (entryKey.startsWith(prefix) && face.fallbackKey != face.key) {
+                    val altKey = entryKey.replaceFirst(prefix, "02_face/${face.fallbackKey}_")
+                    framesMap[altKey]?.let { return altKey to it }
+                }
+            }
+        }
+
+        // 2. Hair style fallbacks (e.g. new hairstyles on packs that only have the 6 classic styles)
+        if (entryKey.startsWith("06_hair/")) {
+            val newHairs = listOf(HairStyle.MESSY_BUN, HairStyle.WOLF_CUT, HairStyle.SIDE_BRAID, HairStyle.UNDERCUT)
+            for (h in newHairs) {
+                val prefix = "06_hair/${h.key}_"
+                if (entryKey.startsWith(prefix)) {
+                    val altKey = entryKey.replaceFirst(prefix, "06_hair/bob_")
+                    framesMap[altKey]?.let { return altKey to it }
+                }
+            }
+        }
+
+        // 3. Animation suffix fallbacks
+        val fallbackSuffix = when (anim) {
+            AnimType.THROWN, AnimType.RESIST_DISMISS -> "_dragged"
+            AnimType.LAND_MATTRESS -> "_jump"
+            AnimType.READ_BOOK, AnimType.STUDY -> "_work"
+            AnimType.DISMISS_LONELY -> "_sad"
+            AnimType.DISMISS_HAPPY -> "_happy"
+            else -> null
+        }
+        if (fallbackSuffix != null) {
+            val fallbackKey = entryKey.replace("_${anim.key}", fallbackSuffix)
+            framesMap[fallbackKey]?.let { return fallbackKey to it }
+        }
+        return entryKey to null
     }
 
     fun clear() {

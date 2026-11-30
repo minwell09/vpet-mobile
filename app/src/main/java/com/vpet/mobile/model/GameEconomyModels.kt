@@ -9,22 +9,23 @@ enum class MainSectionTab(val label: String) {
     INTERACT("Interact"),
 }
 
-enum class WardrobeSubTab(val label: String) {
-    HAIR("Hair"),
-    FACE("Face"),
-    TOPS("Tops"),
-    BOTTOMS("Bottoms"),
-    SHOES("Shoes"),
-    HATS("Hats"),
-    GLASSES("Glasses"),
+enum class WardrobeSubTab(val label: String, val iconName: String) {
+    BODY("Body & Skin", "ic_cat_body"),
+    FACE("Face & Eyes", "ic_cat_face"),
+    HAIR("Hair", "ic_cat_hair"),
+    TOPS("Tops", "ic_cat_outfit"),
+    BOTTOMS("Bottoms", "ic_cat_wardrobe"),
+    SHOES("Shoes", "ic_cat_wardrobe"),
+    HATS("Hats", "ic_cat_hat"),
+    GLASSES("Glasses", "ic_cat_face"),
 }
 
-enum class ShopSubTab(val label: String) {
-    OUTFITS("Outfits & Hats"),
-    BLANKETS("Blankets"),
-    FOOD("Food"),
-    DRINKS("Drinks"),
-    MEDICINE("Medicine"),
+enum class ShopSubTab(val label: String, val iconName: String) {
+    OUTFITS("Outfits & Hats", "ic_cat_outfit"),
+    BLANKETS("Blankets", "ic_cat_blanket"),
+    FOOD("Food", "ic_cat_food"),
+    DRINKS("Drinks", "ic_cat_drink"),
+    MEDICINE("Medicine", "ic_cat_med"),
 }
 
 enum class BlanketType(val label: String) {
@@ -187,7 +188,8 @@ data class PetNote(
 
     companion object {
         const val MAX_CONTENT_LENGTH = 140
-        const val COMPLETION_REWARD_COINS = 15
+        const val REMINDER_FEE_COINS = 10
+        const val FREEZE_FEE_COINS = 15
 
         fun fromJsonObject(obj: JSONObject): PetNote? {
             val id = obj.optString("id")

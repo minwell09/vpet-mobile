@@ -3,7 +3,9 @@ package com.vpet.mobile
 import com.vpet.mobile.model.AnimType
 import com.vpet.mobile.model.BodyType
 import com.vpet.mobile.model.BottomStyle
+import com.vpet.mobile.model.EyeColor
 import com.vpet.mobile.model.FaceType
+import com.vpet.mobile.model.FacialDetail
 import com.vpet.mobile.model.GameSaveData
 import com.vpet.mobile.model.Gender
 import com.vpet.mobile.model.GlassStyle
@@ -77,7 +79,7 @@ class CharacterConfigTest {
         val cfg = ModularCharacterConfig(
             bodyType = BodyType.STANDARD,
             gender = Gender.FEMALE,
-            skinTone = SkinTone.LIGHT,
+            skinTone = SkinTone.WARM_IVORY,
             faceType = FaceType.ROUND,
             shoeStyle = ShoeStyle.SNEAKERS,
             bottomStyle = BottomStyle.PLEATED_SKIRT,
@@ -174,6 +176,42 @@ class CharacterConfigTest {
         assertTrue(decoded[1].isCompleted)
         assertTrue(PetNote.listFromJsonString(null).isEmpty())
         assertTrue(PetNote.listFromJsonString("invalid-json").isEmpty())
+    }
+
+    @Test
+    fun expandedCustomizationAndUiIconsPackAreComplete() {
+        assertEquals(6, BodyType.entries.size)
+        assertEquals(6, SkinTone.entries.size)
+        assertEquals(4, FaceType.entries.size)
+        assertEquals(6, EyeColor.entries.size)
+        assertEquals(6, FacialDetail.entries.size)
+        assertEquals(10, HairStyle.entries.size)
+        assertEquals(6, HairColor.entries.size)
+        assertEquals(10, PetNote.REMINDER_FEE_COINS)
+        assertEquals(15, PetNote.FREEZE_FEE_COINS)
+
+        // Legacy JSON keys still deserialize cleanly
+        val legacyCfg = ModularCharacterConfig.fromJsonString(
+            """{"bodyType":"standard","skinTone":"light","faceType":"soft","hairStyle":"bob"}""",
+        )
+        assertEquals(SkinTone.WARM_IVORY, legacyCfg.skinTone)
+        assertEquals(FaceType.GENTLE, legacyCfg.faceType)
+
+        // Standalone ui_icons pack contains all 33 required icon entries
+        val uiIconsDir = File("src/main/assets/ui_icons")
+        assertTrue("Expected assets/ui_icons directory", uiIconsDir.isDirectory)
+        val uiJson = File(uiIconsDir, "ui_icons.json").readText()
+        val requiredIcons = listOf(
+            "ic_tab_stats", "ic_tab_play", "ic_tab_shop", "ic_tab_bag", "ic_tab_notes",
+            "ic_stat_hunger", "ic_stat_energy", "ic_stat_mood", "ic_stat_health", "ic_coin",
+            "ic_act_work", "ic_act_study", "ic_act_read", "ic_act_gaming", "ic_act_movie", "ic_act_sleep", "ic_act_chat",
+            "ic_cat_wardrobe", "ic_cat_body", "ic_cat_hair", "ic_cat_face", "ic_cat_outfit",
+            "ic_cat_hat", "ic_cat_blanket", "ic_cat_food", "ic_cat_drink", "ic_cat_med",
+            "ic_gender_female", "ic_gender_male", "ic_summon", "ic_bell_reminder", "ic_check_done", "ic_close_x",
+        )
+        for (icon in requiredIcons) {
+            assertTrue("Missing UI icon '$icon' in ui_icons.json", uiJson.contains("\"$icon\""))
+        }
     }
 
     @Test
