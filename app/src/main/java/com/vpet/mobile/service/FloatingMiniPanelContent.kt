@@ -796,7 +796,7 @@ private fun MiniShopBody(
 
     when (shopFilter) {
         ShopSubTab.OUTFITS -> {
-            val vnOutfitPack = "vn_outfits_$bodyKey"
+            val vnOutfitPack = "${ModularCharacterConfig.VN_OUTFITS_ATLAS_PREFIX}$bodyKey"
             ShopCatalog.outfitsAndHats.chunked(2).forEach { row ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),

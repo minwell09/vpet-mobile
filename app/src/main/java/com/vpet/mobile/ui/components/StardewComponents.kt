@@ -54,7 +54,7 @@ import kotlin.math.roundToInt
 @Composable
 fun CozyCroppedSpriteIcon(
     thumbnail: AtlasThumbnail,
-    modifier: Modifier = Modifier.size(42.dp),
+    modifier: Modifier = Modifier.size(44.dp),
 ) {
     val cropped = thumbnail.croppedBitmap
     Canvas(modifier = modifier) {
@@ -234,7 +234,7 @@ fun CozyItemCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            // 42.dp Icon Container
+            // 44.dp HD Icon Container
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
@@ -246,7 +246,7 @@ fun CozyItemCard(
                     thumbnail != null -> {
                         CozyCroppedSpriteIcon(
                             thumbnail = thumbnail,
-                            modifier = Modifier.size(42.dp),
+                            modifier = Modifier.size(44.dp),
                         )
                     }
                     swatchColor != null -> {

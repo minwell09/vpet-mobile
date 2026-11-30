@@ -1,0 +1,4036 @@
+{
+  "04_bottoms/ao_ba_ba_hong_blink": {
+    "x": 288,
+    "y": 7536,
+    "w": 144,
+    "h": 48,
+    "frames": 3
+  },
+  "04_bottoms/ao_ba_ba_hong_chill": {
+    "x": 0,
+    "y": 3792,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_ba_ba_hong_climb": {
+    "x": 768,
+    "y": 7200,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_ba_ba_hong_dismiss_happy": {
+    "x": 384,
+    "y": 1344,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_ba_ba_hong_dismiss_lonely": {
+    "x": 0,
+    "y": 2736,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_ba_ba_hong_dragged": {
+    "x": 0,
+    "y": 6720,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_ba_ba_hong_eat": {
+    "x": 288,
+    "y": 5568,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_ba_ba_hong_happy": {
+    "x": 576,
+    "y": 3792,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_ba_ba_hong_heal": {
+    "x": 0,
+    "y": 3312,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_ba_ba_hong_idle": {
+    "x": 576,
+    "y": 6528,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_ba_ba_hong_jump": {
+    "x": 768,
+    "y": 6816,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_ba_ba_hong_land_mattress": {
+    "x": 288,
+    "y": 5328,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_ba_ba_hong_read_book": {
+    "x": 0,
+    "y": 5712,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_ba_ba_hong_resist_dismiss": {
+    "x": 0,
+    "y": 3936,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_ba_ba_hong_sad": {
+    "x": 576,
+    "y": 7440,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_ba_ba_hong_sleep": {
+    "x": 0,
+    "y": 240,
+    "w": 672,
+    "h": 48,
+    "frames": 14
+  },
+  "04_bottoms/ao_ba_ba_hong_study": {
+    "x": 0,
+    "y": 5712,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_ba_ba_hong_talk": {
+    "x": 384,
+    "y": 1776,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_ba_ba_hong_thrown": {
+    "x": 384,
+    "y": 6576,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_ba_ba_hong_wakeup": {
+    "x": 0,
+    "y": 4080,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_ba_ba_hong_walk": {
+    "x": 0,
+    "y": 1632,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_ba_ba_hong_watch_movie": {
+    "x": 384,
+    "y": 864,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_ba_ba_hong_work": {
+    "x": 288,
+    "y": 4944,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_ba_ba_hong_yawn": {
+    "x": 0,
+    "y": 5568,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_ba_ba_nau_blink": {
+    "x": 288,
+    "y": 7536,
+    "w": 144,
+    "h": 48,
+    "frames": 3
+  },
+  "04_bottoms/ao_ba_ba_nau_chill": {
+    "x": 0,
+    "y": 3792,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_ba_ba_nau_climb": {
+    "x": 768,
+    "y": 7200,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_ba_ba_nau_dismiss_happy": {
+    "x": 384,
+    "y": 1344,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_ba_ba_nau_dismiss_lonely": {
+    "x": 0,
+    "y": 2736,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_ba_ba_nau_dragged": {
+    "x": 0,
+    "y": 6720,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_ba_ba_nau_eat": {
+    "x": 288,
+    "y": 5568,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_ba_ba_nau_happy": {
+    "x": 576,
+    "y": 3792,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_ba_ba_nau_heal": {
+    "x": 0,
+    "y": 3312,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_ba_ba_nau_idle": {
+    "x": 576,
+    "y": 6528,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_ba_ba_nau_jump": {
+    "x": 768,
+    "y": 6816,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_ba_ba_nau_land_mattress": {
+    "x": 288,
+    "y": 5328,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_ba_ba_nau_read_book": {
+    "x": 0,
+    "y": 5712,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_ba_ba_nau_resist_dismiss": {
+    "x": 0,
+    "y": 3936,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_ba_ba_nau_sad": {
+    "x": 576,
+    "y": 7440,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_ba_ba_nau_sleep": {
+    "x": 0,
+    "y": 240,
+    "w": 672,
+    "h": 48,
+    "frames": 14
+  },
+  "04_bottoms/ao_ba_ba_nau_study": {
+    "x": 0,
+    "y": 5712,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_ba_ba_nau_talk": {
+    "x": 384,
+    "y": 1776,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_ba_ba_nau_thrown": {
+    "x": 384,
+    "y": 6576,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_ba_ba_nau_wakeup": {
+    "x": 0,
+    "y": 4080,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_ba_ba_nau_walk": {
+    "x": 0,
+    "y": 1632,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_ba_ba_nau_watch_movie": {
+    "x": 384,
+    "y": 864,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_ba_ba_nau_work": {
+    "x": 288,
+    "y": 4944,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_ba_ba_nau_yawn": {
+    "x": 0,
+    "y": 5568,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_co_do_sao_vang_blink": {
+    "x": 288,
+    "y": 7584,
+    "w": 144,
+    "h": 48,
+    "frames": 3
+  },
+  "04_bottoms/ao_co_do_sao_vang_chill": {
+    "x": 0,
+    "y": 5472,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_co_do_sao_vang_climb": {
+    "x": 768,
+    "y": 7440,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_co_do_sao_vang_dismiss_happy": {
+    "x": 0,
+    "y": 2928,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_co_do_sao_vang_dismiss_lonely": {
+    "x": 0,
+    "y": 1152,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_co_do_sao_vang_dragged": {
+    "x": 384,
+    "y": 7296,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_co_do_sao_vang_eat": {
+    "x": 0,
+    "y": 6336,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_co_do_sao_vang_happy": {
+    "x": 288,
+    "y": 5520,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_co_do_sao_vang_heal": {
+    "x": 576,
+    "y": 5520,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_co_do_sao_vang_idle": {
+    "x": 0,
+    "y": 7104,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_co_do_sao_vang_jump": {
+    "x": 576,
+    "y": 6672,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_co_do_sao_vang_land_mattress": {
+    "x": 288,
+    "y": 3312,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_co_do_sao_vang_read_book": {
+    "x": 0,
+    "y": 4896,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_co_do_sao_vang_resist_dismiss": {
+    "x": 0,
+    "y": 3456,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_co_do_sao_vang_sad": {
+    "x": 192,
+    "y": 6480,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_co_do_sao_vang_sleep": {
+    "x": 0,
+    "y": 96,
+    "w": 672,
+    "h": 48,
+    "frames": 14
+  },
+  "04_bottoms/ao_co_do_sao_vang_study": {
+    "x": 0,
+    "y": 4896,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_co_do_sao_vang_talk": {
+    "x": 0,
+    "y": 1296,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_co_do_sao_vang_thrown": {
+    "x": 384,
+    "y": 7056,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_co_do_sao_vang_wakeup": {
+    "x": 288,
+    "y": 3600,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_co_do_sao_vang_walk": {
+    "x": 384,
+    "y": 2688,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_co_do_sao_vang_watch_movie": {
+    "x": 0,
+    "y": 2064,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_co_do_sao_vang_work": {
+    "x": 288,
+    "y": 5424,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_co_do_sao_vang_yawn": {
+    "x": 576,
+    "y": 3984,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_dai_do_tet_blink": {
+    "x": 432,
+    "y": 7584,
+    "w": 144,
+    "h": 48,
+    "frames": 3
+  },
+  "04_bottoms/ao_dai_do_tet_chill": {
+    "x": 576,
+    "y": 4272,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_dai_do_tet_climb": {
+    "x": 576,
+    "y": 6768,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_dai_do_tet_dismiss_happy": {
+    "x": 0,
+    "y": 1488,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_dai_do_tet_dismiss_lonely": {
+    "x": 384,
+    "y": 2544,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_dai_do_tet_dragged": {
+    "x": 0,
+    "y": 7248,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_dai_do_tet_eat": {
+    "x": 576,
+    "y": 3888,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_dai_do_tet_happy": {
+    "x": 0,
+    "y": 3984,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_dai_do_tet_heal": {
+    "x": 576,
+    "y": 6096,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_dai_do_tet_idle": {
+    "x": 192,
+    "y": 6960,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_dai_do_tet_jump": {
+    "x": 768,
+    "y": 7056,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_dai_do_tet_land_mattress": {
+    "x": 288,
+    "y": 5280,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_dai_do_tet_read_book": {
+    "x": 576,
+    "y": 3744,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_dai_do_tet_resist_dismiss": {
+    "x": 288,
+    "y": 5664,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_dai_do_tet_sad": {
+    "x": 192,
+    "y": 6432,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_dai_do_tet_sleep": {
+    "x": 0,
+    "y": 288,
+    "w": 672,
+    "h": 48,
+    "frames": 14
+  },
+  "04_bottoms/ao_dai_do_tet_study": {
+    "x": 576,
+    "y": 3744,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_dai_do_tet_talk": {
+    "x": 0,
+    "y": 2448,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_dai_do_tet_thrown": {
+    "x": 192,
+    "y": 7200,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_dai_do_tet_wakeup": {
+    "x": 288,
+    "y": 5088,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_dai_do_tet_walk": {
+    "x": 384,
+    "y": 672,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_dai_do_tet_watch_movie": {
+    "x": 384,
+    "y": 2064,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_dai_do_tet_work": {
+    "x": 576,
+    "y": 3936,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_dai_do_tet_yawn": {
+    "x": 0,
+    "y": 5424,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_dai_trang_blink": {
+    "x": 0,
+    "y": 7536,
+    "w": 144,
+    "h": 48,
+    "frames": 3
+  },
+  "04_bottoms/ao_dai_trang_chill": {
+    "x": 576,
+    "y": 4560,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_dai_trang_climb": {
+    "x": 0,
+    "y": 7440,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_dai_trang_dismiss_happy": {
+    "x": 384,
+    "y": 720,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_dai_trang_dismiss_lonely": {
+    "x": 0,
+    "y": 1680,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_dai_trang_dragged": {
+    "x": 192,
+    "y": 6672,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_dai_trang_eat": {
+    "x": 576,
+    "y": 3696,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_dai_trang_happy": {
+    "x": 288,
+    "y": 4272,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_dai_trang_heal": {
+    "x": 576,
+    "y": 5616,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_dai_trang_idle": {
+    "x": 768,
+    "y": 6528,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_dai_trang_jump": {
+    "x": 768,
+    "y": 7104,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_dai_trang_land_mattress": {
+    "x": 0,
+    "y": 5088,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_dai_trang_read_book": {
+    "x": 0,
+    "y": 5520,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_dai_trang_resist_dismiss": {
+    "x": 0,
+    "y": 5328,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_dai_trang_sad": {
+    "x": 192,
+    "y": 6576,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_dai_trang_sleep": {
+    "x": 0,
+    "y": 480,
+    "w": 672,
+    "h": 48,
+    "frames": 14
+  },
+  "04_bottoms/ao_dai_trang_study": {
+    "x": 0,
+    "y": 5520,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_dai_trang_talk": {
+    "x": 0,
+    "y": 720,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_dai_trang_thrown": {
+    "x": 576,
+    "y": 7296,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_dai_trang_wakeup": {
+    "x": 576,
+    "y": 5376,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_dai_trang_walk": {
+    "x": 0,
+    "y": 960,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_dai_trang_watch_movie": {
+    "x": 384,
+    "y": 2832,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_dai_trang_work": {
+    "x": 576,
+    "y": 5424,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_dai_trang_yawn": {
+    "x": 0,
+    "y": 3840,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_doan_thanh_nien_blink": {
+    "x": 288,
+    "y": 7584,
+    "w": 144,
+    "h": 48,
+    "frames": 3
+  },
+  "04_bottoms/ao_doan_thanh_nien_chill": {
+    "x": 0,
+    "y": 5472,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_doan_thanh_nien_climb": {
+    "x": 768,
+    "y": 7440,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_doan_thanh_nien_dismiss_happy": {
+    "x": 0,
+    "y": 2928,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_doan_thanh_nien_dismiss_lonely": {
+    "x": 0,
+    "y": 1152,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_doan_thanh_nien_dragged": {
+    "x": 384,
+    "y": 7296,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_doan_thanh_nien_eat": {
+    "x": 0,
+    "y": 6336,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_doan_thanh_nien_happy": {
+    "x": 288,
+    "y": 5520,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_doan_thanh_nien_heal": {
+    "x": 576,
+    "y": 5520,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_doan_thanh_nien_idle": {
+    "x": 0,
+    "y": 7104,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_doan_thanh_nien_jump": {
+    "x": 576,
+    "y": 6672,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_doan_thanh_nien_land_mattress": {
+    "x": 288,
+    "y": 3312,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_doan_thanh_nien_read_book": {
+    "x": 0,
+    "y": 4896,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_doan_thanh_nien_resist_dismiss": {
+    "x": 0,
+    "y": 3456,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_doan_thanh_nien_sad": {
+    "x": 192,
+    "y": 6480,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_doan_thanh_nien_sleep": {
+    "x": 0,
+    "y": 96,
+    "w": 672,
+    "h": 48,
+    "frames": 14
+  },
+  "04_bottoms/ao_doan_thanh_nien_study": {
+    "x": 0,
+    "y": 4896,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_doan_thanh_nien_talk": {
+    "x": 0,
+    "y": 1296,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_doan_thanh_nien_thrown": {
+    "x": 384,
+    "y": 7056,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_doan_thanh_nien_wakeup": {
+    "x": 288,
+    "y": 3600,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_doan_thanh_nien_walk": {
+    "x": 384,
+    "y": 2688,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_doan_thanh_nien_watch_movie": {
+    "x": 0,
+    "y": 2064,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_doan_thanh_nien_work": {
+    "x": 288,
+    "y": 5424,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_doan_thanh_nien_yawn": {
+    "x": 576,
+    "y": 3984,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_tu_than_blink": {
+    "x": 288,
+    "y": 7536,
+    "w": 144,
+    "h": 48,
+    "frames": 3
+  },
+  "04_bottoms/ao_tu_than_chill": {
+    "x": 0,
+    "y": 3792,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_tu_than_climb": {
+    "x": 768,
+    "y": 7200,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_tu_than_dismiss_happy": {
+    "x": 384,
+    "y": 1344,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_tu_than_dismiss_lonely": {
+    "x": 0,
+    "y": 2736,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_tu_than_dragged": {
+    "x": 0,
+    "y": 6720,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_tu_than_eat": {
+    "x": 288,
+    "y": 5568,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_tu_than_happy": {
+    "x": 576,
+    "y": 3792,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_tu_than_heal": {
+    "x": 0,
+    "y": 3312,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_tu_than_idle": {
+    "x": 576,
+    "y": 6528,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_tu_than_jump": {
+    "x": 768,
+    "y": 6816,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_tu_than_land_mattress": {
+    "x": 288,
+    "y": 5328,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_tu_than_read_book": {
+    "x": 0,
+    "y": 5712,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_tu_than_resist_dismiss": {
+    "x": 0,
+    "y": 3936,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_tu_than_sad": {
+    "x": 576,
+    "y": 7440,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_tu_than_sleep": {
+    "x": 0,
+    "y": 240,
+    "w": 672,
+    "h": 48,
+    "frames": 14
+  },
+  "04_bottoms/ao_tu_than_study": {
+    "x": 0,
+    "y": 5712,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_tu_than_talk": {
+    "x": 384,
+    "y": 1776,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_tu_than_thrown": {
+    "x": 384,
+    "y": 6576,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/ao_tu_than_wakeup": {
+    "x": 0,
+    "y": 4080,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_tu_than_walk": {
+    "x": 0,
+    "y": 1632,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_tu_than_watch_movie": {
+    "x": 384,
+    "y": 864,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/ao_tu_than_work": {
+    "x": 288,
+    "y": 4944,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/ao_tu_than_yawn": {
+    "x": 0,
+    "y": 5568,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/dong_phuc_hoc_sinh_vn_blink": {
+    "x": 288,
+    "y": 7584,
+    "w": 144,
+    "h": 48,
+    "frames": 3
+  },
+  "04_bottoms/dong_phuc_hoc_sinh_vn_chill": {
+    "x": 0,
+    "y": 5472,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/dong_phuc_hoc_sinh_vn_climb": {
+    "x": 768,
+    "y": 7440,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/dong_phuc_hoc_sinh_vn_dismiss_happy": {
+    "x": 0,
+    "y": 2928,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/dong_phuc_hoc_sinh_vn_dismiss_lonely": {
+    "x": 0,
+    "y": 1152,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/dong_phuc_hoc_sinh_vn_dragged": {
+    "x": 384,
+    "y": 7296,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/dong_phuc_hoc_sinh_vn_eat": {
+    "x": 0,
+    "y": 6336,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/dong_phuc_hoc_sinh_vn_happy": {
+    "x": 288,
+    "y": 5520,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/dong_phuc_hoc_sinh_vn_heal": {
+    "x": 576,
+    "y": 5520,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/dong_phuc_hoc_sinh_vn_idle": {
+    "x": 0,
+    "y": 7104,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/dong_phuc_hoc_sinh_vn_jump": {
+    "x": 576,
+    "y": 6672,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/dong_phuc_hoc_sinh_vn_land_mattress": {
+    "x": 288,
+    "y": 3312,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/dong_phuc_hoc_sinh_vn_read_book": {
+    "x": 0,
+    "y": 4896,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/dong_phuc_hoc_sinh_vn_resist_dismiss": {
+    "x": 0,
+    "y": 3456,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/dong_phuc_hoc_sinh_vn_sad": {
+    "x": 192,
+    "y": 6480,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/dong_phuc_hoc_sinh_vn_sleep": {
+    "x": 0,
+    "y": 96,
+    "w": 672,
+    "h": 48,
+    "frames": 14
+  },
+  "04_bottoms/dong_phuc_hoc_sinh_vn_study": {
+    "x": 0,
+    "y": 4896,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/dong_phuc_hoc_sinh_vn_talk": {
+    "x": 0,
+    "y": 1296,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/dong_phuc_hoc_sinh_vn_thrown": {
+    "x": 384,
+    "y": 7056,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/dong_phuc_hoc_sinh_vn_wakeup": {
+    "x": 288,
+    "y": 3600,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/dong_phuc_hoc_sinh_vn_walk": {
+    "x": 384,
+    "y": 2688,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/dong_phuc_hoc_sinh_vn_watch_movie": {
+    "x": 0,
+    "y": 2064,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/dong_phuc_hoc_sinh_vn_work": {
+    "x": 288,
+    "y": 5424,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/dong_phuc_hoc_sinh_vn_yawn": {
+    "x": 576,
+    "y": 3984,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_ba_ba_hong_blink": {
+    "x": 144,
+    "y": 7536,
+    "w": 144,
+    "h": 48,
+    "frames": 3
+  },
+  "05_tops/ao_ba_ba_hong_chill": {
+    "x": 288,
+    "y": 3024,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_ba_ba_hong_climb": {
+    "x": 576,
+    "y": 7344,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_ba_ba_hong_dismiss_happy": {
+    "x": 384,
+    "y": 2208,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_ba_ba_hong_dismiss_lonely": {
+    "x": 0,
+    "y": 1872,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_ba_ba_hong_dragged": {
+    "x": 384,
+    "y": 6624,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_ba_ba_hong_eat": {
+    "x": 0,
+    "y": 5376,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_ba_ba_hong_happy": {
+    "x": 576,
+    "y": 4320,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_ba_ba_hong_heal": {
+    "x": 288,
+    "y": 4032,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_ba_ba_hong_idle": {
+    "x": 384,
+    "y": 7248,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_ba_ba_hong_jump": {
+    "x": 0,
+    "y": 7056,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_ba_ba_hong_land_mattress": {
+    "x": 288,
+    "y": 4464,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_ba_ba_hong_read_book": {
+    "x": 576,
+    "y": 4992,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_ba_ba_hong_resist_dismiss": {
+    "x": 576,
+    "y": 4848,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_ba_ba_hong_sad": {
+    "x": 192,
+    "y": 6384,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_ba_ba_hong_sleep": {
+    "x": 0,
+    "y": 48,
+    "w": 672,
+    "h": 48,
+    "frames": 14
+  },
+  "05_tops/ao_ba_ba_hong_study": {
+    "x": 576,
+    "y": 4992,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_ba_ba_hong_talk": {
+    "x": 384,
+    "y": 816,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_ba_ba_hong_thrown": {
+    "x": 0,
+    "y": 6768,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_ba_ba_hong_wakeup": {
+    "x": 576,
+    "y": 3024,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_ba_ba_hong_walk": {
+    "x": 0,
+    "y": 864,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_ba_ba_hong_watch_movie": {
+    "x": 384,
+    "y": 1392,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_ba_ba_hong_work": {
+    "x": 576,
+    "y": 3600,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_ba_ba_hong_yawn": {
+    "x": 576,
+    "y": 3456,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_ba_ba_nau_blink": {
+    "x": 576,
+    "y": 7584,
+    "w": 144,
+    "h": 48,
+    "frames": 3
+  },
+  "05_tops/ao_ba_ba_nau_chill": {
+    "x": 288,
+    "y": 4896,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_ba_ba_nau_climb": {
+    "x": 384,
+    "y": 6816,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_ba_ba_nau_dismiss_happy": {
+    "x": 384,
+    "y": 2976,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_ba_ba_nau_dismiss_lonely": {
+    "x": 384,
+    "y": 1536,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_ba_ba_nau_dragged": {
+    "x": 576,
+    "y": 6720,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_ba_ba_nau_eat": {
+    "x": 0,
+    "y": 5952,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_ba_ba_nau_happy": {
+    "x": 576,
+    "y": 3312,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_ba_ba_nau_heal": {
+    "x": 288,
+    "y": 4128,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_ba_ba_nau_idle": {
+    "x": 192,
+    "y": 7392,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_ba_ba_nau_jump": {
+    "x": 384,
+    "y": 7392,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_ba_ba_nau_land_mattress": {
+    "x": 576,
+    "y": 5856,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_ba_ba_nau_read_book": {
+    "x": 288,
+    "y": 5712,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_ba_ba_nau_resist_dismiss": {
+    "x": 0,
+    "y": 6000,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_ba_ba_nau_sad": {
+    "x": 192,
+    "y": 6528,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_ba_ba_nau_sleep": {
+    "x": 0,
+    "y": 0,
+    "w": 672,
+    "h": 48,
+    "frames": 14
+  },
+  "05_tops/ao_ba_ba_nau_study": {
+    "x": 288,
+    "y": 5712,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_ba_ba_nau_talk": {
+    "x": 384,
+    "y": 912,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_ba_ba_nau_thrown": {
+    "x": 576,
+    "y": 7152,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_ba_ba_nau_wakeup": {
+    "x": 288,
+    "y": 4800,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_ba_ba_nau_walk": {
+    "x": 384,
+    "y": 1056,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_ba_ba_nau_watch_movie": {
+    "x": 0,
+    "y": 2688,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_ba_ba_nau_work": {
+    "x": 0,
+    "y": 3264,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_ba_ba_nau_yawn": {
+    "x": 288,
+    "y": 3168,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_co_do_sao_vang_blink": {
+    "x": 384,
+    "y": 7488,
+    "w": 144,
+    "h": 48,
+    "frames": 3
+  },
+  "05_tops/ao_co_do_sao_vang_chill": {
+    "x": 288,
+    "y": 3792,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_co_do_sao_vang_climb": {
+    "x": 768,
+    "y": 6576,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_co_do_sao_vang_dismiss_happy": {
+    "x": 384,
+    "y": 2928,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_co_do_sao_vang_dismiss_lonely": {
+    "x": 384,
+    "y": 2400,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_co_do_sao_vang_dragged": {
+    "x": 768,
+    "y": 6768,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_co_do_sao_vang_eat": {
+    "x": 288,
+    "y": 3840,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_co_do_sao_vang_happy": {
+    "x": 576,
+    "y": 6288,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_co_do_sao_vang_heal": {
+    "x": 0,
+    "y": 4560,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_co_do_sao_vang_idle": {
+    "x": 0,
+    "y": 6816,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_co_do_sao_vang_jump": {
+    "x": 0,
+    "y": 7488,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_co_do_sao_vang_land_mattress": {
+    "x": 576,
+    "y": 5568,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_co_do_sao_vang_read_book": {
+    "x": 576,
+    "y": 5712,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_co_do_sao_vang_resist_dismiss": {
+    "x": 288,
+    "y": 3936,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_co_do_sao_vang_sad": {
+    "x": 576,
+    "y": 7008,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_co_do_sao_vang_sleep": {
+    "x": 0,
+    "y": 192,
+    "w": 672,
+    "h": 48,
+    "frames": 14
+  },
+  "05_tops/ao_co_do_sao_vang_study": {
+    "x": 576,
+    "y": 5712,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_co_do_sao_vang_talk": {
+    "x": 384,
+    "y": 2592,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_co_do_sao_vang_thrown": {
+    "x": 576,
+    "y": 6816,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_co_do_sao_vang_wakeup": {
+    "x": 0,
+    "y": 4704,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_co_do_sao_vang_walk": {
+    "x": 384,
+    "y": 1248,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_co_do_sao_vang_watch_movie": {
+    "x": 0,
+    "y": 1248,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_co_do_sao_vang_work": {
+    "x": 576,
+    "y": 5328,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_co_do_sao_vang_yawn": {
+    "x": 288,
+    "y": 5040,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_dai_do_tet_blink": {
+    "x": 576,
+    "y": 7536,
+    "w": 144,
+    "h": 48,
+    "frames": 3
+  },
+  "05_tops/ao_dai_do_tet_chill": {
+    "x": 0,
+    "y": 4320,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_dai_do_tet_climb": {
+    "x": 768,
+    "y": 6480,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_dai_do_tet_dismiss_happy": {
+    "x": 384,
+    "y": 624,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_dai_do_tet_dismiss_lonely": {
+    "x": 384,
+    "y": 1152,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_dai_do_tet_dragged": {
+    "x": 192,
+    "y": 7296,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_dai_do_tet_eat": {
+    "x": 576,
+    "y": 6048,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_dai_do_tet_happy": {
+    "x": 288,
+    "y": 3696,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_dai_do_tet_heal": {
+    "x": 288,
+    "y": 6192,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_dai_do_tet_idle": {
+    "x": 0,
+    "y": 6672,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_dai_do_tet_jump": {
+    "x": 384,
+    "y": 6432,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_dai_do_tet_land_mattress": {
+    "x": 288,
+    "y": 5232,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_dai_do_tet_read_book": {
+    "x": 0,
+    "y": 3888,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_dai_do_tet_resist_dismiss": {
+    "x": 576,
+    "y": 4752,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_dai_do_tet_sad": {
+    "x": 768,
+    "y": 6864,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_dai_do_tet_sleep": {
+    "x": 0,
+    "y": 336,
+    "w": 672,
+    "h": 48,
+    "frames": 14
+  },
+  "05_tops/ao_dai_do_tet_study": {
+    "x": 0,
+    "y": 3888,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_dai_do_tet_talk": {
+    "x": 384,
+    "y": 2256,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_dai_do_tet_thrown": {
+    "x": 0,
+    "y": 7344,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_dai_do_tet_wakeup": {
+    "x": 0,
+    "y": 5616,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_dai_do_tet_walk": {
+    "x": 0,
+    "y": 2544,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_dai_do_tet_watch_movie": {
+    "x": 384,
+    "y": 1584,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_dai_do_tet_work": {
+    "x": 0,
+    "y": 5664,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_dai_do_tet_yawn": {
+    "x": 576,
+    "y": 6144,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_dai_trang_blink": {
+    "x": 144,
+    "y": 7632,
+    "w": 144,
+    "h": 48,
+    "frames": 3
+  },
+  "05_tops/ao_dai_trang_chill": {
+    "x": 288,
+    "y": 4176,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_dai_trang_climb": {
+    "x": 192,
+    "y": 6864,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_dai_trang_dismiss_happy": {
+    "x": 384,
+    "y": 1824,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_dai_trang_dismiss_lonely": {
+    "x": 384,
+    "y": 768,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_dai_trang_dragged": {
+    "x": 768,
+    "y": 6720,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_dai_trang_eat": {
+    "x": 288,
+    "y": 4320,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_dai_trang_happy": {
+    "x": 576,
+    "y": 4800,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_dai_trang_heal": {
+    "x": 288,
+    "y": 3456,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_dai_trang_idle": {
+    "x": 192,
+    "y": 7008,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_dai_trang_jump": {
+    "x": 384,
+    "y": 7344,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_dai_trang_land_mattress": {
+    "x": 0,
+    "y": 4176,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_dai_trang_read_book": {
+    "x": 576,
+    "y": 5760,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_dai_trang_resist_dismiss": {
+    "x": 288,
+    "y": 3216,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_dai_trang_sad": {
+    "x": 192,
+    "y": 6624,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_dai_trang_sleep": {
+    "x": 0,
+    "y": 432,
+    "w": 672,
+    "h": 48,
+    "frames": 14
+  },
+  "05_tops/ao_dai_trang_study": {
+    "x": 576,
+    "y": 5760,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_dai_trang_talk": {
+    "x": 0,
+    "y": 1776,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_dai_trang_thrown": {
+    "x": 0,
+    "y": 6432,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_dai_trang_wakeup": {
+    "x": 576,
+    "y": 6000,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_dai_trang_walk": {
+    "x": 0,
+    "y": 768,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_dai_trang_watch_movie": {
+    "x": 0,
+    "y": 2352,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_dai_trang_work": {
+    "x": 288,
+    "y": 3744,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_dai_trang_yawn": {
+    "x": 0,
+    "y": 3120,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_doan_thanh_nien_blink": {
+    "x": 0,
+    "y": 7632,
+    "w": 144,
+    "h": 48,
+    "frames": 3
+  },
+  "05_tops/ao_doan_thanh_nien_chill": {
+    "x": 576,
+    "y": 5952,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_doan_thanh_nien_climb": {
+    "x": 576,
+    "y": 6624,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_doan_thanh_nien_dismiss_happy": {
+    "x": 0,
+    "y": 1584,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_doan_thanh_nien_dismiss_lonely": {
+    "x": 384,
+    "y": 1200,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_doan_thanh_nien_dragged": {
+    "x": 384,
+    "y": 6912,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_doan_thanh_nien_eat": {
+    "x": 576,
+    "y": 3648,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_doan_thanh_nien_happy": {
+    "x": 0,
+    "y": 4608,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_doan_thanh_nien_heal": {
+    "x": 0,
+    "y": 5904,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_doan_thanh_nien_idle": {
+    "x": 192,
+    "y": 6720,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_doan_thanh_nien_jump": {
+    "x": 768,
+    "y": 6912,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_doan_thanh_nien_land_mattress": {
+    "x": 576,
+    "y": 4176,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_doan_thanh_nien_read_book": {
+    "x": 288,
+    "y": 4992,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_doan_thanh_nien_resist_dismiss": {
+    "x": 288,
+    "y": 6288,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_doan_thanh_nien_sad": {
+    "x": 384,
+    "y": 6768,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_doan_thanh_nien_sleep": {
+    "x": 0,
+    "y": 528,
+    "w": 672,
+    "h": 48,
+    "frames": 14
+  },
+  "05_tops/ao_doan_thanh_nien_study": {
+    "x": 288,
+    "y": 4992,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_doan_thanh_nien_talk": {
+    "x": 384,
+    "y": 2160,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_doan_thanh_nien_thrown": {
+    "x": 0,
+    "y": 6624,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_doan_thanh_nien_wakeup": {
+    "x": 576,
+    "y": 4080,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_doan_thanh_nien_walk": {
+    "x": 384,
+    "y": 2736,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_doan_thanh_nien_watch_movie": {
+    "x": 384,
+    "y": 2448,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_doan_thanh_nien_work": {
+    "x": 0,
+    "y": 4272,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_doan_thanh_nien_yawn": {
+    "x": 0,
+    "y": 3600,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_tu_than_blink": {
+    "x": 816,
+    "y": 7488,
+    "w": 144,
+    "h": 48,
+    "frames": 3
+  },
+  "05_tops/ao_tu_than_chill": {
+    "x": 0,
+    "y": 5808,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_tu_than_climb": {
+    "x": 576,
+    "y": 6864,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_tu_than_dismiss_happy": {
+    "x": 384,
+    "y": 1488,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_tu_than_dismiss_lonely": {
+    "x": 384,
+    "y": 960,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_tu_than_dragged": {
+    "x": 576,
+    "y": 7248,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_tu_than_eat": {
+    "x": 576,
+    "y": 5664,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_tu_than_happy": {
+    "x": 576,
+    "y": 4944,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_tu_than_heal": {
+    "x": 0,
+    "y": 3168,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_tu_than_idle": {
+    "x": 192,
+    "y": 6816,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_tu_than_jump": {
+    "x": 192,
+    "y": 6768,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_tu_than_land_mattress": {
+    "x": 0,
+    "y": 5232,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_tu_than_read_book": {
+    "x": 288,
+    "y": 4560,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_tu_than_resist_dismiss": {
+    "x": 576,
+    "y": 3264,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_tu_than_sad": {
+    "x": 576,
+    "y": 6960,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_tu_than_sleep": {
+    "x": 0,
+    "y": 144,
+    "w": 672,
+    "h": 48,
+    "frames": 14
+  },
+  "05_tops/ao_tu_than_study": {
+    "x": 288,
+    "y": 4560,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_tu_than_talk": {
+    "x": 384,
+    "y": 2112,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_tu_than_thrown": {
+    "x": 384,
+    "y": 6864,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/ao_tu_than_wakeup": {
+    "x": 576,
+    "y": 4416,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_tu_than_walk": {
+    "x": 384,
+    "y": 2784,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_tu_than_watch_movie": {
+    "x": 0,
+    "y": 1056,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/ao_tu_than_work": {
+    "x": 0,
+    "y": 5760,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/ao_tu_than_yawn": {
+    "x": 576,
+    "y": 5472,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/dong_phuc_hoc_sinh_vn_blink": {
+    "x": 144,
+    "y": 7584,
+    "w": 144,
+    "h": 48,
+    "frames": 3
+  },
+  "05_tops/dong_phuc_hoc_sinh_vn_chill": {
+    "x": 576,
+    "y": 4464,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/dong_phuc_hoc_sinh_vn_climb": {
+    "x": 0,
+    "y": 6960,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/dong_phuc_hoc_sinh_vn_dismiss_happy": {
+    "x": 0,
+    "y": 2832,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/dong_phuc_hoc_sinh_vn_dismiss_lonely": {
+    "x": 0,
+    "y": 2976,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/dong_phuc_hoc_sinh_vn_dragged": {
+    "x": 192,
+    "y": 7344,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/dong_phuc_hoc_sinh_vn_eat": {
+    "x": 576,
+    "y": 3840,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/dong_phuc_hoc_sinh_vn_happy": {
+    "x": 576,
+    "y": 6240,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/dong_phuc_hoc_sinh_vn_heal": {
+    "x": 0,
+    "y": 6048,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/dong_phuc_hoc_sinh_vn_idle": {
+    "x": 384,
+    "y": 7104,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/dong_phuc_hoc_sinh_vn_jump": {
+    "x": 384,
+    "y": 7152,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/dong_phuc_hoc_sinh_vn_land_mattress": {
+    "x": 0,
+    "y": 3024,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/dong_phuc_hoc_sinh_vn_read_book": {
+    "x": 0,
+    "y": 6192,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/dong_phuc_hoc_sinh_vn_resist_dismiss": {
+    "x": 0,
+    "y": 4512,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/dong_phuc_hoc_sinh_vn_sad": {
+    "x": 576,
+    "y": 7056,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/dong_phuc_hoc_sinh_vn_sleep": {
+    "x": 0,
+    "y": 384,
+    "w": 672,
+    "h": 48,
+    "frames": 14
+  },
+  "05_tops/dong_phuc_hoc_sinh_vn_study": {
+    "x": 0,
+    "y": 6192,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/dong_phuc_hoc_sinh_vn_talk": {
+    "x": 384,
+    "y": 1440,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/dong_phuc_hoc_sinh_vn_thrown": {
+    "x": 768,
+    "y": 7008,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/dong_phuc_hoc_sinh_vn_wakeup": {
+    "x": 0,
+    "y": 3504,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/dong_phuc_hoc_sinh_vn_walk": {
+    "x": 0,
+    "y": 1968,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/dong_phuc_hoc_sinh_vn_watch_movie": {
+    "x": 0,
+    "y": 672,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/dong_phuc_hoc_sinh_vn_work": {
+    "x": 288,
+    "y": 3264,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/dong_phuc_hoc_sinh_vn_yawn": {
+    "x": 288,
+    "y": 4080,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/khan_dong_tet_blink": {
+    "x": 720,
+    "y": 7536,
+    "w": 144,
+    "h": 48,
+    "frames": 3
+  },
+  "08_hats/khan_dong_tet_chill": {
+    "x": 0,
+    "y": 5280,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/khan_dong_tet_climb": {
+    "x": 192,
+    "y": 7152,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/khan_dong_tet_dismiss_happy": {
+    "x": 0,
+    "y": 1920,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/khan_dong_tet_dismiss_lonely": {
+    "x": 384,
+    "y": 1632,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/khan_dong_tet_dragged": {
+    "x": 192,
+    "y": 7104,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/khan_dong_tet_eat": {
+    "x": 576,
+    "y": 3216,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/khan_dong_tet_happy": {
+    "x": 0,
+    "y": 4656,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/khan_dong_tet_heal": {
+    "x": 288,
+    "y": 5808,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/khan_dong_tet_idle": {
+    "x": 672,
+    "y": 6336,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/khan_dong_tet_jump": {
+    "x": 384,
+    "y": 7008,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/khan_dong_tet_land_mattress": {
+    "x": 288,
+    "y": 3120,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/khan_dong_tet_read_book": {
+    "x": 576,
+    "y": 5232,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/khan_dong_tet_resist_dismiss": {
+    "x": 288,
+    "y": 5616,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/khan_dong_tet_sad": {
+    "x": 384,
+    "y": 6672,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/khan_dong_tet_sleep": {
+    "x": 0,
+    "y": 576,
+    "w": 672,
+    "h": 48,
+    "frames": 14
+  },
+  "08_hats/khan_dong_tet_study": {
+    "x": 288,
+    "y": 4704,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/khan_dong_tet_talk": {
+    "x": 384,
+    "y": 1008,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/khan_dong_tet_thrown": {
+    "x": 384,
+    "y": 6480,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/khan_dong_tet_wakeup": {
+    "x": 288,
+    "y": 3888,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/khan_dong_tet_walk": {
+    "x": 384,
+    "y": 1104,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/khan_dong_tet_watch_movie": {
+    "x": 0,
+    "y": 1344,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/khan_dong_tet_work": {
+    "x": 288,
+    "y": 6144,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/khan_dong_tet_yawn": {
+    "x": 576,
+    "y": 5904,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/khan_ran_nam_bo_blink": {
+    "x": 720,
+    "y": 7584,
+    "w": 144,
+    "h": 48,
+    "frames": 3
+  },
+  "08_hats/khan_ran_nam_bo_chill": {
+    "x": 0,
+    "y": 5040,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/khan_ran_nam_bo_climb": {
+    "x": 480,
+    "y": 6336,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/khan_ran_nam_bo_dismiss_happy": {
+    "x": 0,
+    "y": 2784,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/khan_ran_nam_bo_dismiss_lonely": {
+    "x": 0,
+    "y": 1008,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/khan_ran_nam_bo_dragged": {
+    "x": 768,
+    "y": 7344,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/khan_ran_nam_bo_eat": {
+    "x": 288,
+    "y": 4608,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/khan_ran_nam_bo_happy": {
+    "x": 288,
+    "y": 5376,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/khan_ran_nam_bo_heal": {
+    "x": 0,
+    "y": 4368,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/khan_ran_nam_bo_idle": {
+    "x": 768,
+    "y": 7248,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/khan_ran_nam_bo_jump": {
+    "x": 576,
+    "y": 7200,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/khan_ran_nam_bo_land_mattress": {
+    "x": 288,
+    "y": 4752,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/khan_ran_nam_bo_read_book": {
+    "x": 288,
+    "y": 5760,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/khan_ran_nam_bo_resist_dismiss": {
+    "x": 288,
+    "y": 5472,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/khan_ran_nam_bo_sad": {
+    "x": 192,
+    "y": 7248,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/khan_ran_nam_bo_sleep": {
+    "x": 0,
+    "y": 576,
+    "w": 672,
+    "h": 48,
+    "frames": 14
+  },
+  "08_hats/khan_ran_nam_bo_study": {
+    "x": 576,
+    "y": 4656,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/khan_ran_nam_bo_talk": {
+    "x": 0,
+    "y": 1536,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/khan_ran_nam_bo_thrown": {
+    "x": 0,
+    "y": 6576,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/khan_ran_nam_bo_wakeup": {
+    "x": 288,
+    "y": 3552,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/khan_ran_nam_bo_walk": {
+    "x": 0,
+    "y": 2112,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/khan_ran_nam_bo_watch_movie": {
+    "x": 0,
+    "y": 1392,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/khan_ran_nam_bo_work": {
+    "x": 576,
+    "y": 5280,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/khan_ran_nam_bo_yawn": {
+    "x": 576,
+    "y": 3408,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/mu_coi_blink": {
+    "x": 864,
+    "y": 7536,
+    "w": 144,
+    "h": 48,
+    "frames": 3
+  },
+  "08_hats/mu_coi_chill": {
+    "x": 576,
+    "y": 5136,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/mu_coi_climb": {
+    "x": 0,
+    "y": 6528,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/mu_coi_dismiss_happy": {
+    "x": 0,
+    "y": 1104,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/mu_coi_dismiss_lonely": {
+    "x": 384,
+    "y": 1728,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/mu_coi_dragged": {
+    "x": 384,
+    "y": 7440,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/mu_coi_eat": {
+    "x": 576,
+    "y": 3120,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/mu_coi_happy": {
+    "x": 576,
+    "y": 5808,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/mu_coi_heal": {
+    "x": 0,
+    "y": 4032,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/mu_coi_idle": {
+    "x": 768,
+    "y": 7392,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/mu_coi_jump": {
+    "x": 0,
+    "y": 7392,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/mu_coi_land_mattress": {
+    "x": 576,
+    "y": 5184,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/mu_coi_read_book": {
+    "x": 0,
+    "y": 6288,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/mu_coi_resist_dismiss": {
+    "x": 0,
+    "y": 3408,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/mu_coi_sad": {
+    "x": 576,
+    "y": 6912,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/mu_coi_sleep": {
+    "x": 0,
+    "y": 576,
+    "w": 672,
+    "h": 48,
+    "frames": 14
+  },
+  "08_hats/mu_coi_study": {
+    "x": 0,
+    "y": 5856,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/mu_coi_talk": {
+    "x": 0,
+    "y": 2880,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/mu_coi_thrown": {
+    "x": 768,
+    "y": 7296,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/mu_coi_wakeup": {
+    "x": 576,
+    "y": 4512,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/mu_coi_walk": {
+    "x": 0,
+    "y": 2400,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/mu_coi_watch_movie": {
+    "x": 384,
+    "y": 2880,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/mu_coi_work": {
+    "x": 288,
+    "y": 4416,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/mu_coi_yawn": {
+    "x": 576,
+    "y": 3072,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/mu_len_hoa_cuc_blink": {
+    "x": 672,
+    "y": 7488,
+    "w": 144,
+    "h": 48,
+    "frames": 3
+  },
+  "08_hats/mu_len_hoa_cuc_chill": {
+    "x": 576,
+    "y": 4896,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/mu_len_hoa_cuc_climb": {
+    "x": 768,
+    "y": 6432,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/mu_len_hoa_cuc_dismiss_happy": {
+    "x": 0,
+    "y": 2160,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/mu_len_hoa_cuc_dismiss_lonely": {
+    "x": 384,
+    "y": 2640,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/mu_len_hoa_cuc_dragged": {
+    "x": 384,
+    "y": 6528,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/mu_len_hoa_cuc_eat": {
+    "x": 0,
+    "y": 6240,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/mu_len_hoa_cuc_happy": {
+    "x": 0,
+    "y": 4992,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/mu_len_hoa_cuc_heal": {
+    "x": 576,
+    "y": 4032,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/mu_len_hoa_cuc_idle": {
+    "x": 0,
+    "y": 6864,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/mu_len_hoa_cuc_jump": {
+    "x": 768,
+    "y": 7152,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/mu_len_hoa_cuc_land_mattress": {
+    "x": 0,
+    "y": 4128,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/mu_len_hoa_cuc_read_book": {
+    "x": 288,
+    "y": 5952,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/mu_len_hoa_cuc_resist_dismiss": {
+    "x": 288,
+    "y": 4848,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/mu_len_hoa_cuc_sad": {
+    "x": 576,
+    "y": 6432,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/mu_len_hoa_cuc_sleep": {
+    "x": 0,
+    "y": 576,
+    "w": 672,
+    "h": 48,
+    "frames": 14
+  },
+  "08_hats/mu_len_hoa_cuc_study": {
+    "x": 0,
+    "y": 4800,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/mu_len_hoa_cuc_talk": {
+    "x": 384,
+    "y": 1968,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/mu_len_hoa_cuc_thrown": {
+    "x": 576,
+    "y": 6384,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/mu_len_hoa_cuc_wakeup": {
+    "x": 0,
+    "y": 3648,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/mu_len_hoa_cuc_walk": {
+    "x": 0,
+    "y": 2256,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/mu_len_hoa_cuc_watch_movie": {
+    "x": 384,
+    "y": 2016,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/mu_len_hoa_cuc_work": {
+    "x": 288,
+    "y": 5904,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/mu_len_hoa_cuc_yawn": {
+    "x": 0,
+    "y": 3216,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/mu_tai_beo_blink": {
+    "x": 528,
+    "y": 7488,
+    "w": 144,
+    "h": 48,
+    "frames": 3
+  },
+  "08_hats/mu_tai_beo_chill": {
+    "x": 576,
+    "y": 6192,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/mu_tai_beo_climb": {
+    "x": 0,
+    "y": 7296,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/mu_tai_beo_dismiss_happy": {
+    "x": 0,
+    "y": 912,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/mu_tai_beo_dismiss_lonely": {
+    "x": 384,
+    "y": 1296,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/mu_tai_beo_dragged": {
+    "x": 288,
+    "y": 6336,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/mu_tai_beo_eat": {
+    "x": 0,
+    "y": 3744,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/mu_tai_beo_happy": {
+    "x": 288,
+    "y": 6096,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/mu_tai_beo_heal": {
+    "x": 576,
+    "y": 4224,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/mu_tai_beo_idle": {
+    "x": 0,
+    "y": 7008,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/mu_tai_beo_jump": {
+    "x": 768,
+    "y": 6672,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/mu_tai_beo_land_mattress": {
+    "x": 0,
+    "y": 3072,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/mu_tai_beo_read_book": {
+    "x": 0,
+    "y": 4944,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/mu_tai_beo_resist_dismiss": {
+    "x": 0,
+    "y": 3696,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/mu_tai_beo_sad": {
+    "x": 576,
+    "y": 7392,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/mu_tai_beo_sleep": {
+    "x": 0,
+    "y": 576,
+    "w": 672,
+    "h": 48,
+    "frames": 14
+  },
+  "08_hats/mu_tai_beo_study": {
+    "x": 0,
+    "y": 5136,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/mu_tai_beo_talk": {
+    "x": 384,
+    "y": 1872,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/mu_tai_beo_thrown": {
+    "x": 192,
+    "y": 6912,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/mu_tai_beo_wakeup": {
+    "x": 288,
+    "y": 5856,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/mu_tai_beo_walk": {
+    "x": 0,
+    "y": 1440,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/mu_tai_beo_watch_movie": {
+    "x": 0,
+    "y": 1824,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/mu_tai_beo_work": {
+    "x": 0,
+    "y": 4416,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/mu_tai_beo_yawn": {
+    "x": 0,
+    "y": 4464,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_bao_hiem_xe_om_blink": {
+    "x": 432,
+    "y": 7536,
+    "w": 144,
+    "h": 48,
+    "frames": 3
+  },
+  "08_hats/non_bao_hiem_xe_om_chill": {
+    "x": 576,
+    "y": 3360,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_bao_hiem_xe_om_climb": {
+    "x": 0,
+    "y": 7152,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/non_bao_hiem_xe_om_dismiss_happy": {
+    "x": 0,
+    "y": 1200,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/non_bao_hiem_xe_om_dismiss_lonely": {
+    "x": 0,
+    "y": 2016,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/non_bao_hiem_xe_om_dragged": {
+    "x": 192,
+    "y": 7488,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/non_bao_hiem_xe_om_eat": {
+    "x": 0,
+    "y": 4752,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_bao_hiem_xe_om_happy": {
+    "x": 0,
+    "y": 3552,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_bao_hiem_xe_om_heal": {
+    "x": 576,
+    "y": 5088,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_bao_hiem_xe_om_idle": {
+    "x": 0,
+    "y": 6480,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/non_bao_hiem_xe_om_jump": {
+    "x": 0,
+    "y": 6384,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/non_bao_hiem_xe_om_land_mattress": {
+    "x": 288,
+    "y": 4512,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_bao_hiem_xe_om_read_book": {
+    "x": 0,
+    "y": 5184,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_bao_hiem_xe_om_resist_dismiss": {
+    "x": 288,
+    "y": 5136,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_bao_hiem_xe_om_sad": {
+    "x": 0,
+    "y": 6912,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/non_bao_hiem_xe_om_sleep": {
+    "x": 0,
+    "y": 576,
+    "w": 672,
+    "h": 48,
+    "frames": 14
+  },
+  "08_hats/non_bao_hiem_xe_om_study": {
+    "x": 576,
+    "y": 4128,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_bao_hiem_xe_om_talk": {
+    "x": 384,
+    "y": 1680,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/non_bao_hiem_xe_om_thrown": {
+    "x": 192,
+    "y": 7056,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/non_bao_hiem_xe_om_wakeup": {
+    "x": 288,
+    "y": 6000,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_bao_hiem_xe_om_walk": {
+    "x": 384,
+    "y": 2352,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/non_bao_hiem_xe_om_watch_movie": {
+    "x": 0,
+    "y": 2208,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/non_bao_hiem_xe_om_work": {
+    "x": 0,
+    "y": 4224,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_bao_hiem_xe_om_yawn": {
+    "x": 0,
+    "y": 6096,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_la_blink": {
+    "x": 864,
+    "y": 7584,
+    "w": 144,
+    "h": 48,
+    "frames": 3
+  },
+  "08_hats/non_la_chill": {
+    "x": 288,
+    "y": 6240,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_la_climb": {
+    "x": 384,
+    "y": 6384,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/non_la_dismiss_happy": {
+    "x": 0,
+    "y": 2304,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/non_la_dismiss_lonely": {
+    "x": 0,
+    "y": 2640,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/non_la_dragged": {
+    "x": 384,
+    "y": 6720,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/non_la_eat": {
+    "x": 0,
+    "y": 6144,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_la_happy": {
+    "x": 288,
+    "y": 3360,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_la_heal": {
+    "x": 288,
+    "y": 3072,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_la_idle": {
+    "x": 576,
+    "y": 6576,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/non_la_jump": {
+    "x": 768,
+    "y": 6624,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/non_la_land_mattress": {
+    "x": 0,
+    "y": 4848,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_la_read_book": {
+    "x": 288,
+    "y": 4656,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_la_resist_dismiss": {
+    "x": 288,
+    "y": 4368,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_la_sad": {
+    "x": 768,
+    "y": 6960,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/non_la_sleep": {
+    "x": 0,
+    "y": 576,
+    "w": 672,
+    "h": 48,
+    "frames": 14
+  },
+  "08_hats/non_la_study": {
+    "x": 288,
+    "y": 4224,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_la_talk": {
+    "x": 0,
+    "y": 816,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/non_la_thrown": {
+    "x": 576,
+    "y": 7104,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/non_la_wakeup": {
+    "x": 576,
+    "y": 4704,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_la_walk": {
+    "x": 0,
+    "y": 1728,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/non_la_watch_movie": {
+    "x": 384,
+    "y": 2304,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/non_la_work": {
+    "x": 288,
+    "y": 5184,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_la_yawn": {
+    "x": 576,
+    "y": 5040,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_quai_thao_blink": {
+    "x": 0,
+    "y": 7584,
+    "w": 144,
+    "h": 48,
+    "frames": 3
+  },
+  "08_hats/non_quai_thao_chill": {
+    "x": 288,
+    "y": 3648,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_quai_thao_climb": {
+    "x": 384,
+    "y": 7200,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/non_quai_thao_dismiss_happy": {
+    "x": 384,
+    "y": 2496,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/non_quai_thao_dismiss_lonely": {
+    "x": 0,
+    "y": 2592,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/non_quai_thao_dragged": {
+    "x": 192,
+    "y": 7440,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/non_quai_thao_eat": {
+    "x": 0,
+    "y": 3360,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_quai_thao_happy": {
+    "x": 288,
+    "y": 6048,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_quai_thao_heal": {
+    "x": 576,
+    "y": 3504,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_quai_thao_idle": {
+    "x": 576,
+    "y": 6480,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/non_quai_thao_jump": {
+    "x": 768,
+    "y": 6384,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/non_quai_thao_land_mattress": {
+    "x": 576,
+    "y": 3168,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_quai_thao_read_book": {
+    "x": 576,
+    "y": 3552,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_quai_thao_resist_dismiss": {
+    "x": 288,
+    "y": 3408,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_quai_thao_sad": {
+    "x": 0,
+    "y": 7200,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/non_quai_thao_sleep": {
+    "x": 0,
+    "y": 576,
+    "w": 672,
+    "h": 48,
+    "frames": 14
+  },
+  "08_hats/non_quai_thao_study": {
+    "x": 288,
+    "y": 3504,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_quai_thao_talk": {
+    "x": 0,
+    "y": 624,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/non_quai_thao_thrown": {
+    "x": 384,
+    "y": 6960,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/non_quai_thao_wakeup": {
+    "x": 288,
+    "y": 3984,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_quai_thao_walk": {
+    "x": 0,
+    "y": 2496,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/non_quai_thao_watch_movie": {
+    "x": 384,
+    "y": 1920,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/non_quai_thao_work": {
+    "x": 576,
+    "y": 4608,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_quai_thao_yawn": {
+    "x": 576,
+    "y": 4368,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "frame_w": 96,
+  "frame_h": 96
+}

@@ -135,6 +135,22 @@ class CharacterViewModel(application: Application) : AndroidViewModel(applicatio
             showFeedback("${bodyType.label} pack not uploaded yet")
             return
         }
+        val previousBody = _uiState.value.config.bodyType
+        if (previousBody != bodyType) {
+            spriteRepo.evictOtherBodyTypes(bodyType)
+            val oldBasePrefix = "base_${previousBody.key}:"
+            val oldLifestylePrefix = "lifestyle_${previousBody.key}:"
+            val oldVnPrefix = "${ModularCharacterConfig.vnOutfitsPackFor(previousBody)}:"
+            _uiState.update { cur ->
+                cur.copy(
+                    thumbnails = cur.thumbnails.filterKeys { k ->
+                        !k.startsWith(oldBasePrefix) &&
+                            !k.startsWith(oldLifestylePrefix) &&
+                            !k.startsWith(oldVnPrefix)
+                    },
+                )
+            }
+        }
         applyEquipmentChange { it.copy(bodyType = bodyType) }
     }
     fun updateGender(gender: Gender) = applyEquipmentChange { it.copy(gender = gender) }
@@ -476,7 +492,7 @@ class CharacterViewModel(application: Application) : AndroidViewModel(applicatio
         val cfg = state.config
         val body = cfg.bodyType.key
         val basePack = "base_$body"
-        val vnOutfitPack = "vn_outfits_$body"
+        val vnOutfitPack = ModularCharacterConfig.vnOutfitsPackFor(cfg.bodyType)
 
         val requests: List<Pair<String, String>> = when (state.selectedSection) {
             MainSectionTab.WARDROBE -> when (state.selectedWardrobeTab) {

@@ -167,10 +167,10 @@ enum class AnimType(
     val defaultFps: Int,
     val isLifestyle: Boolean = false,
 ) {
-    IDLE("idle", "Idle", 6),
+    IDLE("idle", "Idle", 4),
     BLINK("blink", "Blink", 8),
     YAWN("yawn", "Yawn", 6),
-    SLEEP("sleep", "Sleep", 6),
+    SLEEP("sleep", "Sleep", 2),
     WAKEUP("wakeup", "Wakeup", 8),
     HAPPY("happy", "Happy", 8),
     SAD("sad", "Sad", 5),
@@ -284,11 +284,11 @@ data class ModularCharacterConfig(
 
     /**
      * Ordered 9-layer Texture Atlas lookup specs from bottom (`01_body`) to top (`09_props`):
-     * - 12 base animations route to `base_{chibi|standard|tall}`.
-     * - Lifestyle animations route to `lifestyle_{chibi|standard|tall}`.
-     * - Special VN outfits/hats route their specific layer to `vn_outfits_{chibi|standard|tall}`.
-     * - Layer 9 (`09_props`) routes to `vn_blankets_48` for `sleep`/`wakeup` when [equippedBlanketId]
-     *   is provided, `vn_props_48` for consumables, or `props_all` for built-in props.
+     * - 12 base animations route to `base_{bodyType}`.
+     * - Lifestyle animations route to `lifestyle_{bodyType}`.
+     * - Special VN outfits/hats route their specific layer to `vn_outfits_96_{bodyType}`.
+     * - Layer 9 (`09_props`) routes to `vn_blankets_96` for `sleep`/`wakeup` when [equippedBlanketId]
+     *   is provided, `vn_props_96` for consumables, or `props_all` for built-in props.
      */
     fun atlasLayerSpecs(
         anim: AnimType,
@@ -301,7 +301,7 @@ data class ModularCharacterConfig(
         val skinKey = skinTone.spriteToneKey
         val hairColorKey = hairColor.spriteColorKey
         val charPack = if (anim.isLifestyle) "lifestyle_$bodyKey" else "base_$bodyKey"
-        val vnOutfitPack = "vn_outfits_$bodyKey"
+        val vnOutfitPack = vnOutfitsPackFor(bodyType)
         val a = anim.key
         val activeProp = if (customVnPropId != null) PropStyle.NONE else resolveActiveProp(anim, propOverride)
 
@@ -353,8 +353,11 @@ data class ModularCharacterConfig(
 
     companion object {
         const val PROPS_ATLAS_PACK = "props_all"
-        const val VN_PROPS_ATLAS_PACK = "vn_props_48"
-        const val VN_BLANKETS_ATLAS_PACK = "vn_blankets_48"
+        const val VN_OUTFITS_ATLAS_PREFIX = "vn_outfits_96_"
+        const val VN_PROPS_ATLAS_PACK = "vn_props_96"
+        const val VN_BLANKETS_ATLAS_PACK = "vn_blankets_96"
+
+        fun vnOutfitsPackFor(bodyType: BodyType): String = "$VN_OUTFITS_ATLAS_PREFIX${bodyType.key}"
 
         fun fromJsonString(raw: String?): ModularCharacterConfig {
             if (raw.isNullOrBlank()) return ModularCharacterConfig()
@@ -405,7 +408,7 @@ data class AtlasFrameRect(
     val h: Int,
     val frames: Int,
 ) {
-    val frameWidth: Int get() = if (frames > 0) (w / frames).coerceAtLeast(1) else 48
+    val frameWidth: Int get() = if (frames > 0) (w / frames).coerceAtLeast(1) else 96
     val frameHeight: Int get() = h.coerceAtLeast(1)
 }
 
@@ -425,8 +428,8 @@ data class AtlasThumbnail(
     val atlasBitmap: ImageBitmap,
     val x: Int,
     val y: Int,
-    val frameWidth: Int = 48,
-    val frameHeight: Int = 48,
+    val frameWidth: Int = 96,
+    val frameHeight: Int = 96,
     val croppedBitmap: ImageBitmap? = null,
 )
 

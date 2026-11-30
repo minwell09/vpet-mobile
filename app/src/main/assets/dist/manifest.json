@@ -1,204 +1,181 @@
 {
-  "version": "2.3",
-  "build_time": "2026-11-30T07:57:02.302810+00:00",
-  "changed_files": [
-    "base_athletic.json",
-    "base_athletic.png",
-    "base_chibi.json",
-    "base_chibi.png",
-    "base_curvy_soft.json",
-    "base_curvy_soft.png",
-    "base_standard.json",
-    "base_standard.png",
-    "base_tall.json",
-    "base_tall.png",
-    "base_tiny_chibi.json",
-    "base_tiny_chibi.png",
-    "lifestyle_athletic.json",
-    "lifestyle_athletic.png",
-    "lifestyle_chibi.json",
-    "lifestyle_chibi.png",
-    "lifestyle_curvy_soft.json",
-    "lifestyle_curvy_soft.png",
-    "lifestyle_standard.json",
-    "lifestyle_standard.png",
-    "lifestyle_tall.json",
-    "lifestyle_tall.png",
-    "lifestyle_tiny_chibi.json",
-    "lifestyle_tiny_chibi.png"
-  ],
+  "version": "3.0-hd-96",
+  "frame_w": 96,
+  "frame_h": 96,
+  "build_time": "2026-11-30T08:51:09.399597+00:00",
+  "total_files": 43,
   "files": {
     "base_athletic.json": {
-      "sha256": "41350752df1af7e17aa5917f6f047390ba5b78ba81c0d3deb9d8bfdb4e753558",
-      "bytes": 50119
+      "sha256": "22ab9376e7c58fc7e1c057d777df39c321fd12db58373ed8d079b70a4959175c",
+      "bytes": 75907
     },
     "base_athletic.png": {
-      "sha256": "05748f11d7834cabfe9164b7d08808555b5fbd263f00b3ebc1b6c075223d9291",
-      "bytes": 123949
+      "sha256": "589e9456d49ab4fa38cc2c5c9368206daf6b7e6cd8d1caa3cc1a56ce3caa0173",
+      "bytes": 313992
     },
     "base_chibi.json": {
-      "sha256": "6311c2b7a57fa5f8ec6a3abd5ded6ccc8c3b918909ec693723090b6cfdecd61f",
-      "bytes": 37618
+      "sha256": "4e25ed0847bd8cde2e12e7a0412c95789e2be23f3083f172ce037fb36d888ee9",
+      "bytes": 57190
     },
     "base_chibi.png": {
-      "sha256": "35ae88ca67e619e3323ecd27acccb3017d5470cefc6d7e669c0a2f5705bb646b",
-      "bytes": 93555
+      "sha256": "90c6666fbfca45e519593cb5935a9bfb960c0171ead26c97df5bd093fe1492df",
+      "bytes": 235934
     },
     "base_curvy_soft.json": {
-      "sha256": "94f6b09f87936ef5afb26c6d10c9218e3efb4244a64226aaa06cb6bcb0106a34",
-      "bytes": 50110
+      "sha256": "f2fb4933ff777bc4ac138cd4f13355ba839dc25681db5057499ce6c0591979ae",
+      "bytes": 75898
     },
     "base_curvy_soft.png": {
-      "sha256": "088eee025e80f72b5a93a20c3b443e62cc22c2ea2b0c96db8608423a244275b4",
-      "bytes": 129307
+      "sha256": "3611f1766dd609bb52cb74b88a33c3c3d78459be0265c89a4d1321f02757b2bb",
+      "bytes": 330942
     },
     "base_standard.json": {
-      "sha256": "6b911a07632af7970c5c48bfb27afb0f6f2e4556e3d73bd8f3bcdd4acc6a4eaa",
-      "bytes": 37614
+      "sha256": "5b7f209551b7b321e550c0ae624c42d478016d530997d3e79e316444996a5100",
+      "bytes": 57186
     },
     "base_standard.png": {
-      "sha256": "5e94fe64b4ab4c89395108bde16042e1bc8513b7295ac4e43f3cbbbbcfb2d765",
-      "bytes": 99620
+      "sha256": "2d3fc6c8e037b55d860bc8075104c73c5d60ff2e2da026dbbbb9ffd46c396631",
+      "bytes": 250928
     },
     "base_tall.json": {
-      "sha256": "8c93279e63755fb95df664e341f4a602fdc7cb7ac5f196f870e848a69b628f09",
-      "bytes": 37616
+      "sha256": "9566126b95a53d14bb42deb3718019e53dd9ce70b5f7bf36a6e320ebcc786d03",
+      "bytes": 57188
     },
     "base_tall.png": {
-      "sha256": "5af2c0a9ef1531c816f17d2c5392dde0385260678a674db4c79ada8394a93b96",
-      "bytes": 99982
+      "sha256": "6cffc62c13b62928b9a517beb022df8a8cd595c18d4ddbc0baf3a2c9bfda84fe",
+      "bytes": 252377
     },
     "base_tiny_chibi.json": {
-      "sha256": "db8431b373febcac5c08f92c7efc419cf1aa40b083da105cdc5b31e6bbef80c9",
-      "bytes": 50114
+      "sha256": "4e437fd68b54f192addeff33a2b53e03447d537dc435546b894b7da817ac5d75",
+      "bytes": 75902
     },
     "base_tiny_chibi.png": {
-      "sha256": "68b8303113813dd965112d01d7626ab58019cf27660cd142ade59fa0a25332d8",
-      "bytes": 120567
+      "sha256": "ba7e425c7c1196a0afb1912546974ffe8c37b5c5c204ca3a5398f56cd6f54fab",
+      "bytes": 304268
     },
     "customization_palettes.json": {
       "sha256": "6dc8422b4447728007eb077f51db83959c09555bd5f04d3d0e264317d88dd7ce",
       "bytes": 1817
     },
     "lifestyle_athletic.json": {
-      "sha256": "d3782e34c69fe218dcd261bb38a928cc1238158be40108183eaacc8e911db32d",
-      "bytes": 52666
+      "sha256": "7e9c526ee7d8ab40336f43fa54d1ce8b4dc7e0254fed5bf3d472230ce263bf4e",
+      "bytes": 78454
     },
     "lifestyle_athletic.png": {
-      "sha256": "fd6151c74f9aff1ee3ae0289b35ea4a67a6557f879ff17b5a53c5d485d346310",
-      "bytes": 138016
+      "sha256": "761588777c88fd2fb7ed6092dfdf056a1e991d336a12d059dbff46141931ae76",
+      "bytes": 340478
     },
     "lifestyle_chibi.json": {
-      "sha256": "316718c5c8f7bf0eef1b0264eb624b43e95e79343697873b3fea8c6d7a3abe54",
-      "bytes": 39503
+      "sha256": "9dc7ce4ef374acbcedecf55e233a6c0d91628a8ea418fa9c1d2ef3a32c8e2dfa",
+      "bytes": 59075
     },
     "lifestyle_chibi.png": {
-      "sha256": "78b311d13050e8e1d86d38e99d257913625f3e1ec835a8d132cbc0c451b3df2d",
-      "bytes": 102493
+      "sha256": "4f034f6f4c382062671855e6a822ff8239f8e71ff9a475ebb19599d48f0890cc",
+      "bytes": 254955
     },
     "lifestyle_curvy_soft.json": {
-      "sha256": "a7834e27a4c071882088115a52967aa9c31d66e5e4ae6d6b1d7c5cdbcf6576e5",
-      "bytes": 52676
+      "sha256": "5063a3a37dd36c0e9ffa0350e573fe28a9f724aadde2f78eed5ef0608d82668c",
+      "bytes": 78464
     },
     "lifestyle_curvy_soft.png": {
-      "sha256": "fb12df7bbed17d88f15eb373f6602bb3b5732dd54360f8ff7d6e0f6ce18b2516",
-      "bytes": 143230
+      "sha256": "87312cb5e8976f0e349149111c196aa303bd7efe4c86952bdb39dc96080cce5f",
+      "bytes": 356576
     },
     "lifestyle_standard.json": {
-      "sha256": "cf993c4270a0b15a829c2fb5fec8838189c5862916e7d29e5847fd65fc296d49",
-      "bytes": 39503
+      "sha256": "37a6d99127843dfd0dcd596134ae06a06ab7ca8a08920f1ccc19e9c45e701f06",
+      "bytes": 59075
     },
     "lifestyle_standard.png": {
-      "sha256": "f674a20907aaeedfde3cc74127c9d72578eff218d48f669af3d6ef92d340f562",
-      "bytes": 109657
+      "sha256": "326333f851f60f39c908dd140052eb35aec86ac0bad6fbcfc1701a0b1c5f88db",
+      "bytes": 270886
     },
     "lifestyle_tall.json": {
-      "sha256": "47a5ea4c95f5a16d9d8c0ab4849efa84e94bed20a8f19696b2898cff9d2b5216",
-      "bytes": 39499
+      "sha256": "b264c191ea0d95de0c437b0a633a5c17049e50e4be6f88d86782e4c1729b4459",
+      "bytes": 59071
     },
     "lifestyle_tall.png": {
-      "sha256": "08a499421e10cbb18054a06bbf8909c8daa49a25270eb6780d561383aa2f21cd",
-      "bytes": 110804
+      "sha256": "2a29528f711bc952840d3acfcdbb30361261f86714dd4d082760945e9d55098a",
+      "bytes": 274092
     },
     "lifestyle_tiny_chibi.json": {
-      "sha256": "678187e1bf58416eaf33ac2c35f6a94db903c5c589d2824261157f057aadff68",
-      "bytes": 52686
+      "sha256": "ee9c491f06ad21c2274ee8ea7409ef5f51ca0f83342349ae9fe4c9963d0a15e4",
+      "bytes": 78474
     },
     "lifestyle_tiny_chibi.png": {
-      "sha256": "cff643ec950bc391627224de43baabc7d8ca0f1a39377405e493cbedc872892b",
-      "bytes": 134400
+      "sha256": "1ea11c01321ac60e627a49fa3061a7562c9450d46b04bd9d0d0c8ff2ab16b73b",
+      "bytes": 334221
     },
     "props_all.json": {
-      "sha256": "e66d34e75428e129d6fbff87daad5e8da9fdbfe60f3ed794b64bdcefd2e03367",
-      "bytes": 19709
+      "sha256": "2cd7299a75f26ba90fe5f4bcead807d7c44de362edbe3fec53027ded2fb6e819",
+      "bytes": 28514
     },
     "props_all.png": {
-      "sha256": "933fbc013017641df4f3620e35e3b4a21094d7add344bc9e3ac36597e2b89f44",
-      "bytes": 20159
+      "sha256": "97abf413f30874e39802875621f4983f659e22a3ef68a0e25c8a538cbfa968eb",
+      "bytes": 50241
     },
-    "vn_blankets_48.json": {
-      "sha256": "cdfba58b0094113e089fe8c8400c9062caa064e6da548d388406a225371f9194",
-      "bytes": 2808
+    "vn_blankets_96.json": {
+      "sha256": "1bee50a85344f460fcd2c68559b093bf84b1387f952d276e777608857ea16643",
+      "bytes": 2860
     },
-    "vn_blankets_48.png": {
-      "sha256": "22bc2daacc814942e72f6cf2bebd1e3df3f41a7528fbc74a3db3859b0b668d5b",
-      "bytes": 3868
+    "vn_blankets_96.png": {
+      "sha256": "1c9cad36c811ef0e1c7a57654f594af346e07d3c1295f90270abd3b09210ab2d",
+      "bytes": 9880
     },
-    "vn_outfits_athletic.json": {
-      "sha256": "507d2b1226bd0e4e4984f324eda6e69e76b3ce74d9550b8c788d027233937612",
-      "bytes": 44571
+    "vn_outfits_96_athletic.json": {
+      "sha256": "04f8944b094614374a84bbc1c42e2137e7f6cf60cdbd412ff8d5918e18b55586",
+      "bytes": 65919
     },
-    "vn_outfits_athletic.png": {
-      "sha256": "09b1e3e09dbb8a11657855d42538ac9fa35c77ca35c14f578178fd2b43ee36ff",
-      "bytes": 54735
+    "vn_outfits_96_athletic.png": {
+      "sha256": "542a524ef01ba3430d00e8f6d099ba712c4bf4f2278d976bc9ff178ff6904747",
+      "bytes": 138869
     },
-    "vn_outfits_chibi.json": {
-      "sha256": "488f0bbba104cfc373a1a0cab0de114e359650a4b6e00084b605f4a66cddcca1",
-      "bytes": 44565
+    "vn_outfits_96_chibi.json": {
+      "sha256": "e26e4849dc92fe1034110db64b2ab2a32960be8dbb0e00942f0e5dde40ce7553",
+      "bytes": 65913
     },
-    "vn_outfits_chibi.png": {
-      "sha256": "a763a9607ecf870ca991d70d21438759c4a2b593ed66ed2a842440078d71eccc",
-      "bytes": 45113
+    "vn_outfits_96_chibi.png": {
+      "sha256": "bc9c582881026df5291a59c19689fdec3802050f44a6c45e68c30ffa6117bd0a",
+      "bytes": 116125
     },
-    "vn_outfits_curvy_soft.json": {
-      "sha256": "a61f1ebd5efe811894ee75b1f2831170c0816e3ea510c69e7c6a551bfc8d5b65",
-      "bytes": 44581
+    "vn_outfits_96_curvy_soft.json": {
+      "sha256": "98fd3984daa7a922d4bca641194630e0cff5c5ccd8b4276103d5a9945e7aad11",
+      "bytes": 65929
     },
-    "vn_outfits_curvy_soft.png": {
-      "sha256": "935efec7961d59c54f5027c2027c1fc8521cb5509bb51fc6e86934ad00eb0f86",
-      "bytes": 55785
+    "vn_outfits_96_curvy_soft.png": {
+      "sha256": "f4801c4b6537b451d60e6c2e39103f1b7b8719dcd69276038811e624cf0a3638",
+      "bytes": 141909
     },
-    "vn_outfits_standard.json": {
-      "sha256": "456a33e568513ef4c86d709e09d11e6275bd706f5e313bb2c3c1d29a192e9a32",
-      "bytes": 44569
+    "vn_outfits_96_standard.json": {
+      "sha256": "eddb521b75bb2778a45e3261f114ecd6cbd9df42d3675cd9efe74b8760db41e8",
+      "bytes": 65917
     },
-    "vn_outfits_standard.png": {
-      "sha256": "14663426e91fd7d61875cb0fbe2061d3e61a35b449353eebde002a529d71c9de",
-      "bytes": 53625
+    "vn_outfits_96_standard.png": {
+      "sha256": "5c211759b50d4800f3dc376cdf771467593fe3640d6d62dd75297eafec99bb37",
+      "bytes": 135815
     },
-    "vn_outfits_tall.json": {
-      "sha256": "baa69908d39c28648c4c717add67f9481fb999d05294a97bab49194ab8023f40",
-      "bytes": 44603
+    "vn_outfits_96_tall.json": {
+      "sha256": "7561385484c7f4d0640fb16324bed1daf44e9fd011a4e2fb236c218b7f32cf9e",
+      "bytes": 65951
     },
-    "vn_outfits_tall.png": {
-      "sha256": "0620f7ec2772180d6cf93c02dd220cf3a934c8c4aa89244f7915d6786a08bc90",
-      "bytes": 55268
+    "vn_outfits_96_tall.png": {
+      "sha256": "d9bfb48c740934669f05b578e7232362e10bd6c6cc5fa77c055097442974277e",
+      "bytes": 140331
     },
-    "vn_outfits_tiny_chibi.json": {
-      "sha256": "2cdf074241536647b2c67b4eedc2f429d4597db789852a3725a1c7c6d2dde9d9",
-      "bytes": 44575
+    "vn_outfits_96_tiny_chibi.json": {
+      "sha256": "3fc2a0f30ca73d8c8487cf0b8f21120f27dbf878c5c893e07146c558f7a606a0",
+      "bytes": 65923
     },
-    "vn_outfits_tiny_chibi.png": {
-      "sha256": "0a94f06094305d70e275a6809b2096d5de896e294d75adf1398f2d148e43d7aa",
-      "bytes": 41286
+    "vn_outfits_96_tiny_chibi.png": {
+      "sha256": "92ed68d1662e5e29d234b0ad9a4f3d3d43d8f95a81b8387b6f2696f522294091",
+      "bytes": 107469
     },
-    "vn_props_48.json": {
-      "sha256": "08230ca63b20956b032766c398172fd04f9aa44743c794c47343efc98cb46587",
-      "bytes": 15236
+    "vn_props_96.json": {
+      "sha256": "66a223f5dad7ce96a531ce457909ffd4942c4f51e179039c0e5835aec2612ee4",
+      "bytes": 22376
     },
-    "vn_props_48.png": {
-      "sha256": "6c8cf633e8e5a64caaf575923e2e715a7a8f78e3e2730adfc22c992eb6cdc41b",
-      "bytes": 13190
+    "vn_props_96.png": {
+      "sha256": "95aed876463411e69be3447326bfcdb66bf5c615a2ec52b09ace356f32edd82c",
+      "bytes": 33186
     }
   }
 }

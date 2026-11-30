@@ -55,6 +55,8 @@ class CharacterConfigTest {
     @Test
     fun allTwentyFourAnimationsHaveExpectedFpsAndLifestyleRouting() {
         assertEquals(24, AnimType.entries.size)
+        assertEquals(4, AnimType.IDLE.defaultFps)
+        assertEquals(2, AnimType.SLEEP.defaultFps)
         assertEquals(10, AnimType.CHILL.defaultFps)
         assertEquals(6, AnimType.WATCH_MOVIE.defaultFps)
         assertEquals(6, AnimType.HEAL.defaultFps)
@@ -107,12 +109,12 @@ class CharacterConfigTest {
         )
 
         val healSpecs = cfg.atlasLayerSpecs(AnimType.HEAL, customVnPropId = "med_dau_gio_xanh")
-        assertEquals("vn_outfits_chibi", healSpecs.first { it.slot == LayerSlot.TOPS }.packName)
-        assertEquals("vn_outfits_chibi", healSpecs.first { it.slot == LayerSlot.BOTTOMS }.packName)
-        assertEquals("vn_outfits_chibi", healSpecs.first { it.slot == LayerSlot.HATS }.packName)
+        assertEquals("vn_outfits_96_chibi", healSpecs.first { it.slot == LayerSlot.TOPS }.packName)
+        assertEquals("vn_outfits_96_chibi", healSpecs.first { it.slot == LayerSlot.BOTTOMS }.packName)
+        assertEquals("vn_outfits_96_chibi", healSpecs.first { it.slot == LayerSlot.HATS }.packName)
         val propLayer = healSpecs.last()
         assertEquals(LayerSlot.PROPS, propLayer.slot)
-        assertEquals("vn_props_48", propLayer.packName)
+        assertEquals("vn_props_96", propLayer.packName)
         assertEquals("chibi/09_props/med_dau_gio_xanh_heal", propLayer.entryKey)
     }
 

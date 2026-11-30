@@ -6,7 +6,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 
-private const val MAX_CROPPED_CACHE_ENTRIES = 256
+private const val MAX_CROPPED_CACHE_ENTRIES = 80
 
 private val croppedBitmapCache = object : LruCache<Int, ImageBitmap>(MAX_CROPPED_CACHE_ENTRIES) {}
 
@@ -28,7 +28,7 @@ fun cropToVisibleBounds(bitmap: ImageBitmap): ImageBitmap {
 
 /**
  * Slices a frame (`x, y, frameWidth, frameHeight`) from an atlas [Bitmap] and crops it to its
- * tight non-transparent pixel bounding box (`alpha > 0`) so small 48x48 sprites fill icon boxes cleanly.
+ * tight non-transparent pixel bounding box (`alpha > 0`) so sprites fill icon boxes cleanly.
  */
 fun cropAtlasFrameToVisibleBounds(
     atlasBitmap: Bitmap,

@@ -1,1 +1,3700 @@
-{"01_body/female_dark_chill":{"x":576,"y":6528,"w":288,"h":48,"frames":6},"01_body/female_dark_dismiss_happy":{"x":384,"y":2496,"w":384,"h":48,"frames":8},"01_body/female_dark_dismiss_lonely":{"x":0,"y":1872,"w":384,"h":48,"frames":8},"01_body/female_dark_eat":{"x":288,"y":7920,"w":288,"h":48,"frames":6},"01_body/female_dark_heal":{"x":288,"y":5712,"w":288,"h":48,"frames":6},"01_body/female_dark_land_mattress":{"x":0,"y":5184,"w":288,"h":48,"frames":6},"01_body/female_dark_read_book":{"x":0,"y":5616,"w":288,"h":48,"frames":6},"01_body/female_dark_resist_dismiss":{"x":0,"y":8304,"w":288,"h":48,"frames":6},"01_body/female_dark_study":{"x":0,"y":8208,"w":288,"h":48,"frames":6},"01_body/female_dark_thrown":{"x":0,"y":8688,"w":192,"h":48,"frames":4},"01_body/female_dark_watch_movie":{"x":384,"y":960,"w":384,"h":48,"frames":8},"01_body/female_dark_work":{"x":0,"y":5808,"w":288,"h":48,"frames":6},"01_body/female_light_chill":{"x":288,"y":5856,"w":288,"h":48,"frames":6},"01_body/female_light_dismiss_happy":{"x":384,"y":432,"w":384,"h":48,"frames":8},"01_body/female_light_dismiss_lonely":{"x":384,"y":816,"w":384,"h":48,"frames":8},"01_body/female_light_eat":{"x":288,"y":7440,"w":288,"h":48,"frames":6},"01_body/female_light_heal":{"x":288,"y":6240,"w":288,"h":48,"frames":6},"01_body/female_light_land_mattress":{"x":576,"y":3168,"w":288,"h":48,"frames":6},"01_body/female_light_read_book":{"x":0,"y":7056,"w":288,"h":48,"frames":6},"01_body/female_light_resist_dismiss":{"x":576,"y":3312,"w":288,"h":48,"frames":6},"01_body/female_light_study":{"x":0,"y":7344,"w":288,"h":48,"frames":6},"01_body/female_light_thrown":{"x":576,"y":8976,"w":192,"h":48,"frames":4},"01_body/female_light_watch_movie":{"x":0,"y":1344,"w":384,"h":48,"frames":8},"01_body/female_light_work":{"x":576,"y":8160,"w":288,"h":48,"frames":6},"01_body/female_tan_chill":{"x":288,"y":6528,"w":288,"h":48,"frames":6},"01_body/female_tan_dismiss_happy":{"x":0,"y":2784,"w":384,"h":48,"frames":8},"01_body/female_tan_dismiss_lonely":{"x":384,"y":528,"w":384,"h":48,"frames":8},"01_body/female_tan_eat":{"x":576,"y":5472,"w":288,"h":48,"frames":6},"01_body/female_tan_heal":{"x":288,"y":7632,"w":288,"h":48,"frames":6},"01_body/female_tan_land_mattress":{"x":0,"y":8592,"w":288,"h":48,"frames":6},"01_body/female_tan_read_book":{"x":288,"y":7584,"w":288,"h":48,"frames":6},"01_body/female_tan_resist_dismiss":{"x":0,"y":4272,"w":288,"h":48,"frames":6},"01_body/female_tan_study":{"x":0,"y":8064,"w":288,"h":48,"frames":6},"01_body/female_tan_thrown":{"x":576,"y":8640,"w":192,"h":48,"frames":4},"01_body/female_tan_watch_movie":{"x":0,"y":336,"w":384,"h":48,"frames":8},"01_body/female_tan_work":{"x":576,"y":7632,"w":288,"h":48,"frames":6},"01_body/male_dark_chill":{"x":288,"y":7392,"w":288,"h":48,"frames":6},"01_body/male_dark_dismiss_happy":{"x":0,"y":48,"w":384,"h":48,"frames":8},"01_body/male_dark_dismiss_lonely":{"x":384,"y":1680,"w":384,"h":48,"frames":8},"01_body/male_dark_eat":{"x":288,"y":4944,"w":288,"h":48,"frames":6},"01_body/male_dark_heal":{"x":576,"y":6240,"w":288,"h":48,"frames":6},"01_body/male_dark_land_mattress":{"x":0,"y":5568,"w":288,"h":48,"frames":6},"01_body/male_dark_read_book":{"x":288,"y":6912,"w":288,"h":48,"frames":6},"01_body/male_dark_resist_dismiss":{"x":288,"y":7056,"w":288,"h":48,"frames":6},"01_body/male_dark_study":{"x":0,"y":4560,"w":288,"h":48,"frames":6},"01_body/male_dark_thrown":{"x":0,"y":8880,"w":192,"h":48,"frames":4},"01_body/male_dark_watch_movie":{"x":0,"y":1152,"w":384,"h":48,"frames":8},"01_body/male_dark_work":{"x":576,"y":5280,"w":288,"h":48,"frames":6},"01_body/male_light_chill":{"x":288,"y":3216,"w":288,"h":48,"frames":6},"01_body/male_light_dismiss_happy":{"x":0,"y":192,"w":384,"h":48,"frames":8},"01_body/male_light_dismiss_lonely":{"x":0,"y":2304,"w":384,"h":48,"frames":8},"01_body/male_light_eat":{"x":576,"y":8448,"w":288,"h":48,"frames":6},"01_body/male_light_heal":{"x":0,"y":7008,"w":288,"h":48,"frames":6},"01_body/male_light_land_mattress":{"x":0,"y":7152,"w":288,"h":48,"frames":6},"01_body/male_light_read_book":{"x":288,"y":4416,"w":288,"h":48,"frames":6},"01_body/male_light_resist_dismiss":{"x":0,"y":4032,"w":288,"h":48,"frames":6},"01_body/male_light_study":{"x":576,"y":4176,"w":288,"h":48,"frames":6},"01_body/male_light_thrown":{"x":192,"y":8928,"w":192,"h":48,"frames":4},"01_body/male_light_watch_movie":{"x":384,"y":576,"w":384,"h":48,"frames":8},"01_body/male_light_work":{"x":288,"y":3648,"w":288,"h":48,"frames":6},"01_body/male_tan_chill":{"x":576,"y":3648,"w":288,"h":48,"frames":6},"01_body/male_tan_dismiss_happy":{"x":384,"y":1488,"w":384,"h":48,"frames":8},"01_body/male_tan_dismiss_lonely":{"x":0,"y":1248,"w":384,"h":48,"frames":8},"01_body/male_tan_eat":{"x":576,"y":7344,"w":288,"h":48,"frames":6},"01_body/male_tan_heal":{"x":288,"y":4128,"w":288,"h":48,"frames":6},"01_body/male_tan_land_mattress":{"x":288,"y":6624,"w":288,"h":48,"frames":6},"01_body/male_tan_read_book":{"x":576,"y":7392,"w":288,"h":48,"frames":6},"01_body/male_tan_resist_dismiss":{"x":0,"y":7968,"w":288,"h":48,"frames":6},"01_body/male_tan_study":{"x":288,"y":7248,"w":288,"h":48,"frames":6},"01_body/male_tan_thrown":{"x":0,"y":8784,"w":192,"h":48,"frames":4},"01_body/male_tan_watch_movie":{"x":384,"y":2352,"w":384,"h":48,"frames":8},"01_body/male_tan_work":{"x":576,"y":4080,"w":288,"h":48,"frames":6},"02_face/round_dark_chill":{"x":0,"y":3840,"w":288,"h":48,"frames":6},"02_face/round_dark_dismiss_happy":{"x":384,"y":3024,"w":384,"h":48,"frames":8},"02_face/round_dark_dismiss_lonely":{"x":0,"y":1440,"w":384,"h":48,"frames":8},"02_face/round_dark_eat":{"x":0,"y":5280,"w":288,"h":48,"frames":6},"02_face/round_dark_heal":{"x":288,"y":7104,"w":288,"h":48,"frames":6},"02_face/round_dark_land_mattress":{"x":0,"y":6672,"w":288,"h":48,"frames":6},"02_face/round_dark_read_book":{"x":0,"y":4368,"w":288,"h":48,"frames":6},"02_face/round_dark_resist_dismiss":{"x":576,"y":6288,"w":288,"h":48,"frames":6},"02_face/round_dark_study":{"x":576,"y":4944,"w":288,"h":48,"frames":6},"02_face/round_dark_thrown":{"x":192,"y":8880,"w":192,"h":48,"frames":4},"02_face/round_dark_watch_movie":{"x":384,"y":480,"w":384,"h":48,"frames":8},"02_face/round_dark_work":{"x":0,"y":6960,"w":288,"h":48,"frames":6},"02_face/round_light_chill":{"x":576,"y":4272,"w":288,"h":48,"frames":6},"02_face/round_light_dismiss_happy":{"x":0,"y":1680,"w":384,"h":48,"frames":8},"02_face/round_light_dismiss_lonely":{"x":384,"y":144,"w":384,"h":48,"frames":8},"02_face/round_light_eat":{"x":576,"y":5760,"w":288,"h":48,"frames":6},"02_face/round_light_heal":{"x":288,"y":6576,"w":288,"h":48,"frames":6},"02_face/round_light_land_mattress":{"x":288,"y":3408,"w":288,"h":48,"frames":6},"02_face/round_light_read_book":{"x":576,"y":4464,"w":288,"h":48,"frames":6},"02_face/round_light_resist_dismiss":{"x":0,"y":6192,"w":288,"h":48,"frames":6},"02_face/round_light_study":{"x":288,"y":4848,"w":288,"h":48,"frames":6},"02_face/round_light_thrown":{"x":0,"y":8976,"w":192,"h":48,"frames":4},"02_face/round_light_watch_movie":{"x":384,"y":2016,"w":384,"h":48,"frames":8},"02_face/round_light_work":{"x":0,"y":4800,"w":288,"h":48,"frames":6},"02_face/round_tan_chill":{"x":0,"y":3888,"w":288,"h":48,"frames":6},"02_face/round_tan_dismiss_happy":{"x":0,"y":2064,"w":384,"h":48,"frames":8},"02_face/round_tan_dismiss_lonely":{"x":384,"y":2256,"w":384,"h":48,"frames":8},"02_face/round_tan_eat":{"x":0,"y":6864,"w":288,"h":48,"frames":6},"02_face/round_tan_heal":{"x":288,"y":6000,"w":288,"h":48,"frames":6},"02_face/round_tan_land_mattress":{"x":0,"y":7872,"w":288,"h":48,"frames":6},"02_face/round_tan_read_book":{"x":0,"y":3408,"w":288,"h":48,"frames":6},"02_face/round_tan_resist_dismiss":{"x":288,"y":4176,"w":288,"h":48,"frames":6},"02_face/round_tan_study":{"x":576,"y":4224,"w":288,"h":48,"frames":6},"02_face/round_tan_thrown":{"x":384,"y":8928,"w":192,"h":48,"frames":4},"02_face/round_tan_watch_movie":{"x":384,"y":2832,"w":384,"h":48,"frames":8},"02_face/round_tan_work":{"x":288,"y":4224,"w":288,"h":48,"frames":6},"02_face/sharp_dark_chill":{"x":0,"y":4320,"w":288,"h":48,"frames":6},"02_face/sharp_dark_dismiss_happy":{"x":384,"y":1728,"w":384,"h":48,"frames":8},"02_face/sharp_dark_dismiss_lonely":{"x":384,"y":1872,"w":384,"h":48,"frames":8},"02_face/sharp_dark_eat":{"x":0,"y":4896,"w":288,"h":48,"frames":6},"02_face/sharp_dark_heal":{"x":288,"y":7008,"w":288,"h":48,"frames":6},"02_face/sharp_dark_land_mattress":{"x":0,"y":8256,"w":288,"h":48,"frames":6},"02_face/sharp_dark_read_book":{"x":0,"y":3648,"w":288,"h":48,"frames":6},"02_face/sharp_dark_resist_dismiss":{"x":288,"y":7200,"w":288,"h":48,"frames":6},"02_face/sharp_dark_study":{"x":0,"y":5424,"w":288,"h":48,"frames":6},"02_face/sharp_dark_thrown":{"x":576,"y":8832,"w":192,"h":48,"frames":4},"02_face/sharp_dark_watch_movie":{"x":0,"y":240,"w":384,"h":48,"frames":8},"02_face/sharp_dark_work":{"x":576,"y":4512,"w":288,"h":48,"frames":6},"02_face/sharp_light_chill":{"x":288,"y":3888,"w":288,"h":48,"frames":6},"02_face/sharp_light_dismiss_happy":{"x":384,"y":1200,"w":384,"h":48,"frames":8},"02_face/sharp_light_dismiss_lonely":{"x":0,"y":1536,"w":384,"h":48,"frames":8},"02_face/sharp_light_eat":{"x":576,"y":6672,"w":288,"h":48,"frames":6},"02_face/sharp_light_heal":{"x":576,"y":4368,"w":288,"h":48,"frames":6},"02_face/sharp_light_land_mattress":{"x":288,"y":3984,"w":288,"h":48,"frames":6},"02_face/sharp_light_read_book":{"x":576,"y":6048,"w":288,"h":48,"frames":6},"02_face/sharp_light_resist_dismiss":{"x":576,"y":6000,"w":288,"h":48,"frames":6},"02_face/sharp_light_study":{"x":0,"y":4080,"w":288,"h":48,"frames":6},"02_face/sharp_light_thrown":{"x":768,"y":8784,"w":192,"h":48,"frames":4},"02_face/sharp_light_watch_movie":{"x":384,"y":2880,"w":384,"h":48,"frames":8},"02_face/sharp_light_work":{"x":576,"y":6768,"w":288,"h":48,"frames":6},"02_face/sharp_tan_chill":{"x":576,"y":3936,"w":288,"h":48,"frames":6},"02_face/sharp_tan_dismiss_happy":{"x":0,"y":768,"w":384,"h":48,"frames":8},"02_face/sharp_tan_dismiss_lonely":{"x":384,"y":2304,"w":384,"h":48,"frames":8},"02_face/sharp_tan_eat":{"x":576,"y":4848,"w":288,"h":48,"frames":6},"02_face/sharp_tan_heal":{"x":288,"y":3936,"w":288,"h":48,"frames":6},"02_face/sharp_tan_land_mattress":{"x":288,"y":4464,"w":288,"h":48,"frames":6},"02_face/sharp_tan_read_book":{"x":0,"y":3984,"w":288,"h":48,"frames":6},"02_face/sharp_tan_resist_dismiss":{"x":0,"y":6384,"w":288,"h":48,"frames":6},"02_face/sharp_tan_study":{"x":576,"y":5952,"w":288,"h":48,"frames":6},"02_face/sharp_tan_thrown":{"x":576,"y":8736,"w":192,"h":48,"frames":4},"02_face/sharp_tan_watch_movie":{"x":0,"y":1056,"w":384,"h":48,"frames":8},"02_face/sharp_tan_work":{"x":576,"y":4752,"w":288,"h":48,"frames":6},"02_face/soft_dark_chill":{"x":0,"y":3600,"w":288,"h":48,"frames":6},"02_face/soft_dark_dismiss_happy":{"x":0,"y":2016,"w":384,"h":48,"frames":8},"02_face/soft_dark_dismiss_lonely":{"x":384,"y":3072,"w":384,"h":48,"frames":8},"02_face/soft_dark_eat":{"x":0,"y":6288,"w":288,"h":48,"frames":6},"02_face/soft_dark_heal":{"x":288,"y":5040,"w":288,"h":48,"frames":6},"02_face/soft_dark_land_mattress":{"x":576,"y":6096,"w":288,"h":48,"frames":6},"02_face/soft_dark_read_book":{"x":576,"y":7296,"w":288,"h":48,"frames":6},"02_face/soft_dark_resist_dismiss":{"x":288,"y":5520,"w":288,"h":48,"frames":6},"02_face/soft_dark_study":{"x":576,"y":8064,"w":288,"h":48,"frames":6},"02_face/soft_dark_thrown":{"x":192,"y":8784,"w":192,"h":48,"frames":4},"02_face/soft_dark_watch_movie":{"x":0,"y":2736,"w":384,"h":48,"frames":8},"02_face/soft_dark_work":{"x":0,"y":6912,"w":288,"h":48,"frames":6},"02_face/soft_light_chill":{"x":576,"y":5664,"w":288,"h":48,"frames":6},"02_face/soft_light_dismiss_happy":{"x":0,"y":2352,"w":384,"h":48,"frames":8},"02_face/soft_light_dismiss_lonely":{"x":384,"y":1632,"w":384,"h":48,"frames":8},"02_face/soft_light_eat":{"x":288,"y":6480,"w":288,"h":48,"frames":6},"02_face/soft_light_heal":{"x":288,"y":3840,"w":288,"h":48,"frames":6},"02_face/soft_light_land_mattress":{"x":288,"y":7344,"w":288,"h":48,"frames":6},"02_face/soft_light_read_book":{"x":288,"y":6336,"w":288,"h":48,"frames":6},"02_face/soft_light_resist_dismiss":{"x":288,"y":8304,"w":288,"h":48,"frames":6},"02_face/soft_light_study":{"x":288,"y":5136,"w":288,"h":48,"frames":6},"02_face/soft_light_thrown":{"x":768,"y":8640,"w":192,"h":48,"frames":4},"02_face/soft_light_watch_movie":{"x":0,"y":2880,"w":384,"h":48,"frames":8},"02_face/soft_light_work":{"x":576,"y":5376,"w":288,"h":48,"frames":6},"02_face/soft_tan_chill":{"x":576,"y":3216,"w":288,"h":48,"frames":6},"02_face/soft_tan_dismiss_happy":{"x":0,"y":672,"w":384,"h":48,"frames":8},"02_face/soft_tan_dismiss_lonely":{"x":384,"y":192,"w":384,"h":48,"frames":8},"02_face/soft_tan_eat":{"x":288,"y":5232,"w":288,"h":48,"frames":6},"02_face/soft_tan_heal":{"x":288,"y":5088,"w":288,"h":48,"frames":6},"02_face/soft_tan_land_mattress":{"x":0,"y":6576,"w":288,"h":48,"frames":6},"02_face/soft_tan_read_book":{"x":576,"y":7440,"w":288,"h":48,"frames":6},"02_face/soft_tan_resist_dismiss":{"x":0,"y":7536,"w":288,"h":48,"frames":6},"02_face/soft_tan_study":{"x":288,"y":6144,"w":288,"h":48,"frames":6},"02_face/soft_tan_thrown":{"x":0,"y":8640,"w":192,"h":48,"frames":4},"02_face/soft_tan_watch_movie":{"x":384,"y":1776,"w":384,"h":48,"frames":8},"02_face/soft_tan_work":{"x":0,"y":3744,"w":288,"h":48,"frames":6},"03_shoes/boots_chill":{"x":0,"y":7920,"w":288,"h":48,"frames":6},"03_shoes/boots_dismiss_happy":{"x":384,"y":2208,"w":384,"h":48,"frames":8},"03_shoes/boots_dismiss_lonely":{"x":0,"y":2400,"w":384,"h":48,"frames":8},"03_shoes/boots_eat":{"x":576,"y":7968,"w":288,"h":48,"frames":6},"03_shoes/boots_heal":{"x":0,"y":8448,"w":288,"h":48,"frames":6},"03_shoes/boots_land_mattress":{"x":0,"y":3120,"w":288,"h":48,"frames":6},"03_shoes/boots_read_book":{"x":0,"y":4944,"w":288,"h":48,"frames":6},"03_shoes/boots_resist_dismiss":{"x":576,"y":4032,"w":288,"h":48,"frames":6},"03_shoes/boots_study":{"x":0,"y":4944,"w":288,"h":48,"frames":6},"03_shoes/boots_thrown":{"x":384,"y":8736,"w":192,"h":48,"frames":4},"03_shoes/boots_watch_movie":{"x":0,"y":1920,"w":384,"h":48,"frames":8},"03_shoes/boots_work":{"x":576,"y":5424,"w":288,"h":48,"frames":6},"03_shoes/loafers_chill":{"x":288,"y":6384,"w":288,"h":48,"frames":6},"03_shoes/loafers_dismiss_happy":{"x":0,"y":2448,"w":384,"h":48,"frames":8},"03_shoes/loafers_dismiss_lonely":{"x":384,"y":720,"w":384,"h":48,"frames":8},"03_shoes/loafers_eat":{"x":288,"y":7536,"w":288,"h":48,"frames":6},"03_shoes/loafers_heal":{"x":288,"y":8064,"w":288,"h":48,"frames":6},"03_shoes/loafers_land_mattress":{"x":576,"y":5136,"w":288,"h":48,"frames":6},"03_shoes/loafers_read_book":{"x":288,"y":6720,"w":288,"h":48,"frames":6},"03_shoes/loafers_resist_dismiss":{"x":0,"y":3792,"w":288,"h":48,"frames":6},"03_shoes/loafers_study":{"x":288,"y":6720,"w":288,"h":48,"frames":6},"03_shoes/loafers_thrown":{"x":384,"y":8784,"w":192,"h":48,"frames":4},"03_shoes/loafers_watch_movie":{"x":0,"y":1392,"w":384,"h":48,"frames":8},"03_shoes/loafers_work":{"x":288,"y":3168,"w":288,"h":48,"frames":6},"03_shoes/sneakers_chill":{"x":576,"y":4128,"w":288,"h":48,"frames":6},"03_shoes/sneakers_dismiss_happy":{"x":384,"y":2640,"w":384,"h":48,"frames":8},"03_shoes/sneakers_dismiss_lonely":{"x":0,"y":432,"w":384,"h":48,"frames":8},"03_shoes/sneakers_eat":{"x":288,"y":7776,"w":288,"h":48,"frames":6},"03_shoes/sneakers_heal":{"x":288,"y":4896,"w":288,"h":48,"frames":6},"03_shoes/sneakers_land_mattress":{"x":576,"y":5712,"w":288,"h":48,"frames":6},"03_shoes/sneakers_read_book":{"x":0,"y":6816,"w":288,"h":48,"frames":6},"03_shoes/sneakers_resist_dismiss":{"x":576,"y":6816,"w":288,"h":48,"frames":6},"03_shoes/sneakers_study":{"x":0,"y":6816,"w":288,"h":48,"frames":6},"03_shoes/sneakers_thrown":{"x":384,"y":8976,"w":192,"h":48,"frames":4},"03_shoes/sneakers_watch_movie":{"x":384,"y":672,"w":384,"h":48,"frames":8},"03_shoes/sneakers_work":{"x":576,"y":7536,"w":288,"h":48,"frames":6},"04_bottoms/jeans_chill":{"x":576,"y":6432,"w":288,"h":48,"frames":6},"04_bottoms/jeans_dismiss_happy":{"x":0,"y":2256,"w":384,"h":48,"frames":8},"04_bottoms/jeans_dismiss_lonely":{"x":384,"y":2448,"w":384,"h":48,"frames":8},"04_bottoms/jeans_eat":{"x":288,"y":6816,"w":288,"h":48,"frames":6},"04_bottoms/jeans_heal":{"x":576,"y":7776,"w":288,"h":48,"frames":6},"04_bottoms/jeans_land_mattress":{"x":288,"y":3264,"w":288,"h":48,"frames":6},"04_bottoms/jeans_read_book":{"x":0,"y":4416,"w":288,"h":48,"frames":6},"04_bottoms/jeans_resist_dismiss":{"x":0,"y":4656,"w":288,"h":48,"frames":6},"04_bottoms/jeans_study":{"x":0,"y":4416,"w":288,"h":48,"frames":6},"04_bottoms/jeans_thrown":{"x":768,"y":8928,"w":192,"h":48,"frames":4},"04_bottoms/jeans_watch_movie":{"x":0,"y":576,"w":384,"h":48,"frames":8},"04_bottoms/jeans_work":{"x":576,"y":3888,"w":288,"h":48,"frames":6},"04_bottoms/pleated_skirt_chill":{"x":0,"y":4176,"w":288,"h":48,"frames":6},"04_bottoms/pleated_skirt_dismiss_happy":{"x":0,"y":2112,"w":384,"h":48,"frames":8},"04_bottoms/pleated_skirt_dismiss_lonely":{"x":0,"y":2688,"w":384,"h":48,"frames":8},"04_bottoms/pleated_skirt_eat":{"x":0,"y":4608,"w":288,"h":48,"frames":6},"04_bottoms/pleated_skirt_heal":{"x":0,"y":3264,"w":288,"h":48,"frames":6},"04_bottoms/pleated_skirt_land_mattress":{"x":576,"y":5520,"w":288,"h":48,"frames":6},"04_bottoms/pleated_skirt_read_book":{"x":576,"y":6864,"w":288,"h":48,"frames":6},"04_bottoms/pleated_skirt_resist_dismiss":{"x":0,"y":5904,"w":288,"h":48,"frames":6},"04_bottoms/pleated_skirt_study":{"x":576,"y":6864,"w":288,"h":48,"frames":6},"04_bottoms/pleated_skirt_thrown":{"x":768,"y":8880,"w":192,"h":48,"frames":4},"04_bottoms/pleated_skirt_watch_movie":{"x":384,"y":912,"w":384,"h":48,"frames":8},"04_bottoms/pleated_skirt_work":{"x":576,"y":5088,"w":288,"h":48,"frames":6},"04_bottoms/shorts_chill":{"x":0,"y":8544,"w":288,"h":48,"frames":6},"04_bottoms/shorts_dismiss_happy":{"x":0,"y":1728,"w":384,"h":48,"frames":8},"04_bottoms/shorts_dismiss_lonely":{"x":384,"y":1344,"w":384,"h":48,"frames":8},"04_bottoms/shorts_eat":{"x":0,"y":6480,"w":288,"h":48,"frames":6},"04_bottoms/shorts_heal":{"x":576,"y":4320,"w":288,"h":48,"frames":6},"04_bottoms/shorts_land_mattress":{"x":576,"y":3264,"w":288,"h":48,"frames":6},"04_bottoms/shorts_read_book":{"x":576,"y":3600,"w":288,"h":48,"frames":6},"04_bottoms/shorts_resist_dismiss":{"x":576,"y":8112,"w":288,"h":48,"frames":6},"04_bottoms/shorts_study":{"x":576,"y":3600,"w":288,"h":48,"frames":6},"04_bottoms/shorts_thrown":{"x":384,"y":8880,"w":192,"h":48,"frames":4},"04_bottoms/shorts_watch_movie":{"x":0,"y":528,"w":384,"h":48,"frames":8},"04_bottoms/shorts_work":{"x":576,"y":5616,"w":288,"h":48,"frames":6},"05_tops/hoodie_chill":{"x":288,"y":8400,"w":288,"h":48,"frames":6},"05_tops/hoodie_dismiss_happy":{"x":384,"y":2592,"w":384,"h":48,"frames":8},"05_tops/hoodie_dismiss_lonely":{"x":384,"y":384,"w":384,"h":48,"frames":8},"05_tops/hoodie_eat":{"x":0,"y":6000,"w":288,"h":48,"frames":6},"05_tops/hoodie_heal":{"x":576,"y":4800,"w":288,"h":48,"frames":6},"05_tops/hoodie_land_mattress":{"x":288,"y":6960,"w":288,"h":48,"frames":6},"05_tops/hoodie_read_book":{"x":576,"y":5808,"w":288,"h":48,"frames":6},"05_tops/hoodie_resist_dismiss":{"x":576,"y":4560,"w":288,"h":48,"frames":6},"05_tops/hoodie_study":{"x":576,"y":5808,"w":288,"h":48,"frames":6},"05_tops/hoodie_thrown":{"x":480,"y":8592,"w":192,"h":48,"frames":4},"05_tops/hoodie_watch_movie":{"x":0,"y":0,"w":384,"h":48,"frames":8},"05_tops/hoodie_work":{"x":288,"y":7968,"w":288,"h":48,"frames":6},"05_tops/jacket_chill":{"x":0,"y":7440,"w":288,"h":48,"frames":6},"05_tops/jacket_dismiss_happy":{"x":0,"y":3072,"w":384,"h":48,"frames":8},"05_tops/jacket_dismiss_lonely":{"x":0,"y":2832,"w":384,"h":48,"frames":8},"05_tops/jacket_eat":{"x":576,"y":8208,"w":288,"h":48,"frames":6},"05_tops/jacket_heal":{"x":288,"y":7488,"w":288,"h":48,"frames":6},"05_tops/jacket_land_mattress":{"x":576,"y":7872,"w":288,"h":48,"frames":6},"05_tops/jacket_read_book":{"x":576,"y":3456,"w":288,"h":48,"frames":6},"05_tops/jacket_resist_dismiss":{"x":288,"y":4560,"w":288,"h":48,"frames":6},"05_tops/jacket_study":{"x":576,"y":3456,"w":288,"h":48,"frames":6},"05_tops/jacket_thrown":{"x":0,"y":9024,"w":192,"h":48,"frames":4},"05_tops/jacket_watch_movie":{"x":0,"y":720,"w":384,"h":48,"frames":8},"05_tops/jacket_work":{"x":288,"y":5424,"w":288,"h":48,"frames":6},"05_tops/shirt_chill":{"x":0,"y":5520,"w":288,"h":48,"frames":6},"05_tops/shirt_dismiss_happy":{"x":384,"y":2928,"w":384,"h":48,"frames":8},"05_tops/shirt_dismiss_lonely":{"x":0,"y":1104,"w":384,"h":48,"frames":8},"05_tops/shirt_eat":{"x":0,"y":6768,"w":288,"h":48,"frames":6},"05_tops/shirt_heal":{"x":0,"y":3312,"w":288,"h":48,"frames":6},"05_tops/shirt_land_mattress":{"x":576,"y":8352,"w":288,"h":48,"frames":6},"05_tops/shirt_read_book":{"x":0,"y":5136,"w":288,"h":48,"frames":6},"05_tops/shirt_resist_dismiss":{"x":288,"y":4608,"w":288,"h":48,"frames":6},"05_tops/shirt_study":{"x":0,"y":5136,"w":288,"h":48,"frames":6},"05_tops/shirt_thrown":{"x":384,"y":8832,"w":192,"h":48,"frames":4},"05_tops/shirt_watch_movie":{"x":384,"y":624,"w":384,"h":48,"frames":8},"05_tops/shirt_work":{"x":288,"y":3360,"w":288,"h":48,"frames":6},"06_hair/bob_black_chill":{"x":576,"y":6480,"w":288,"h":48,"frames":6},"06_hair/bob_black_dismiss_happy":{"x":384,"y":1296,"w":384,"h":48,"frames":8},"06_hair/bob_black_dismiss_lonely":{"x":384,"y":1824,"w":384,"h":48,"frames":8},"06_hair/bob_black_eat":{"x":0,"y":7584,"w":288,"h":48,"frames":6},"06_hair/bob_black_heal":{"x":576,"y":3120,"w":288,"h":48,"frames":6},"06_hair/bob_black_land_mattress":{"x":288,"y":7296,"w":288,"h":48,"frames":6},"06_hair/bob_black_read_book":{"x":288,"y":4272,"w":288,"h":48,"frames":6},"06_hair/bob_black_resist_dismiss":{"x":576,"y":6576,"w":288,"h":48,"frames":6},"06_hair/bob_black_study":{"x":0,"y":4464,"w":288,"h":48,"frames":6},"06_hair/bob_black_thrown":{"x":576,"y":8784,"w":192,"h":48,"frames":4},"06_hair/bob_black_watch_movie":{"x":384,"y":2736,"w":384,"h":48,"frames":8},"06_hair/bob_black_work":{"x":288,"y":3504,"w":288,"h":48,"frames":6},"06_hair/bob_brown_chill":{"x":288,"y":8256,"w":288,"h":48,"frames":6},"06_hair/bob_brown_dismiss_happy":{"x":384,"y":1152,"w":384,"h":48,"frames":8},"06_hair/bob_brown_dismiss_lonely":{"x":0,"y":144,"w":384,"h":48,"frames":8},"06_hair/bob_brown_eat":{"x":0,"y":7680,"w":288,"h":48,"frames":6},"06_hair/bob_brown_heal":{"x":0,"y":4128,"w":288,"h":48,"frames":6},"06_hair/bob_brown_land_mattress":{"x":576,"y":8304,"w":288,"h":48,"frames":6},"06_hair/bob_brown_read_book":{"x":0,"y":8496,"w":288,"h":48,"frames":6},"06_hair/bob_brown_resist_dismiss":{"x":288,"y":3312,"w":288,"h":48,"frames":6},"06_hair/bob_brown_study":{"x":288,"y":7680,"w":288,"h":48,"frames":6},"06_hair/bob_brown_thrown":{"x":0,"y":8736,"w":192,"h":48,"frames":4},"06_hair/bob_brown_watch_movie":{"x":384,"y":336,"w":384,"h":48,"frames":8},"06_hair/bob_brown_work":{"x":288,"y":5808,"w":288,"h":48,"frames":6},"06_hair/parted_black_chill":{"x":0,"y":6432,"w":288,"h":48,"frames":6},"06_hair/parted_black_dismiss_happy":{"x":0,"y":2592,"w":384,"h":48,"frames":8},"06_hair/parted_black_dismiss_lonely":{"x":0,"y":2208,"w":384,"h":48,"frames":8},"06_hair/parted_black_eat":{"x":288,"y":7728,"w":288,"h":48,"frames":6},"06_hair/parted_black_heal":{"x":0,"y":4224,"w":288,"h":48,"frames":6},"06_hair/parted_black_land_mattress":{"x":288,"y":8352,"w":288,"h":48,"frames":6},"06_hair/parted_black_read_book":{"x":0,"y":3504,"w":288,"h":48,"frames":6},"06_hair/parted_black_resist_dismiss":{"x":576,"y":3408,"w":288,"h":48,"frames":6},"06_hair/parted_black_study":{"x":288,"y":7824,"w":288,"h":48,"frames":6},"06_hair/parted_black_thrown":{"x":192,"y":8976,"w":192,"h":48,"frames":4},"06_hair/parted_black_watch_movie":{"x":0,"y":1824,"w":384,"h":48,"frames":8},"06_hair/parted_black_work":{"x":0,"y":3216,"w":288,"h":48,"frames":6},"06_hair/parted_brown_chill":{"x":0,"y":7200,"w":288,"h":48,"frames":6},"06_hair/parted_brown_dismiss_happy":{"x":0,"y":960,"w":384,"h":48,"frames":8},"06_hair/parted_brown_dismiss_lonely":{"x":0,"y":384,"w":384,"h":48,"frames":8},"06_hair/parted_brown_eat":{"x":288,"y":6768,"w":288,"h":48,"frames":6},"06_hair/parted_brown_heal":{"x":288,"y":4752,"w":288,"h":48,"frames":6},"06_hair/parted_brown_land_mattress":{"x":288,"y":3120,"w":288,"h":48,"frames":6},"06_hair/parted_brown_read_book":{"x":288,"y":5184,"w":288,"h":48,"frames":6},"06_hair/parted_brown_resist_dismiss":{"x":576,"y":6192,"w":288,"h":48,"frames":6},"06_hair/parted_brown_study":{"x":576,"y":5040,"w":288,"h":48,"frames":6},"06_hair/parted_brown_thrown":{"x":192,"y":8640,"w":192,"h":48,"frames":4},"06_hair/parted_brown_watch_movie":{"x":0,"y":1776,"w":384,"h":48,"frames":8},"06_hair/parted_brown_work":{"x":0,"y":8160,"w":288,"h":48,"frames":6},"06_hair/ponytail_black_chill":{"x":288,"y":3696,"w":288,"h":48,"frames":6},"06_hair/ponytail_black_dismiss_happy":{"x":0,"y":2976,"w":384,"h":48,"frames":8},"06_hair/ponytail_black_dismiss_lonely":{"x":384,"y":2544,"w":384,"h":48,"frames":8},"06_hair/ponytail_black_eat":{"x":0,"y":4512,"w":288,"h":48,"frames":6},"06_hair/ponytail_black_heal":{"x":0,"y":3936,"w":288,"h":48,"frames":6},"06_hair/ponytail_black_land_mattress":{"x":288,"y":4512,"w":288,"h":48,"frames":6},"06_hair/ponytail_black_read_book":{"x":576,"y":7104,"w":288,"h":48,"frames":6},"06_hair/ponytail_black_resist_dismiss":{"x":576,"y":4416,"w":288,"h":48,"frames":6},"06_hair/ponytail_black_study":{"x":576,"y":4896,"w":288,"h":48,"frames":6},"06_hair/ponytail_black_thrown":{"x":192,"y":8832,"w":192,"h":48,"frames":4},"06_hair/ponytail_black_watch_movie":{"x":0,"y":624,"w":384,"h":48,"frames":8},"06_hair/ponytail_black_work":{"x":288,"y":5664,"w":288,"h":48,"frames":6},"06_hair/ponytail_brown_chill":{"x":576,"y":3552,"w":288,"h":48,"frames":6},"06_hair/ponytail_brown_dismiss_happy":{"x":0,"y":2544,"w":384,"h":48,"frames":8},"06_hair/ponytail_brown_dismiss_lonely":{"x":384,"y":2688,"w":384,"h":48,"frames":8},"06_hair/ponytail_brown_eat":{"x":576,"y":3504,"w":288,"h":48,"frames":6},"06_hair/ponytail_brown_heal":{"x":288,"y":5568,"w":288,"h":48,"frames":6},"06_hair/ponytail_brown_land_mattress":{"x":288,"y":5376,"w":288,"h":48,"frames":6},"06_hair/ponytail_brown_read_book":{"x":0,"y":7248,"w":288,"h":48,"frames":6},"06_hair/ponytail_brown_resist_dismiss":{"x":0,"y":5232,"w":288,"h":48,"frames":6},"06_hair/ponytail_brown_study":{"x":576,"y":5904,"w":288,"h":48,"frames":6},"06_hair/ponytail_brown_thrown":{"x":576,"y":8688,"w":192,"h":48,"frames":4},"06_hair/ponytail_brown_watch_movie":{"x":384,"y":240,"w":384,"h":48,"frames":8},"06_hair/ponytail_brown_work":{"x":0,"y":7488,"w":288,"h":48,"frames":6},"06_hair/spiky_black_chill":{"x":0,"y":7728,"w":288,"h":48,"frames":6},"06_hair/spiky_black_dismiss_happy":{"x":384,"y":2064,"w":384,"h":48,"frames":8},"06_hair/spiky_black_dismiss_lonely":{"x":384,"y":1248,"w":384,"h":48,"frames":8},"06_hair/spiky_black_eat":{"x":288,"y":5328,"w":288,"h":48,"frames":6},"06_hair/spiky_black_heal":{"x":288,"y":3456,"w":288,"h":48,"frames":6},"06_hair/spiky_black_land_mattress":{"x":576,"y":6624,"w":288,"h":48,"frames":6},"06_hair/spiky_black_read_book":{"x":0,"y":5376,"w":288,"h":48,"frames":6},"06_hair/spiky_black_resist_dismiss":{"x":288,"y":6096,"w":288,"h":48,"frames":6},"06_hair/spiky_black_study":{"x":288,"y":4080,"w":288,"h":48,"frames":6},"06_hair/spiky_black_thrown":{"x":384,"y":8688,"w":192,"h":48,"frames":4},"06_hair/spiky_black_watch_movie":{"x":0,"y":1296,"w":384,"h":48,"frames":8},"06_hair/spiky_black_work":{"x":0,"y":4704,"w":288,"h":48,"frames":6},"06_hair/spiky_brown_chill":{"x":576,"y":6720,"w":288,"h":48,"frames":6},"06_hair/spiky_brown_dismiss_happy":{"x":0,"y":1632,"w":384,"h":48,"frames":8},"06_hair/spiky_brown_dismiss_lonely":{"x":384,"y":2400,"w":384,"h":48,"frames":8},"06_hair/spiky_brown_eat":{"x":288,"y":8496,"w":288,"h":48,"frames":6},"06_hair/spiky_brown_heal":{"x":576,"y":4992,"w":288,"h":48,"frames":6},"06_hair/spiky_brown_land_mattress":{"x":576,"y":3840,"w":288,"h":48,"frames":6},"06_hair/spiky_brown_read_book":{"x":576,"y":7680,"w":288,"h":48,"frames":6},"06_hair/spiky_brown_resist_dismiss":{"x":288,"y":4800,"w":288,"h":48,"frames":6},"06_hair/spiky_brown_study":{"x":0,"y":5664,"w":288,"h":48,"frames":6},"06_hair/spiky_brown_thrown":{"x":192,"y":8688,"w":192,"h":48,"frames":4},"06_hair/spiky_brown_watch_movie":{"x":384,"y":1968,"w":384,"h":48,"frames":8},"06_hair/spiky_brown_work":{"x":576,"y":8256,"w":288,"h":48,"frames":6},"06_hair/twintails_black_chill":{"x":288,"y":5760,"w":288,"h":48,"frames":6},"06_hair/twintails_black_dismiss_happy":{"x":0,"y":288,"w":384,"h":48,"frames":8},"06_hair/twintails_black_dismiss_lonely":{"x":0,"y":1488,"w":384,"h":48,"frames":8},"06_hair/twintails_black_eat":{"x":576,"y":7152,"w":288,"h":48,"frames":6},"06_hair/twintails_black_heal":{"x":0,"y":7104,"w":288,"h":48,"frames":6},"06_hair/twintails_black_land_mattress":{"x":576,"y":5184,"w":288,"h":48,"frames":6},"06_hair/twintails_black_read_book":{"x":288,"y":4704,"w":288,"h":48,"frames":6},"06_hair/twintails_black_resist_dismiss":{"x":576,"y":4656,"w":288,"h":48,"frames":6},"06_hair/twintails_black_study":{"x":576,"y":3792,"w":288,"h":48,"frames":6},"06_hair/twintails_black_thrown":{"x":288,"y":8592,"w":192,"h":48,"frames":4},"06_hair/twintails_black_watch_movie":{"x":384,"y":2112,"w":384,"h":48,"frames":8},"06_hair/twintails_black_work":{"x":288,"y":6432,"w":288,"h":48,"frames":6},"06_hair/twintails_brown_chill":{"x":288,"y":5280,"w":288,"h":48,"frames":6},"06_hair/twintails_brown_dismiss_happy":{"x":0,"y":3024,"w":384,"h":48,"frames":8},"06_hair/twintails_brown_dismiss_lonely":{"x":384,"y":288,"w":384,"h":48,"frames":8},"06_hair/twintails_brown_eat":{"x":576,"y":6384,"w":288,"h":48,"frames":6},"06_hair/twintails_brown_heal":{"x":0,"y":5328,"w":288,"h":48,"frames":6},"06_hair/twintails_brown_land_mattress":{"x":576,"y":6960,"w":288,"h":48,"frames":6},"06_hair/twintails_brown_read_book":{"x":288,"y":4992,"w":288,"h":48,"frames":6},"06_hair/twintails_brown_resist_dismiss":{"x":288,"y":4320,"w":288,"h":48,"frames":6},"06_hair/twintails_brown_study":{"x":288,"y":4032,"w":288,"h":48,"frames":6},"06_hair/twintails_brown_thrown":{"x":672,"y":8592,"w":192,"h":48,"frames":4},"06_hair/twintails_brown_watch_movie":{"x":384,"y":96,"w":384,"h":48,"frames":8},"06_hair/twintails_brown_work":{"x":0,"y":6720,"w":288,"h":48,"frames":6},"06_hair/wavy_black_chill":{"x":288,"y":5616,"w":288,"h":48,"frames":6},"06_hair/wavy_black_dismiss_happy":{"x":0,"y":2496,"w":384,"h":48,"frames":8},"06_hair/wavy_black_dismiss_lonely":{"x":384,"y":864,"w":384,"h":48,"frames":8},"06_hair/wavy_black_eat":{"x":0,"y":5760,"w":288,"h":48,"frames":6},"06_hair/wavy_black_heal":{"x":288,"y":6048,"w":288,"h":48,"frames":6},"06_hair/wavy_black_land_mattress":{"x":0,"y":3456,"w":288,"h":48,"frames":6},"06_hair/wavy_black_read_book":{"x":576,"y":7200,"w":288,"h":48,"frames":6},"06_hair/wavy_black_resist_dismiss":{"x":0,"y":7296,"w":288,"h":48,"frames":6},"06_hair/wavy_black_study":{"x":0,"y":6624,"w":288,"h":48,"frames":6},"06_hair/wavy_black_thrown":{"x":768,"y":8736,"w":192,"h":48,"frames":4},"06_hair/wavy_black_watch_movie":{"x":0,"y":2928,"w":384,"h":48,"frames":8},"06_hair/wavy_black_work":{"x":0,"y":4848,"w":288,"h":48,"frames":6},"06_hair/wavy_brown_chill":{"x":288,"y":6672,"w":288,"h":48,"frames":6},"06_hair/wavy_brown_dismiss_happy":{"x":384,"y":1536,"w":384,"h":48,"frames":8},"06_hair/wavy_brown_dismiss_lonely":{"x":384,"y":1056,"w":384,"h":48,"frames":8},"06_hair/wavy_brown_eat":{"x":0,"y":8352,"w":288,"h":48,"frames":6},"06_hair/wavy_brown_heal":{"x":0,"y":7392,"w":288,"h":48,"frames":6},"06_hair/wavy_brown_land_mattress":{"x":288,"y":8016,"w":288,"h":48,"frames":6},"06_hair/wavy_brown_read_book":{"x":0,"y":3552,"w":288,"h":48,"frames":6},"06_hair/wavy_brown_resist_dismiss":{"x":288,"y":3792,"w":288,"h":48,"frames":6},"06_hair/wavy_brown_study":{"x":576,"y":8496,"w":288,"h":48,"frames":6},"06_hair/wavy_brown_thrown":{"x":384,"y":8640,"w":192,"h":48,"frames":4},"06_hair/wavy_brown_watch_movie":{"x":384,"y":2160,"w":384,"h":48,"frames":8},"06_hair/wavy_brown_work":{"x":576,"y":7488,"w":288,"h":48,"frames":6},"07_glasses/round_glasses_chill":{"x":0,"y":6336,"w":288,"h":48,"frames":6},"07_glasses/round_glasses_dismiss_happy":{"x":0,"y":864,"w":384,"h":48,"frames":8},"07_glasses/round_glasses_dismiss_lonely":{"x":384,"y":2976,"w":384,"h":48,"frames":8},"07_glasses/round_glasses_eat":{"x":0,"y":5040,"w":288,"h":48,"frames":6},"07_glasses/round_glasses_heal":{"x":576,"y":3744,"w":288,"h":48,"frames":6},"07_glasses/round_glasses_land_mattress":{"x":576,"y":3984,"w":288,"h":48,"frames":6},"07_glasses/round_glasses_read_book":{"x":576,"y":7728,"w":288,"h":48,"frames":6},"07_glasses/round_glasses_resist_dismiss":{"x":576,"y":6912,"w":288,"h":48,"frames":6},"07_glasses/round_glasses_study":{"x":576,"y":3696,"w":288,"h":48,"frames":6},"07_glasses/round_glasses_thrown":{"x":576,"y":8928,"w":192,"h":48,"frames":4},"07_glasses/round_glasses_watch_movie":{"x":0,"y":816,"w":384,"h":48,"frames":8},"07_glasses/round_glasses_work":{"x":0,"y":7776,"w":288,"h":48,"frames":6},"07_glasses/square_glasses_chill":{"x":288,"y":7152,"w":288,"h":48,"frames":6},"07_glasses/square_glasses_dismiss_happy":{"x":384,"y":768,"w":384,"h":48,"frames":8},"07_glasses/square_glasses_dismiss_lonely":{"x":384,"y":1920,"w":384,"h":48,"frames":8},"07_glasses/square_glasses_eat":{"x":576,"y":5856,"w":288,"h":48,"frames":6},"07_glasses/square_glasses_heal":{"x":576,"y":6144,"w":288,"h":48,"frames":6},"07_glasses/square_glasses_land_mattress":{"x":288,"y":3552,"w":288,"h":48,"frames":6},"07_glasses/square_glasses_read_book":{"x":576,"y":7008,"w":288,"h":48,"frames":6},"07_glasses/square_glasses_resist_dismiss":{"x":576,"y":4704,"w":288,"h":48,"frames":6},"07_glasses/square_glasses_study":{"x":0,"y":7632,"w":288,"h":48,"frames":6},"07_glasses/square_glasses_thrown":{"x":768,"y":8976,"w":192,"h":48,"frames":4},"07_glasses/square_glasses_watch_movie":{"x":0,"y":816,"w":384,"h":48,"frames":8},"07_glasses/square_glasses_work":{"x":288,"y":5952,"w":288,"h":48,"frames":6},"07_glasses/sunglasses_chill":{"x":0,"y":4992,"w":288,"h":48,"frames":6},"07_glasses/sunglasses_dismiss_happy":{"x":384,"y":2784,"w":384,"h":48,"frames":8},"07_glasses/sunglasses_dismiss_lonely":{"x":0,"y":2640,"w":384,"h":48,"frames":8},"07_glasses/sunglasses_eat":{"x":576,"y":5568,"w":288,"h":48,"frames":6},"07_glasses/sunglasses_heal":{"x":0,"y":3168,"w":288,"h":48,"frames":6},"07_glasses/sunglasses_land_mattress":{"x":576,"y":4608,"w":288,"h":48,"frames":6},"07_glasses/sunglasses_read_book":{"x":0,"y":8016,"w":288,"h":48,"frames":6},"07_glasses/sunglasses_resist_dismiss":{"x":576,"y":7584,"w":288,"h":48,"frames":6},"07_glasses/sunglasses_study":{"x":0,"y":5472,"w":288,"h":48,"frames":6},"07_glasses/sunglasses_thrown":{"x":768,"y":8688,"w":192,"h":48,"frames":4},"07_glasses/sunglasses_watch_movie":{"x":0,"y":816,"w":384,"h":48,"frames":8},"07_glasses/sunglasses_work":{"x":288,"y":6864,"w":288,"h":48,"frames":6},"08_hats/beanie_chill":{"x":576,"y":5328,"w":288,"h":48,"frames":6},"08_hats/beanie_dismiss_happy":{"x":384,"y":1392,"w":384,"h":48,"frames":8},"08_hats/beanie_dismiss_lonely":{"x":0,"y":1968,"w":384,"h":48,"frames":8},"08_hats/beanie_eat":{"x":288,"y":3744,"w":288,"h":48,"frames":6},"08_hats/beanie_heal":{"x":576,"y":6336,"w":288,"h":48,"frames":6},"08_hats/beanie_land_mattress":{"x":288,"y":3600,"w":288,"h":48,"frames":6},"08_hats/beanie_read_book":{"x":0,"y":6240,"w":288,"h":48,"frames":6},"08_hats/beanie_resist_dismiss":{"x":576,"y":7824,"w":288,"h":48,"frames":6},"08_hats/beanie_study":{"x":0,"y":3696,"w":288,"h":48,"frames":6},"08_hats/beanie_thrown":{"x":0,"y":8928,"w":192,"h":48,"frames":4},"08_hats/beanie_watch_movie":{"x":384,"y":0,"w":384,"h":48,"frames":8},"08_hats/beanie_work":{"x":0,"y":3360,"w":288,"h":48,"frames":6},"08_hats/cap_chill":{"x":576,"y":8016,"w":288,"h":48,"frames":6},"08_hats/cap_dismiss_happy":{"x":0,"y":480,"w":384,"h":48,"frames":8},"08_hats/cap_dismiss_lonely":{"x":384,"y":1104,"w":384,"h":48,"frames":8},"08_hats/cap_eat":{"x":288,"y":6192,"w":288,"h":48,"frames":6},"08_hats/cap_heal":{"x":0,"y":5856,"w":288,"h":48,"frames":6},"08_hats/cap_land_mattress":{"x":576,"y":7056,"w":288,"h":48,"frames":6},"08_hats/cap_read_book":{"x":0,"y":6144,"w":288,"h":48,"frames":6},"08_hats/cap_resist_dismiss":{"x":0,"y":8112,"w":288,"h":48,"frames":6},"08_hats/cap_study":{"x":288,"y":5904,"w":288,"h":48,"frames":6},"08_hats/cap_thrown":{"x":768,"y":8832,"w":192,"h":48,"frames":4},"08_hats/cap_watch_movie":{"x":0,"y":912,"w":384,"h":48,"frames":8},"08_hats/cap_work":{"x":0,"y":5088,"w":288,"h":48,"frames":6},"08_hats/non_bao_hiem_xe_om_chill":{"x":0,"y":4752,"w":288,"h":48,"frames":6},"08_hats/non_bao_hiem_xe_om_dismiss_happy":{"x":0,"y":2160,"w":384,"h":48,"frames":8},"08_hats/non_bao_hiem_xe_om_dismiss_lonely":{"x":0,"y":1200,"w":384,"h":48,"frames":8},"08_hats/non_bao_hiem_xe_om_eat":{"x":576,"y":7248,"w":288,"h":48,"frames":6},"08_hats/non_bao_hiem_xe_om_heal":{"x":288,"y":8208,"w":288,"h":48,"frames":6},"08_hats/non_bao_hiem_xe_om_land_mattress":{"x":288,"y":7872,"w":288,"h":48,"frames":6},"08_hats/non_bao_hiem_xe_om_read_book":{"x":0,"y":6048,"w":288,"h":48,"frames":6},"08_hats/non_bao_hiem_xe_om_resist_dismiss":{"x":288,"y":6288,"w":288,"h":48,"frames":6},"08_hats/non_bao_hiem_xe_om_study":{"x":288,"y":5472,"w":288,"h":48,"frames":6},"08_hats/non_bao_hiem_xe_om_thrown":{"x":576,"y":8880,"w":192,"h":48,"frames":4},"08_hats/non_bao_hiem_xe_om_watch_movie":{"x":384,"y":1008,"w":384,"h":48,"frames":8},"08_hats/non_bao_hiem_xe_om_work":{"x":576,"y":8544,"w":288,"h":48,"frames":6},"08_hats/ribbon_chill":{"x":288,"y":8544,"w":288,"h":48,"frames":6},"08_hats/ribbon_dismiss_happy":{"x":0,"y":96,"w":384,"h":48,"frames":8},"08_hats/ribbon_dismiss_lonely":{"x":0,"y":1584,"w":384,"h":48,"frames":8},"08_hats/ribbon_eat":{"x":576,"y":7920,"w":288,"h":48,"frames":6},"08_hats/ribbon_heal":{"x":0,"y":7824,"w":288,"h":48,"frames":6},"08_hats/ribbon_land_mattress":{"x":288,"y":8112,"w":288,"h":48,"frames":6},"08_hats/ribbon_read_book":{"x":576,"y":3360,"w":288,"h":48,"frames":6},"08_hats/ribbon_resist_dismiss":{"x":288,"y":8448,"w":288,"h":48,"frames":6},"08_hats/ribbon_study":{"x":576,"y":8400,"w":288,"h":48,"frames":6},"08_hats/ribbon_thrown":{"x":0,"y":8832,"w":192,"h":48,"frames":4},"08_hats/ribbon_watch_movie":{"x":384,"y":1584,"w":384,"h":48,"frames":8},"08_hats/ribbon_work":{"x":288,"y":4368,"w":288,"h":48,"frames":6},"08_hats/straw_hat_chill":{"x":0,"y":8400,"w":288,"h":48,"frames":6},"08_hats/straw_hat_dismiss_happy":{"x":384,"y":48,"w":384,"h":48,"frames":8},"08_hats/straw_hat_dismiss_lonely":{"x":0,"y":1008,"w":384,"h":48,"frames":8},"08_hats/straw_hat_eat":{"x":0,"y":5712,"w":288,"h":48,"frames":6},"08_hats/straw_hat_heal":{"x":0,"y":5952,"w":288,"h":48,"frames":6},"08_hats/straw_hat_land_mattress":{"x":576,"y":5232,"w":288,"h":48,"frames":6},"08_hats/straw_hat_read_book":{"x":288,"y":8160,"w":288,"h":48,"frames":6},"08_hats/straw_hat_resist_dismiss":{"x":288,"y":4656,"w":288,"h":48,"frames":6},"08_hats/straw_hat_study":{"x":0,"y":6096,"w":288,"h":48,"frames":6},"08_hats/straw_hat_thrown":{"x":192,"y":8736,"w":192,"h":48,"frames":4},"08_hats/straw_hat_watch_movie":{"x":384,"y":1440,"w":384,"h":48,"frames":8},"08_hats/straw_hat_work":{"x":0,"y":6528,"w":288,"h":48,"frames":6}}
+{
+  "01_body/female_dark_chill": {
+    "x": 576,
+    "y": 6528,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/female_dark_dismiss_happy": {
+    "x": 384,
+    "y": 2496,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "01_body/female_dark_dismiss_lonely": {
+    "x": 0,
+    "y": 1872,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "01_body/female_dark_eat": {
+    "x": 288,
+    "y": 7920,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/female_dark_heal": {
+    "x": 288,
+    "y": 5712,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/female_dark_land_mattress": {
+    "x": 0,
+    "y": 5184,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/female_dark_read_book": {
+    "x": 0,
+    "y": 5616,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/female_dark_resist_dismiss": {
+    "x": 0,
+    "y": 8304,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/female_dark_study": {
+    "x": 0,
+    "y": 8208,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/female_dark_thrown": {
+    "x": 0,
+    "y": 8688,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "01_body/female_dark_watch_movie": {
+    "x": 384,
+    "y": 960,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "01_body/female_dark_work": {
+    "x": 0,
+    "y": 5808,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/female_light_chill": {
+    "x": 288,
+    "y": 5856,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/female_light_dismiss_happy": {
+    "x": 384,
+    "y": 432,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "01_body/female_light_dismiss_lonely": {
+    "x": 384,
+    "y": 816,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "01_body/female_light_eat": {
+    "x": 288,
+    "y": 7440,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/female_light_heal": {
+    "x": 288,
+    "y": 6240,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/female_light_land_mattress": {
+    "x": 576,
+    "y": 3168,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/female_light_read_book": {
+    "x": 0,
+    "y": 7056,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/female_light_resist_dismiss": {
+    "x": 576,
+    "y": 3312,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/female_light_study": {
+    "x": 0,
+    "y": 7344,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/female_light_thrown": {
+    "x": 576,
+    "y": 8976,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "01_body/female_light_watch_movie": {
+    "x": 0,
+    "y": 1344,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "01_body/female_light_work": {
+    "x": 576,
+    "y": 8160,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/female_tan_chill": {
+    "x": 288,
+    "y": 6528,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/female_tan_dismiss_happy": {
+    "x": 0,
+    "y": 2784,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "01_body/female_tan_dismiss_lonely": {
+    "x": 384,
+    "y": 528,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "01_body/female_tan_eat": {
+    "x": 576,
+    "y": 5472,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/female_tan_heal": {
+    "x": 288,
+    "y": 7632,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/female_tan_land_mattress": {
+    "x": 0,
+    "y": 8592,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/female_tan_read_book": {
+    "x": 288,
+    "y": 7584,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/female_tan_resist_dismiss": {
+    "x": 0,
+    "y": 4272,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/female_tan_study": {
+    "x": 0,
+    "y": 8064,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/female_tan_thrown": {
+    "x": 576,
+    "y": 8640,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "01_body/female_tan_watch_movie": {
+    "x": 0,
+    "y": 336,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "01_body/female_tan_work": {
+    "x": 576,
+    "y": 7632,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/male_dark_chill": {
+    "x": 288,
+    "y": 7392,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/male_dark_dismiss_happy": {
+    "x": 0,
+    "y": 48,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "01_body/male_dark_dismiss_lonely": {
+    "x": 384,
+    "y": 1680,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "01_body/male_dark_eat": {
+    "x": 288,
+    "y": 4944,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/male_dark_heal": {
+    "x": 576,
+    "y": 6240,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/male_dark_land_mattress": {
+    "x": 0,
+    "y": 5568,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/male_dark_read_book": {
+    "x": 288,
+    "y": 6912,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/male_dark_resist_dismiss": {
+    "x": 288,
+    "y": 7056,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/male_dark_study": {
+    "x": 0,
+    "y": 4560,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/male_dark_thrown": {
+    "x": 0,
+    "y": 8880,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "01_body/male_dark_watch_movie": {
+    "x": 0,
+    "y": 1152,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "01_body/male_dark_work": {
+    "x": 576,
+    "y": 5280,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/male_light_chill": {
+    "x": 288,
+    "y": 3216,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/male_light_dismiss_happy": {
+    "x": 0,
+    "y": 192,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "01_body/male_light_dismiss_lonely": {
+    "x": 0,
+    "y": 2304,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "01_body/male_light_eat": {
+    "x": 576,
+    "y": 8448,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/male_light_heal": {
+    "x": 0,
+    "y": 7008,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/male_light_land_mattress": {
+    "x": 0,
+    "y": 7152,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/male_light_read_book": {
+    "x": 288,
+    "y": 4416,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/male_light_resist_dismiss": {
+    "x": 0,
+    "y": 4032,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/male_light_study": {
+    "x": 576,
+    "y": 4176,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/male_light_thrown": {
+    "x": 192,
+    "y": 8928,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "01_body/male_light_watch_movie": {
+    "x": 384,
+    "y": 576,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "01_body/male_light_work": {
+    "x": 288,
+    "y": 3648,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/male_tan_chill": {
+    "x": 576,
+    "y": 3648,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/male_tan_dismiss_happy": {
+    "x": 384,
+    "y": 1488,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "01_body/male_tan_dismiss_lonely": {
+    "x": 0,
+    "y": 1248,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "01_body/male_tan_eat": {
+    "x": 576,
+    "y": 7344,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/male_tan_heal": {
+    "x": 288,
+    "y": 4128,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/male_tan_land_mattress": {
+    "x": 288,
+    "y": 6624,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/male_tan_read_book": {
+    "x": 576,
+    "y": 7392,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/male_tan_resist_dismiss": {
+    "x": 0,
+    "y": 7968,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/male_tan_study": {
+    "x": 288,
+    "y": 7248,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "01_body/male_tan_thrown": {
+    "x": 0,
+    "y": 8784,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "01_body/male_tan_watch_movie": {
+    "x": 384,
+    "y": 2352,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "01_body/male_tan_work": {
+    "x": 576,
+    "y": 4080,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/round_dark_chill": {
+    "x": 0,
+    "y": 3840,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/round_dark_dismiss_happy": {
+    "x": 384,
+    "y": 3024,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "02_face/round_dark_dismiss_lonely": {
+    "x": 0,
+    "y": 1440,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "02_face/round_dark_eat": {
+    "x": 0,
+    "y": 5280,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/round_dark_heal": {
+    "x": 288,
+    "y": 7104,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/round_dark_land_mattress": {
+    "x": 0,
+    "y": 6672,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/round_dark_read_book": {
+    "x": 0,
+    "y": 4368,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/round_dark_resist_dismiss": {
+    "x": 576,
+    "y": 6288,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/round_dark_study": {
+    "x": 576,
+    "y": 4944,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/round_dark_thrown": {
+    "x": 192,
+    "y": 8880,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "02_face/round_dark_watch_movie": {
+    "x": 384,
+    "y": 480,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "02_face/round_dark_work": {
+    "x": 0,
+    "y": 6960,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/round_light_chill": {
+    "x": 576,
+    "y": 4272,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/round_light_dismiss_happy": {
+    "x": 0,
+    "y": 1680,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "02_face/round_light_dismiss_lonely": {
+    "x": 384,
+    "y": 144,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "02_face/round_light_eat": {
+    "x": 576,
+    "y": 5760,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/round_light_heal": {
+    "x": 288,
+    "y": 6576,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/round_light_land_mattress": {
+    "x": 288,
+    "y": 3408,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/round_light_read_book": {
+    "x": 576,
+    "y": 4464,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/round_light_resist_dismiss": {
+    "x": 0,
+    "y": 6192,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/round_light_study": {
+    "x": 288,
+    "y": 4848,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/round_light_thrown": {
+    "x": 0,
+    "y": 8976,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "02_face/round_light_watch_movie": {
+    "x": 384,
+    "y": 2016,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "02_face/round_light_work": {
+    "x": 0,
+    "y": 4800,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/round_tan_chill": {
+    "x": 0,
+    "y": 3888,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/round_tan_dismiss_happy": {
+    "x": 0,
+    "y": 2064,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "02_face/round_tan_dismiss_lonely": {
+    "x": 384,
+    "y": 2256,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "02_face/round_tan_eat": {
+    "x": 0,
+    "y": 6864,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/round_tan_heal": {
+    "x": 288,
+    "y": 6000,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/round_tan_land_mattress": {
+    "x": 0,
+    "y": 7872,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/round_tan_read_book": {
+    "x": 0,
+    "y": 3408,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/round_tan_resist_dismiss": {
+    "x": 288,
+    "y": 4176,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/round_tan_study": {
+    "x": 576,
+    "y": 4224,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/round_tan_thrown": {
+    "x": 384,
+    "y": 8928,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "02_face/round_tan_watch_movie": {
+    "x": 384,
+    "y": 2832,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "02_face/round_tan_work": {
+    "x": 288,
+    "y": 4224,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/sharp_dark_chill": {
+    "x": 0,
+    "y": 4320,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/sharp_dark_dismiss_happy": {
+    "x": 384,
+    "y": 1728,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "02_face/sharp_dark_dismiss_lonely": {
+    "x": 384,
+    "y": 1872,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "02_face/sharp_dark_eat": {
+    "x": 0,
+    "y": 4896,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/sharp_dark_heal": {
+    "x": 288,
+    "y": 7008,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/sharp_dark_land_mattress": {
+    "x": 0,
+    "y": 8256,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/sharp_dark_read_book": {
+    "x": 0,
+    "y": 3648,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/sharp_dark_resist_dismiss": {
+    "x": 288,
+    "y": 7200,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/sharp_dark_study": {
+    "x": 0,
+    "y": 5424,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/sharp_dark_thrown": {
+    "x": 576,
+    "y": 8832,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "02_face/sharp_dark_watch_movie": {
+    "x": 0,
+    "y": 240,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "02_face/sharp_dark_work": {
+    "x": 576,
+    "y": 4512,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/sharp_light_chill": {
+    "x": 288,
+    "y": 3888,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/sharp_light_dismiss_happy": {
+    "x": 384,
+    "y": 1200,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "02_face/sharp_light_dismiss_lonely": {
+    "x": 0,
+    "y": 1536,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "02_face/sharp_light_eat": {
+    "x": 576,
+    "y": 6672,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/sharp_light_heal": {
+    "x": 576,
+    "y": 4368,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/sharp_light_land_mattress": {
+    "x": 288,
+    "y": 3984,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/sharp_light_read_book": {
+    "x": 576,
+    "y": 6048,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/sharp_light_resist_dismiss": {
+    "x": 576,
+    "y": 6000,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/sharp_light_study": {
+    "x": 0,
+    "y": 4080,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/sharp_light_thrown": {
+    "x": 768,
+    "y": 8784,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "02_face/sharp_light_watch_movie": {
+    "x": 384,
+    "y": 2880,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "02_face/sharp_light_work": {
+    "x": 576,
+    "y": 6768,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/sharp_tan_chill": {
+    "x": 576,
+    "y": 3936,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/sharp_tan_dismiss_happy": {
+    "x": 0,
+    "y": 768,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "02_face/sharp_tan_dismiss_lonely": {
+    "x": 384,
+    "y": 2304,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "02_face/sharp_tan_eat": {
+    "x": 576,
+    "y": 4848,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/sharp_tan_heal": {
+    "x": 288,
+    "y": 3936,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/sharp_tan_land_mattress": {
+    "x": 288,
+    "y": 4464,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/sharp_tan_read_book": {
+    "x": 0,
+    "y": 3984,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/sharp_tan_resist_dismiss": {
+    "x": 0,
+    "y": 6384,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/sharp_tan_study": {
+    "x": 576,
+    "y": 5952,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/sharp_tan_thrown": {
+    "x": 576,
+    "y": 8736,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "02_face/sharp_tan_watch_movie": {
+    "x": 0,
+    "y": 1056,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "02_face/sharp_tan_work": {
+    "x": 576,
+    "y": 4752,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/soft_dark_chill": {
+    "x": 0,
+    "y": 3600,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/soft_dark_dismiss_happy": {
+    "x": 0,
+    "y": 2016,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "02_face/soft_dark_dismiss_lonely": {
+    "x": 384,
+    "y": 3072,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "02_face/soft_dark_eat": {
+    "x": 0,
+    "y": 6288,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/soft_dark_heal": {
+    "x": 288,
+    "y": 5040,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/soft_dark_land_mattress": {
+    "x": 576,
+    "y": 6096,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/soft_dark_read_book": {
+    "x": 576,
+    "y": 7296,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/soft_dark_resist_dismiss": {
+    "x": 288,
+    "y": 5520,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/soft_dark_study": {
+    "x": 576,
+    "y": 8064,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/soft_dark_thrown": {
+    "x": 192,
+    "y": 8784,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "02_face/soft_dark_watch_movie": {
+    "x": 0,
+    "y": 2736,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "02_face/soft_dark_work": {
+    "x": 0,
+    "y": 6912,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/soft_light_chill": {
+    "x": 576,
+    "y": 5664,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/soft_light_dismiss_happy": {
+    "x": 0,
+    "y": 2352,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "02_face/soft_light_dismiss_lonely": {
+    "x": 384,
+    "y": 1632,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "02_face/soft_light_eat": {
+    "x": 288,
+    "y": 6480,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/soft_light_heal": {
+    "x": 288,
+    "y": 3840,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/soft_light_land_mattress": {
+    "x": 288,
+    "y": 7344,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/soft_light_read_book": {
+    "x": 288,
+    "y": 6336,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/soft_light_resist_dismiss": {
+    "x": 288,
+    "y": 8304,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/soft_light_study": {
+    "x": 288,
+    "y": 5136,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/soft_light_thrown": {
+    "x": 768,
+    "y": 8640,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "02_face/soft_light_watch_movie": {
+    "x": 0,
+    "y": 2880,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "02_face/soft_light_work": {
+    "x": 576,
+    "y": 5376,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/soft_tan_chill": {
+    "x": 576,
+    "y": 3216,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/soft_tan_dismiss_happy": {
+    "x": 0,
+    "y": 672,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "02_face/soft_tan_dismiss_lonely": {
+    "x": 384,
+    "y": 192,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "02_face/soft_tan_eat": {
+    "x": 288,
+    "y": 5232,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/soft_tan_heal": {
+    "x": 288,
+    "y": 5088,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/soft_tan_land_mattress": {
+    "x": 0,
+    "y": 6576,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/soft_tan_read_book": {
+    "x": 576,
+    "y": 7440,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/soft_tan_resist_dismiss": {
+    "x": 0,
+    "y": 7536,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/soft_tan_study": {
+    "x": 288,
+    "y": 6144,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "02_face/soft_tan_thrown": {
+    "x": 0,
+    "y": 8640,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "02_face/soft_tan_watch_movie": {
+    "x": 384,
+    "y": 1776,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "02_face/soft_tan_work": {
+    "x": 0,
+    "y": 3744,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "03_shoes/boots_chill": {
+    "x": 0,
+    "y": 7920,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "03_shoes/boots_dismiss_happy": {
+    "x": 384,
+    "y": 2208,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "03_shoes/boots_dismiss_lonely": {
+    "x": 0,
+    "y": 2400,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "03_shoes/boots_eat": {
+    "x": 576,
+    "y": 7968,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "03_shoes/boots_heal": {
+    "x": 0,
+    "y": 8448,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "03_shoes/boots_land_mattress": {
+    "x": 0,
+    "y": 3120,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "03_shoes/boots_read_book": {
+    "x": 0,
+    "y": 4944,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "03_shoes/boots_resist_dismiss": {
+    "x": 576,
+    "y": 4032,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "03_shoes/boots_study": {
+    "x": 0,
+    "y": 4944,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "03_shoes/boots_thrown": {
+    "x": 384,
+    "y": 8736,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "03_shoes/boots_watch_movie": {
+    "x": 0,
+    "y": 1920,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "03_shoes/boots_work": {
+    "x": 576,
+    "y": 5424,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "03_shoes/loafers_chill": {
+    "x": 288,
+    "y": 6384,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "03_shoes/loafers_dismiss_happy": {
+    "x": 0,
+    "y": 2448,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "03_shoes/loafers_dismiss_lonely": {
+    "x": 384,
+    "y": 720,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "03_shoes/loafers_eat": {
+    "x": 288,
+    "y": 7536,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "03_shoes/loafers_heal": {
+    "x": 288,
+    "y": 8064,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "03_shoes/loafers_land_mattress": {
+    "x": 576,
+    "y": 5136,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "03_shoes/loafers_read_book": {
+    "x": 288,
+    "y": 6720,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "03_shoes/loafers_resist_dismiss": {
+    "x": 0,
+    "y": 3792,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "03_shoes/loafers_study": {
+    "x": 288,
+    "y": 6720,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "03_shoes/loafers_thrown": {
+    "x": 384,
+    "y": 8784,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "03_shoes/loafers_watch_movie": {
+    "x": 0,
+    "y": 1392,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "03_shoes/loafers_work": {
+    "x": 288,
+    "y": 3168,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "03_shoes/sneakers_chill": {
+    "x": 576,
+    "y": 4128,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "03_shoes/sneakers_dismiss_happy": {
+    "x": 384,
+    "y": 2640,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "03_shoes/sneakers_dismiss_lonely": {
+    "x": 0,
+    "y": 432,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "03_shoes/sneakers_eat": {
+    "x": 288,
+    "y": 7776,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "03_shoes/sneakers_heal": {
+    "x": 288,
+    "y": 4896,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "03_shoes/sneakers_land_mattress": {
+    "x": 576,
+    "y": 5712,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "03_shoes/sneakers_read_book": {
+    "x": 0,
+    "y": 6816,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "03_shoes/sneakers_resist_dismiss": {
+    "x": 576,
+    "y": 6816,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "03_shoes/sneakers_study": {
+    "x": 0,
+    "y": 6816,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "03_shoes/sneakers_thrown": {
+    "x": 384,
+    "y": 8976,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "03_shoes/sneakers_watch_movie": {
+    "x": 384,
+    "y": 672,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "03_shoes/sneakers_work": {
+    "x": 576,
+    "y": 7536,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/jeans_chill": {
+    "x": 576,
+    "y": 6432,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/jeans_dismiss_happy": {
+    "x": 0,
+    "y": 2256,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/jeans_dismiss_lonely": {
+    "x": 384,
+    "y": 2448,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/jeans_eat": {
+    "x": 288,
+    "y": 6816,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/jeans_heal": {
+    "x": 576,
+    "y": 7776,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/jeans_land_mattress": {
+    "x": 288,
+    "y": 3264,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/jeans_read_book": {
+    "x": 0,
+    "y": 4416,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/jeans_resist_dismiss": {
+    "x": 0,
+    "y": 4656,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/jeans_study": {
+    "x": 0,
+    "y": 4416,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/jeans_thrown": {
+    "x": 768,
+    "y": 8928,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/jeans_watch_movie": {
+    "x": 0,
+    "y": 576,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/jeans_work": {
+    "x": 576,
+    "y": 3888,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/pleated_skirt_chill": {
+    "x": 0,
+    "y": 4176,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/pleated_skirt_dismiss_happy": {
+    "x": 0,
+    "y": 2112,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/pleated_skirt_dismiss_lonely": {
+    "x": 0,
+    "y": 2688,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/pleated_skirt_eat": {
+    "x": 0,
+    "y": 4608,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/pleated_skirt_heal": {
+    "x": 0,
+    "y": 3264,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/pleated_skirt_land_mattress": {
+    "x": 576,
+    "y": 5520,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/pleated_skirt_read_book": {
+    "x": 576,
+    "y": 6864,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/pleated_skirt_resist_dismiss": {
+    "x": 0,
+    "y": 5904,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/pleated_skirt_study": {
+    "x": 576,
+    "y": 6864,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/pleated_skirt_thrown": {
+    "x": 768,
+    "y": 8880,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/pleated_skirt_watch_movie": {
+    "x": 384,
+    "y": 912,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/pleated_skirt_work": {
+    "x": 576,
+    "y": 5088,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/shorts_chill": {
+    "x": 0,
+    "y": 8544,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/shorts_dismiss_happy": {
+    "x": 0,
+    "y": 1728,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/shorts_dismiss_lonely": {
+    "x": 384,
+    "y": 1344,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/shorts_eat": {
+    "x": 0,
+    "y": 6480,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/shorts_heal": {
+    "x": 576,
+    "y": 4320,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/shorts_land_mattress": {
+    "x": 576,
+    "y": 3264,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/shorts_read_book": {
+    "x": 576,
+    "y": 3600,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/shorts_resist_dismiss": {
+    "x": 576,
+    "y": 8112,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/shorts_study": {
+    "x": 576,
+    "y": 3600,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "04_bottoms/shorts_thrown": {
+    "x": 384,
+    "y": 8880,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "04_bottoms/shorts_watch_movie": {
+    "x": 0,
+    "y": 528,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "04_bottoms/shorts_work": {
+    "x": 576,
+    "y": 5616,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/hoodie_chill": {
+    "x": 288,
+    "y": 8400,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/hoodie_dismiss_happy": {
+    "x": 384,
+    "y": 2592,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/hoodie_dismiss_lonely": {
+    "x": 384,
+    "y": 384,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/hoodie_eat": {
+    "x": 0,
+    "y": 6000,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/hoodie_heal": {
+    "x": 576,
+    "y": 4800,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/hoodie_land_mattress": {
+    "x": 288,
+    "y": 6960,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/hoodie_read_book": {
+    "x": 576,
+    "y": 5808,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/hoodie_resist_dismiss": {
+    "x": 576,
+    "y": 4560,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/hoodie_study": {
+    "x": 576,
+    "y": 5808,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/hoodie_thrown": {
+    "x": 480,
+    "y": 8592,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/hoodie_watch_movie": {
+    "x": 0,
+    "y": 0,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/hoodie_work": {
+    "x": 288,
+    "y": 7968,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/jacket_chill": {
+    "x": 0,
+    "y": 7440,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/jacket_dismiss_happy": {
+    "x": 0,
+    "y": 3072,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/jacket_dismiss_lonely": {
+    "x": 0,
+    "y": 2832,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/jacket_eat": {
+    "x": 576,
+    "y": 8208,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/jacket_heal": {
+    "x": 288,
+    "y": 7488,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/jacket_land_mattress": {
+    "x": 576,
+    "y": 7872,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/jacket_read_book": {
+    "x": 576,
+    "y": 3456,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/jacket_resist_dismiss": {
+    "x": 288,
+    "y": 4560,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/jacket_study": {
+    "x": 576,
+    "y": 3456,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/jacket_thrown": {
+    "x": 0,
+    "y": 9024,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/jacket_watch_movie": {
+    "x": 0,
+    "y": 720,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/jacket_work": {
+    "x": 288,
+    "y": 5424,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/shirt_chill": {
+    "x": 0,
+    "y": 5520,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/shirt_dismiss_happy": {
+    "x": 384,
+    "y": 2928,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/shirt_dismiss_lonely": {
+    "x": 0,
+    "y": 1104,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/shirt_eat": {
+    "x": 0,
+    "y": 6768,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/shirt_heal": {
+    "x": 0,
+    "y": 3312,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/shirt_land_mattress": {
+    "x": 576,
+    "y": 8352,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/shirt_read_book": {
+    "x": 0,
+    "y": 5136,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/shirt_resist_dismiss": {
+    "x": 288,
+    "y": 4608,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/shirt_study": {
+    "x": 0,
+    "y": 5136,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "05_tops/shirt_thrown": {
+    "x": 384,
+    "y": 8832,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "05_tops/shirt_watch_movie": {
+    "x": 384,
+    "y": 624,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "05_tops/shirt_work": {
+    "x": 288,
+    "y": 3360,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/bob_black_chill": {
+    "x": 576,
+    "y": 6480,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/bob_black_dismiss_happy": {
+    "x": 384,
+    "y": 1296,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/bob_black_dismiss_lonely": {
+    "x": 384,
+    "y": 1824,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/bob_black_eat": {
+    "x": 0,
+    "y": 7584,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/bob_black_heal": {
+    "x": 576,
+    "y": 3120,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/bob_black_land_mattress": {
+    "x": 288,
+    "y": 7296,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/bob_black_read_book": {
+    "x": 288,
+    "y": 4272,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/bob_black_resist_dismiss": {
+    "x": 576,
+    "y": 6576,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/bob_black_study": {
+    "x": 0,
+    "y": 4464,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/bob_black_thrown": {
+    "x": 576,
+    "y": 8784,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "06_hair/bob_black_watch_movie": {
+    "x": 384,
+    "y": 2736,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/bob_black_work": {
+    "x": 288,
+    "y": 3504,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/bob_brown_chill": {
+    "x": 288,
+    "y": 8256,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/bob_brown_dismiss_happy": {
+    "x": 384,
+    "y": 1152,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/bob_brown_dismiss_lonely": {
+    "x": 0,
+    "y": 144,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/bob_brown_eat": {
+    "x": 0,
+    "y": 7680,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/bob_brown_heal": {
+    "x": 0,
+    "y": 4128,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/bob_brown_land_mattress": {
+    "x": 576,
+    "y": 8304,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/bob_brown_read_book": {
+    "x": 0,
+    "y": 8496,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/bob_brown_resist_dismiss": {
+    "x": 288,
+    "y": 3312,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/bob_brown_study": {
+    "x": 288,
+    "y": 7680,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/bob_brown_thrown": {
+    "x": 0,
+    "y": 8736,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "06_hair/bob_brown_watch_movie": {
+    "x": 384,
+    "y": 336,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/bob_brown_work": {
+    "x": 288,
+    "y": 5808,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/parted_black_chill": {
+    "x": 0,
+    "y": 6432,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/parted_black_dismiss_happy": {
+    "x": 0,
+    "y": 2592,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/parted_black_dismiss_lonely": {
+    "x": 0,
+    "y": 2208,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/parted_black_eat": {
+    "x": 288,
+    "y": 7728,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/parted_black_heal": {
+    "x": 0,
+    "y": 4224,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/parted_black_land_mattress": {
+    "x": 288,
+    "y": 8352,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/parted_black_read_book": {
+    "x": 0,
+    "y": 3504,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/parted_black_resist_dismiss": {
+    "x": 576,
+    "y": 3408,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/parted_black_study": {
+    "x": 288,
+    "y": 7824,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/parted_black_thrown": {
+    "x": 192,
+    "y": 8976,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "06_hair/parted_black_watch_movie": {
+    "x": 0,
+    "y": 1824,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/parted_black_work": {
+    "x": 0,
+    "y": 3216,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/parted_brown_chill": {
+    "x": 0,
+    "y": 7200,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/parted_brown_dismiss_happy": {
+    "x": 0,
+    "y": 960,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/parted_brown_dismiss_lonely": {
+    "x": 0,
+    "y": 384,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/parted_brown_eat": {
+    "x": 288,
+    "y": 6768,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/parted_brown_heal": {
+    "x": 288,
+    "y": 4752,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/parted_brown_land_mattress": {
+    "x": 288,
+    "y": 3120,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/parted_brown_read_book": {
+    "x": 288,
+    "y": 5184,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/parted_brown_resist_dismiss": {
+    "x": 576,
+    "y": 6192,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/parted_brown_study": {
+    "x": 576,
+    "y": 5040,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/parted_brown_thrown": {
+    "x": 192,
+    "y": 8640,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "06_hair/parted_brown_watch_movie": {
+    "x": 0,
+    "y": 1776,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/parted_brown_work": {
+    "x": 0,
+    "y": 8160,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/ponytail_black_chill": {
+    "x": 288,
+    "y": 3696,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/ponytail_black_dismiss_happy": {
+    "x": 0,
+    "y": 2976,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/ponytail_black_dismiss_lonely": {
+    "x": 384,
+    "y": 2544,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/ponytail_black_eat": {
+    "x": 0,
+    "y": 4512,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/ponytail_black_heal": {
+    "x": 0,
+    "y": 3936,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/ponytail_black_land_mattress": {
+    "x": 288,
+    "y": 4512,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/ponytail_black_read_book": {
+    "x": 576,
+    "y": 7104,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/ponytail_black_resist_dismiss": {
+    "x": 576,
+    "y": 4416,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/ponytail_black_study": {
+    "x": 576,
+    "y": 4896,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/ponytail_black_thrown": {
+    "x": 192,
+    "y": 8832,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "06_hair/ponytail_black_watch_movie": {
+    "x": 0,
+    "y": 624,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/ponytail_black_work": {
+    "x": 288,
+    "y": 5664,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/ponytail_brown_chill": {
+    "x": 576,
+    "y": 3552,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/ponytail_brown_dismiss_happy": {
+    "x": 0,
+    "y": 2544,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/ponytail_brown_dismiss_lonely": {
+    "x": 384,
+    "y": 2688,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/ponytail_brown_eat": {
+    "x": 576,
+    "y": 3504,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/ponytail_brown_heal": {
+    "x": 288,
+    "y": 5568,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/ponytail_brown_land_mattress": {
+    "x": 288,
+    "y": 5376,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/ponytail_brown_read_book": {
+    "x": 0,
+    "y": 7248,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/ponytail_brown_resist_dismiss": {
+    "x": 0,
+    "y": 5232,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/ponytail_brown_study": {
+    "x": 576,
+    "y": 5904,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/ponytail_brown_thrown": {
+    "x": 576,
+    "y": 8688,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "06_hair/ponytail_brown_watch_movie": {
+    "x": 384,
+    "y": 240,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/ponytail_brown_work": {
+    "x": 0,
+    "y": 7488,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/spiky_black_chill": {
+    "x": 0,
+    "y": 7728,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/spiky_black_dismiss_happy": {
+    "x": 384,
+    "y": 2064,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/spiky_black_dismiss_lonely": {
+    "x": 384,
+    "y": 1248,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/spiky_black_eat": {
+    "x": 288,
+    "y": 5328,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/spiky_black_heal": {
+    "x": 288,
+    "y": 3456,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/spiky_black_land_mattress": {
+    "x": 576,
+    "y": 6624,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/spiky_black_read_book": {
+    "x": 0,
+    "y": 5376,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/spiky_black_resist_dismiss": {
+    "x": 288,
+    "y": 6096,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/spiky_black_study": {
+    "x": 288,
+    "y": 4080,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/spiky_black_thrown": {
+    "x": 384,
+    "y": 8688,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "06_hair/spiky_black_watch_movie": {
+    "x": 0,
+    "y": 1296,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/spiky_black_work": {
+    "x": 0,
+    "y": 4704,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/spiky_brown_chill": {
+    "x": 576,
+    "y": 6720,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/spiky_brown_dismiss_happy": {
+    "x": 0,
+    "y": 1632,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/spiky_brown_dismiss_lonely": {
+    "x": 384,
+    "y": 2400,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/spiky_brown_eat": {
+    "x": 288,
+    "y": 8496,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/spiky_brown_heal": {
+    "x": 576,
+    "y": 4992,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/spiky_brown_land_mattress": {
+    "x": 576,
+    "y": 3840,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/spiky_brown_read_book": {
+    "x": 576,
+    "y": 7680,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/spiky_brown_resist_dismiss": {
+    "x": 288,
+    "y": 4800,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/spiky_brown_study": {
+    "x": 0,
+    "y": 5664,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/spiky_brown_thrown": {
+    "x": 192,
+    "y": 8688,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "06_hair/spiky_brown_watch_movie": {
+    "x": 384,
+    "y": 1968,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/spiky_brown_work": {
+    "x": 576,
+    "y": 8256,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/twintails_black_chill": {
+    "x": 288,
+    "y": 5760,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/twintails_black_dismiss_happy": {
+    "x": 0,
+    "y": 288,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/twintails_black_dismiss_lonely": {
+    "x": 0,
+    "y": 1488,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/twintails_black_eat": {
+    "x": 576,
+    "y": 7152,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/twintails_black_heal": {
+    "x": 0,
+    "y": 7104,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/twintails_black_land_mattress": {
+    "x": 576,
+    "y": 5184,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/twintails_black_read_book": {
+    "x": 288,
+    "y": 4704,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/twintails_black_resist_dismiss": {
+    "x": 576,
+    "y": 4656,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/twintails_black_study": {
+    "x": 576,
+    "y": 3792,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/twintails_black_thrown": {
+    "x": 288,
+    "y": 8592,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "06_hair/twintails_black_watch_movie": {
+    "x": 384,
+    "y": 2112,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/twintails_black_work": {
+    "x": 288,
+    "y": 6432,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/twintails_brown_chill": {
+    "x": 288,
+    "y": 5280,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/twintails_brown_dismiss_happy": {
+    "x": 0,
+    "y": 3024,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/twintails_brown_dismiss_lonely": {
+    "x": 384,
+    "y": 288,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/twintails_brown_eat": {
+    "x": 576,
+    "y": 6384,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/twintails_brown_heal": {
+    "x": 0,
+    "y": 5328,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/twintails_brown_land_mattress": {
+    "x": 576,
+    "y": 6960,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/twintails_brown_read_book": {
+    "x": 288,
+    "y": 4992,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/twintails_brown_resist_dismiss": {
+    "x": 288,
+    "y": 4320,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/twintails_brown_study": {
+    "x": 288,
+    "y": 4032,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/twintails_brown_thrown": {
+    "x": 672,
+    "y": 8592,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "06_hair/twintails_brown_watch_movie": {
+    "x": 384,
+    "y": 96,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/twintails_brown_work": {
+    "x": 0,
+    "y": 6720,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/wavy_black_chill": {
+    "x": 288,
+    "y": 5616,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/wavy_black_dismiss_happy": {
+    "x": 0,
+    "y": 2496,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/wavy_black_dismiss_lonely": {
+    "x": 384,
+    "y": 864,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/wavy_black_eat": {
+    "x": 0,
+    "y": 5760,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/wavy_black_heal": {
+    "x": 288,
+    "y": 6048,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/wavy_black_land_mattress": {
+    "x": 0,
+    "y": 3456,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/wavy_black_read_book": {
+    "x": 576,
+    "y": 7200,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/wavy_black_resist_dismiss": {
+    "x": 0,
+    "y": 7296,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/wavy_black_study": {
+    "x": 0,
+    "y": 6624,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/wavy_black_thrown": {
+    "x": 768,
+    "y": 8736,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "06_hair/wavy_black_watch_movie": {
+    "x": 0,
+    "y": 2928,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/wavy_black_work": {
+    "x": 0,
+    "y": 4848,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/wavy_brown_chill": {
+    "x": 288,
+    "y": 6672,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/wavy_brown_dismiss_happy": {
+    "x": 384,
+    "y": 1536,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/wavy_brown_dismiss_lonely": {
+    "x": 384,
+    "y": 1056,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/wavy_brown_eat": {
+    "x": 0,
+    "y": 8352,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/wavy_brown_heal": {
+    "x": 0,
+    "y": 7392,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/wavy_brown_land_mattress": {
+    "x": 288,
+    "y": 8016,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/wavy_brown_read_book": {
+    "x": 0,
+    "y": 3552,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/wavy_brown_resist_dismiss": {
+    "x": 288,
+    "y": 3792,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/wavy_brown_study": {
+    "x": 576,
+    "y": 8496,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "06_hair/wavy_brown_thrown": {
+    "x": 384,
+    "y": 8640,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "06_hair/wavy_brown_watch_movie": {
+    "x": 384,
+    "y": 2160,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "06_hair/wavy_brown_work": {
+    "x": 576,
+    "y": 7488,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "07_glasses/round_glasses_chill": {
+    "x": 0,
+    "y": 6336,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "07_glasses/round_glasses_dismiss_happy": {
+    "x": 0,
+    "y": 864,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "07_glasses/round_glasses_dismiss_lonely": {
+    "x": 384,
+    "y": 2976,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "07_glasses/round_glasses_eat": {
+    "x": 0,
+    "y": 5040,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "07_glasses/round_glasses_heal": {
+    "x": 576,
+    "y": 3744,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "07_glasses/round_glasses_land_mattress": {
+    "x": 576,
+    "y": 3984,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "07_glasses/round_glasses_read_book": {
+    "x": 576,
+    "y": 7728,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "07_glasses/round_glasses_resist_dismiss": {
+    "x": 576,
+    "y": 6912,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "07_glasses/round_glasses_study": {
+    "x": 576,
+    "y": 3696,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "07_glasses/round_glasses_thrown": {
+    "x": 576,
+    "y": 8928,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "07_glasses/round_glasses_watch_movie": {
+    "x": 0,
+    "y": 816,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "07_glasses/round_glasses_work": {
+    "x": 0,
+    "y": 7776,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "07_glasses/square_glasses_chill": {
+    "x": 288,
+    "y": 7152,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "07_glasses/square_glasses_dismiss_happy": {
+    "x": 384,
+    "y": 768,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "07_glasses/square_glasses_dismiss_lonely": {
+    "x": 384,
+    "y": 1920,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "07_glasses/square_glasses_eat": {
+    "x": 576,
+    "y": 5856,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "07_glasses/square_glasses_heal": {
+    "x": 576,
+    "y": 6144,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "07_glasses/square_glasses_land_mattress": {
+    "x": 288,
+    "y": 3552,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "07_glasses/square_glasses_read_book": {
+    "x": 576,
+    "y": 7008,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "07_glasses/square_glasses_resist_dismiss": {
+    "x": 576,
+    "y": 4704,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "07_glasses/square_glasses_study": {
+    "x": 0,
+    "y": 7632,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "07_glasses/square_glasses_thrown": {
+    "x": 768,
+    "y": 8976,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "07_glasses/square_glasses_watch_movie": {
+    "x": 0,
+    "y": 816,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "07_glasses/square_glasses_work": {
+    "x": 288,
+    "y": 5952,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "07_glasses/sunglasses_chill": {
+    "x": 0,
+    "y": 4992,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "07_glasses/sunglasses_dismiss_happy": {
+    "x": 384,
+    "y": 2784,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "07_glasses/sunglasses_dismiss_lonely": {
+    "x": 0,
+    "y": 2640,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "07_glasses/sunglasses_eat": {
+    "x": 576,
+    "y": 5568,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "07_glasses/sunglasses_heal": {
+    "x": 0,
+    "y": 3168,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "07_glasses/sunglasses_land_mattress": {
+    "x": 576,
+    "y": 4608,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "07_glasses/sunglasses_read_book": {
+    "x": 0,
+    "y": 8016,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "07_glasses/sunglasses_resist_dismiss": {
+    "x": 576,
+    "y": 7584,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "07_glasses/sunglasses_study": {
+    "x": 0,
+    "y": 5472,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "07_glasses/sunglasses_thrown": {
+    "x": 768,
+    "y": 8688,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "07_glasses/sunglasses_watch_movie": {
+    "x": 0,
+    "y": 816,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "07_glasses/sunglasses_work": {
+    "x": 288,
+    "y": 6864,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/beanie_chill": {
+    "x": 576,
+    "y": 5328,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/beanie_dismiss_happy": {
+    "x": 384,
+    "y": 1392,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/beanie_dismiss_lonely": {
+    "x": 0,
+    "y": 1968,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/beanie_eat": {
+    "x": 288,
+    "y": 3744,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/beanie_heal": {
+    "x": 576,
+    "y": 6336,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/beanie_land_mattress": {
+    "x": 288,
+    "y": 3600,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/beanie_read_book": {
+    "x": 0,
+    "y": 6240,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/beanie_resist_dismiss": {
+    "x": 576,
+    "y": 7824,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/beanie_study": {
+    "x": 0,
+    "y": 3696,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/beanie_thrown": {
+    "x": 0,
+    "y": 8928,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/beanie_watch_movie": {
+    "x": 384,
+    "y": 0,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/beanie_work": {
+    "x": 0,
+    "y": 3360,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/cap_chill": {
+    "x": 576,
+    "y": 8016,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/cap_dismiss_happy": {
+    "x": 0,
+    "y": 480,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/cap_dismiss_lonely": {
+    "x": 384,
+    "y": 1104,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/cap_eat": {
+    "x": 288,
+    "y": 6192,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/cap_heal": {
+    "x": 0,
+    "y": 5856,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/cap_land_mattress": {
+    "x": 576,
+    "y": 7056,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/cap_read_book": {
+    "x": 0,
+    "y": 6144,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/cap_resist_dismiss": {
+    "x": 0,
+    "y": 8112,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/cap_study": {
+    "x": 288,
+    "y": 5904,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/cap_thrown": {
+    "x": 768,
+    "y": 8832,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/cap_watch_movie": {
+    "x": 0,
+    "y": 912,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/cap_work": {
+    "x": 0,
+    "y": 5088,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_bao_hiem_xe_om_chill": {
+    "x": 0,
+    "y": 4752,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_bao_hiem_xe_om_dismiss_happy": {
+    "x": 0,
+    "y": 2160,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/non_bao_hiem_xe_om_dismiss_lonely": {
+    "x": 0,
+    "y": 1200,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/non_bao_hiem_xe_om_eat": {
+    "x": 576,
+    "y": 7248,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_bao_hiem_xe_om_heal": {
+    "x": 288,
+    "y": 8208,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_bao_hiem_xe_om_land_mattress": {
+    "x": 288,
+    "y": 7872,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_bao_hiem_xe_om_read_book": {
+    "x": 0,
+    "y": 6048,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_bao_hiem_xe_om_resist_dismiss": {
+    "x": 288,
+    "y": 6288,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_bao_hiem_xe_om_study": {
+    "x": 288,
+    "y": 5472,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/non_bao_hiem_xe_om_thrown": {
+    "x": 576,
+    "y": 8880,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/non_bao_hiem_xe_om_watch_movie": {
+    "x": 384,
+    "y": 1008,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/non_bao_hiem_xe_om_work": {
+    "x": 576,
+    "y": 8544,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/ribbon_chill": {
+    "x": 288,
+    "y": 8544,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/ribbon_dismiss_happy": {
+    "x": 0,
+    "y": 96,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/ribbon_dismiss_lonely": {
+    "x": 0,
+    "y": 1584,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/ribbon_eat": {
+    "x": 576,
+    "y": 7920,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/ribbon_heal": {
+    "x": 0,
+    "y": 7824,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/ribbon_land_mattress": {
+    "x": 288,
+    "y": 8112,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/ribbon_read_book": {
+    "x": 576,
+    "y": 3360,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/ribbon_resist_dismiss": {
+    "x": 288,
+    "y": 8448,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/ribbon_study": {
+    "x": 576,
+    "y": 8400,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/ribbon_thrown": {
+    "x": 0,
+    "y": 8832,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/ribbon_watch_movie": {
+    "x": 384,
+    "y": 1584,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/ribbon_work": {
+    "x": 288,
+    "y": 4368,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/straw_hat_chill": {
+    "x": 0,
+    "y": 8400,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/straw_hat_dismiss_happy": {
+    "x": 384,
+    "y": 48,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/straw_hat_dismiss_lonely": {
+    "x": 0,
+    "y": 1008,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/straw_hat_eat": {
+    "x": 0,
+    "y": 5712,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/straw_hat_heal": {
+    "x": 0,
+    "y": 5952,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/straw_hat_land_mattress": {
+    "x": 576,
+    "y": 5232,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/straw_hat_read_book": {
+    "x": 288,
+    "y": 8160,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/straw_hat_resist_dismiss": {
+    "x": 288,
+    "y": 4656,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/straw_hat_study": {
+    "x": 0,
+    "y": 6096,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "08_hats/straw_hat_thrown": {
+    "x": 192,
+    "y": 8736,
+    "w": 192,
+    "h": 48,
+    "frames": 4
+  },
+  "08_hats/straw_hat_watch_movie": {
+    "x": 384,
+    "y": 1440,
+    "w": 384,
+    "h": 48,
+    "frames": 8
+  },
+  "08_hats/straw_hat_work": {
+    "x": 0,
+    "y": 6528,
+    "w": 288,
+    "h": 48,
+    "frames": 6
+  },
+  "frame_w": 96,
+  "frame_h": 96
+}

@@ -6,8 +6,10 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.graphics.Canvas
 import android.graphics.Color as AndroidColor
@@ -107,6 +109,7 @@ private data class FloatingPetUiState(
     val activePanelTab: FloatingPanelTab = FloatingPanelTab.STATS,
     val panelThumbnails: Map<String, AtlasThumbnail> = emptyMap(),
     val panelFeedback: String? = null,
+    val isScreenOn: Boolean = true,
 )
 
 /**
@@ -219,6 +222,7 @@ class FloatingPetService : Service() {
 
     private var isDragging = false
     private var isDismissing = false
+    private var isScreenReceiverRegistered = false
     private var dismissZoneState = DismissZoneState.IDLE
     private var pendingSleepAfterYawn = false
     private var pendingTalkAfterWakeup = false
@@ -227,6 +231,15 @@ class FloatingPetService : Service() {
     private val lastUrgentRemindedAt = mutableMapOf<String, Long>()
     private val triggeredScheduledAt = mutableMapOf<String, Long>()
 
+    private val screenStateReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            when (intent?.action) {
+                Intent.ACTION_SCREEN_OFF -> onScreenTurnedOff()
+                Intent.ACTION_SCREEN_ON -> onScreenTurnedOn()
+            }
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
@@ -234,6 +247,8 @@ class FloatingPetService : Service() {
         spriteRepo = AtlasSpriteRepository(applicationContext)
         prefsStore = CharacterPreferencesStore(applicationContext)
         lastInteractionMs = SystemClock.elapsedRealtime()
+        petState.update { it.copy(isScreenOn = powerManager.isInteractive) }
+        registerScreenStateReceiver()
         createNotificationChannel()
     }
 
@@ -268,12 +283,66 @@ class FloatingPetService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
+        unregisterScreenStateReceiver()
         cancelAllJobs()
         recycleVelocityTracker()
         cleanupAllOverlayViews()
         spriteRepo.clear()
         serviceScope.cancel()
         super.onDestroy()
+    }
+
+    private fun registerScreenStateReceiver() {
+        if (isScreenReceiverRegistered) return
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_SCREEN_ON)
+        }
+        ContextCompat.registerReceiver(
+            this,
+            screenStateReceiver,
+            filter,
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+        isScreenReceiverRegistered = true
+    }
+
+    private fun unregisterScreenStateReceiver() {
+        if (!isScreenReceiverRegistered) return
+        runCatching { unregisterReceiver(screenStateReceiver) }
+        isScreenReceiverRegistered = false
+    }
+
+    /**
+     * Immediately pauses animation tickers, 2D roaming loops, and reminder polling when
+     * the device screen turns off for zero background battery drain.
+     */
+    private fun onScreenTurnedOff() {
+        Log.d(TAG, "Screen OFF: pausing pet animation, 2D roaming, and reminder polling")
+        petState.update { it.copy(isScreenOn = false) }
+        walkJob?.cancel()
+        walkJob = null
+        throwJob?.cancel()
+        throwJob = null
+        autonomousJob?.cancel()
+        autonomousJob = null
+        reminderTickerJob?.cancel()
+        reminderTickerJob = null
+        activityTimerJob?.cancel()
+        activityTimerJob = null
+    }
+
+    /**
+     * Cleanly resumes animation tickers, autonomous roaming, and reminder polling when
+     * the device screen turns back on.
+     */
+    private fun onScreenTurnedOn() {
+        Log.d(TAG, "Screen ON: resuming pet animation, 2D roaming, and reminder polling")
+        petState.update { it.copy(isScreenOn = true) }
+        if (!isDismissing && petOverlayView != null) {
+            startAutonomousBehaviorLoop()
+            startReminderTickerLoop()
+        }
     }
 
     private fun cancelAllJobs() {
@@ -1469,8 +1538,7 @@ class FloatingPetService : Service() {
 
     private fun preloadMiniPanelThumbnails() {
         val state = petState.value
-        val body = state.config.bodyType.key
-        val vnOutfitPack = "vn_outfits_$body"
+        val vnOutfitPack = ModularCharacterConfig.vnOutfitsPackFor(state.config.bodyType)
         val requests = buildList {
             for (outfit in ShopCatalog.outfitsAndHats) {
                 add(vnOutfitPack to outfit.previewEntryKey())
@@ -1898,6 +1966,7 @@ class FloatingPetService : Service() {
                     onCharacterTapped = null,
                     showBackdrop = false,
                     flipHorizontal = state.flipHorizontal,
+                    isPaused = !state.isScreenOn,
                     modifier = Modifier.size(PET_SIZE_DP.dp),
                 )
             }
@@ -1953,7 +2022,7 @@ class FloatingPetService : Service() {
         private const val TAG = "FloatingPetService"
         private const val CHANNEL_ID = "vpet_overlay_channel"
         private const val NOTIFICATION_ID = 1048
-        private const val PET_SIZE_DP = 104
+        private const val PET_SIZE_DP = 116
         private const val ACTION_BAR_WIDTH_DP = 296
         private const val ACTION_BAR_HEIGHT_DP = 52
         private const val ACTION_BAR_TIMEOUT_MS = 5_500L

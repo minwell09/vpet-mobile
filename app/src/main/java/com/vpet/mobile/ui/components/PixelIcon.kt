@@ -88,19 +88,20 @@ object UiPixelIconRepository {
                 iconMap[key] = UiIconRect(
                     x = rect.optInt("x"),
                     y = rect.optInt("y"),
-                    w = rect.optInt("w", 16).coerceAtLeast(1),
-                    h = rect.optInt("h", 16).coerceAtLeast(1),
+                    w = rect.optInt("w", 32).coerceAtLeast(1),
+                    h = rect.optInt("h", 32).coerceAtLeast(1),
                 )
             }
 
             val pngBytes = appContext.assets.open("$UI_ICONS_DIR/ui_icons.png").use { it.readBytes() }
             val opts = BitmapFactory.Options().apply {
                 inScaled = false
+                inDither = false
                 inPreferredConfig = Bitmap.Config.ARGB_8888
                 inPremultiplied = true
             }
             val bmp = BitmapFactory.decodeByteArray(pngBytes, 0, pngBytes.size, opts) ?: return null
-            Log.d(TAG, "Loaded ui_icons pack (${iconMap.size} icons, sha=${cacheSha.take(12)})")
+            Log.d(TAG, "Loaded ui_icons HD pack (${iconMap.size} icons, ${bmp.width}x${bmp.height}, sha=${cacheSha.take(12)})")
             LoadedUiIconPack(
                 sha256 = cacheSha,
                 bitmap = bmp.asImageBitmap(),
@@ -126,6 +127,8 @@ fun PixelIcon(
     val context = LocalContext.current
     val pack = remember(context) { UiPixelIconRepository.getPack(context) }
     val rect = pack?.icons?.get(name)
+    val srcOffset = remember(rect) { if (rect != null) IntOffset(rect.x, rect.y) else IntOffset.Zero }
+    val srcSize = remember(rect) { if (rect != null) IntSize(rect.w, rect.h) else IntSize.Zero }
 
     Canvas(modifier = modifier) {
         if (pack != null && rect != null) {
@@ -136,8 +139,8 @@ fun PixelIcon(
             val dstY = ((size.height - dstH) / 2f).roundToInt()
             drawImage(
                 image = pack.bitmap,
-                srcOffset = IntOffset(rect.x, rect.y),
-                srcSize = IntSize(rect.w, rect.h),
+                srcOffset = srcOffset,
+                srcSize = srcSize,
                 dstOffset = IntOffset(dstX, dstY),
                 dstSize = IntSize(dstW, dstH),
                 filterQuality = FilterQuality.None,

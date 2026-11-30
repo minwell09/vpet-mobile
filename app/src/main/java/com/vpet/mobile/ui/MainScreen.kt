@@ -102,7 +102,7 @@ fun MainScreen(
             // 2x2 Readable Stat Pills with Custom Pixel Icons
             StatPillsGrid(stats = state.saveData.stats)
 
-            // Scenic Stage with 112.dp Character & Floating Glass-Cream Pill Controls
+            // Scenic Stage with 136.dp HD Character & Floating Glass-Cream Pill Controls
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -128,7 +128,7 @@ fun MainScreen(
                         onCharacterTapped = vm::onCharacterTapped,
                         showBackdrop = false,
                         modifier = Modifier
-                            .size(112.dp)
+                            .size(136.dp)
                             .align(Alignment.Center),
                     )
                 } else {
@@ -536,7 +536,7 @@ private fun WardrobeSection(
     val save = state.saveData
     val body = cfg.bodyType.key
     val basePack = "base_$body"
-    val vnOutfitPack = "vn_outfits_$body"
+    val vnOutfitPack = ModularCharacterConfig.vnOutfitsPackFor(cfg.bodyType)
 
     Column(
         modifier = modifier,
@@ -775,8 +775,7 @@ private fun ShopSection(
     vm: CharacterViewModel,
     modifier: Modifier = Modifier,
 ) {
-    val body = state.config.bodyType.key
-    val vnOutfitPack = "vn_outfits_$body"
+    val vnOutfitPack = ModularCharacterConfig.vnOutfitsPackFor(state.config.bodyType)
     val save = state.saveData
 
     Column(

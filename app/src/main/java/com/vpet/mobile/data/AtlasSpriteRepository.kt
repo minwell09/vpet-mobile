@@ -3,6 +3,9 @@ package com.vpet.mobile.data
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.BitmapRegionDecoder
+import android.graphics.Rect
+import android.os.Build
 import android.util.Log
 import android.util.LruCache
 import androidx.compose.ui.graphics.ImageBitmap
@@ -22,6 +25,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.IOException
+import kotlin.math.roundToInt
 
 data class ManifestFileInfo(
     val sha256: String,
@@ -30,37 +34,87 @@ data class ManifestFileInfo(
 
 data class AtlasManifest(
     val version: String,
+    val frameWidth: Int,
+    val frameHeight: Int,
     val buildTime: String,
     val files: Map<String, ManifestFileInfo>,
 )
 
-private class LoadedAtlasPack(
+private class AtlasPackIndex(
     val packName: String,
+    val decoder: BitmapRegionDecoder,
+    val framesMap: Map<String, AtlasFrameRect>,
+    val decodeLock: Any = Any(),
+) {
+    fun decodeRegion(rect: Rect, opts: BitmapFactory.Options): Bitmap? = synchronized(decodeLock) {
+        if (decoder.isRecycled) return null
+        val clamped = Rect(
+            rect.left.coerceIn(0, decoder.width),
+            rect.top.coerceIn(0, decoder.height),
+            rect.right.coerceIn(0, decoder.width),
+            rect.bottom.coerceIn(0, decoder.height),
+        )
+        if (clamped.width() <= 0 || clamped.height() <= 0) return null
+        try {
+            decoder.decodeRegion(clamped, opts)
+        } catch (e: Exception) {
+            Log.w("AtlasSpriteRepository", "decodeRegion failed for $packName $clamped", e)
+            null
+        }
+    }
+
+    fun recycleDecoder() = synchronized(decodeLock) {
+        if (!decoder.isRecycled) {
+            runCatching { decoder.recycle() }
+        }
+    }
+}
+
+private class CachedStrip(
     val bitmap: Bitmap,
     val imageBitmap: ImageBitmap,
-    val framesMap: Map<String, AtlasFrameRect>,
+    val localRect: AtlasFrameRect,
 )
 
 /**
- * Zero-allocation Texture Atlas repository reading split packs from `assets/dist/`:
- * - `manifest.json` (version & SHA-256 metadata)
- * - `base_{chibi|standard|tall}.{png,json}` (12 base animations, layers 01..08)
- * - `lifestyle_{chibi|standard|tall}.{png,json}` (work/eat/chill/watch_movie/heal animations, layers 01..08)
- * - `vn_outfits_{chibi|standard|tall}.{png,json}` (special outfits & hats across all 17 animations)
- * - `props_all.{png,json}` (built-in lifestyle props across all 3 body types)
- * - `vn_props_48.{png,json}` (48 consumable props + thumbnails across all 3 body types)
+ * Memory-optimized HD (`96x96`) Texture Atlas repository reading split packs from `assets/dist/`:
+ * - `manifest.json` (`frame_w`, `frame_h`, version & SHA-256 metadata)
+ * - `base_{bodyType}.{png,json}` (12 base animations, layers 01..08)
+ * - `lifestyle_{bodyType}.{png,json}` (lifestyle animations, layers 01..08)
+ * - `vn_outfits_96_{bodyType}.{png,json}` (special outfits & hats across all 24 animations)
+ * - `props_all.{png,json}` (built-in lifestyle props)
+ * - `vn_props_96.{png,json}` (48 consumable props + thumbnails)
+ * - `vn_blankets_96.{png,json}` (8 sleep/wakeup blankets + icons)
  *
- * Each PNG atlas is decoded once into an `ImageBitmap` and cached in `LruCache`.
- * Frame slicing happens directly on the GPU via `srcOffset`/`srcSize` in `Canvas.drawImage`.
+ * Uses [BitmapRegionDecoder] so giant HD PNG sheets (up to `2016x21408`) are NEVER decoded
+ * whole into RAM or uploaded as oversized GPU textures. Only the active animation's `96x96`
+ * strips are decoded on demand with `ARGB_8888`, `inScaled = false`, `inDither = false`, and
+ * cached inside a strict byte-budgeted [LruCache] (`1/8` of `Runtime.maxMemory()`).
+ * Switching [BodyType] immediately evicts all previous body packs & strips from memory.
  */
 class AtlasSpriteRepository(private val appContext: Context) {
 
     private val lock = Any()
-    private val packCache = LruCache<String, LoadedAtlasPack>(MAX_CACHED_ATLAS_PACKS)
+    private val packIndexMap = HashMap<String, AtlasPackIndex>()
+
+    // Dynamic byte-budgeted LruCache (in KB) capped at 1/8 of JVM maxMemory (clamped 8 MB..48 MB)
+    private val stripCacheKbLimit: Int =
+        ((Runtime.getRuntime().maxMemory() / 8L) / 1024L).toInt().coerceIn(8 * 1024, 48 * 1024)
+
+    private val stripCache = object : LruCache<String, CachedStrip>(stripCacheKbLimit) {
+        override fun sizeOf(key: String, value: CachedStrip): Int {
+            return (value.bitmap.allocationByteCount / 1024).coerceAtLeast(1)
+        }
+    }
+
+    // Bounded LruCache(maxEntries = 80) for auto-cropped item thumbnails
     private val thumbnailCache = LruCache<String, AtlasThumbnail>(MAX_CACHED_THUMBNAILS)
 
     @Volatile
     private var cachedManifest: AtlasManifest? = null
+
+    @Volatile
+    private var activeBodyKey: String? = null
 
     fun getManifest(): AtlasManifest? {
         cachedManifest?.let { return it }
@@ -81,6 +135,56 @@ class AtlasSpriteRepository(private val appContext: Context) {
         return available.ifEmpty { setOf(BodyType.STANDARD) }
     }
 
+    /**
+     * Evicts all cached decoders, strips, and thumbnails belonging to body variants other than
+     * [keepBodyType], keeping peak RAM low when switching between the 6 body variants.
+     */
+    fun evictOtherBodyTypes(keepBodyType: BodyType) {
+        val keepKey = keepBodyType.key
+        val evictedPacks = mutableListOf<AtlasPackIndex>()
+        val evictedPackNames = mutableSetOf<String>()
+
+        synchronized(lock) {
+            if (activeBodyKey == keepKey) return
+            activeBodyKey = keepKey
+
+            val iterator = packIndexMap.entries.iterator()
+            while (iterator.hasNext()) {
+                val (packName, index) = iterator.next()
+                val packBodyKey = extractBodyKeyFromPackName(packName)
+                if (packBodyKey != null && packBodyKey != keepKey) {
+                    evictedPacks.add(index)
+                    evictedPackNames.add(packName)
+                    iterator.remove()
+                }
+            }
+
+            if (evictedPackNames.isNotEmpty()) {
+                val stripSnapshot = stripCache.snapshot()
+                for (cacheKey in stripSnapshot.keys) {
+                    val prefix = cacheKey.substringBefore(':')
+                    if (evictedPackNames.contains(prefix)) {
+                        stripCache.remove(cacheKey)
+                    }
+                }
+                val thumbSnapshot = thumbnailCache.snapshot()
+                for (cacheKey in thumbSnapshot.keys) {
+                    val prefix = cacheKey.substringBefore(':')
+                    if (evictedPackNames.contains(prefix)) {
+                        thumbnailCache.remove(cacheKey)
+                    }
+                }
+            }
+        }
+
+        for (pack in evictedPacks) {
+            pack.recycleDecoder()
+        }
+        if (evictedPackNames.isNotEmpty()) {
+            Log.d(TAG, "Evicted previous body packs on switch to '$keepKey': $evictedPackNames")
+        }
+    }
+
     suspend fun loadModularBundle(
         config: ModularCharacterConfig,
         anim: AnimType,
@@ -90,22 +194,34 @@ class AtlasSpriteRepository(private val appContext: Context) {
     ): ModularRenderBundle? = withContext(Dispatchers.IO) {
         if (cachedManifest == null) {
             getManifest()?.let { m ->
-                Log.d(TAG, "Loaded dist/manifest.json v${m.version} (${m.files.size} files, build=${m.buildTime})")
+                Log.d(
+                    TAG,
+                    "Loaded dist/manifest.json v${m.version} (${m.frameWidth}x${m.frameHeight}, " +
+                        "${m.files.size} files, build=${m.buildTime}, lruBudget=${stripCacheKbLimit}KB)",
+                )
             }
         }
+
+        // Enforce single active body variant in RAM
+        evictOtherBodyTypes(config.bodyType)
 
         val specs = config.atlasLayerSpecs(anim, propOverride, customVnPropId, equippedBlanketId)
         val drawables = ArrayList<AtlasLayerDrawable>(specs.size)
 
         for (spec in specs) {
-            val pack = getOrLoadPack(spec.packName)
+            val pack = getOrLoadPackIndex(spec.packName)
             if (pack == null) {
                 Log.w(TAG, "Missing atlas pack: dist/${spec.packName}.{png,json}")
                 continue
             }
-            var (resolvedKey, rect) = resolveFrameWithFallback(pack.framesMap, spec.entryKey, anim)
+            val (resolvedKey, rect) = resolveFrameWithFallback(pack.framesMap, spec.entryKey, anim)
             if (rect == null) {
                 Log.w(TAG, "Missing atlas key '${spec.entryKey}' in pack '${spec.packName}'")
+                continue
+            }
+            val strip = getOrDecodeStrip(pack, resolvedKey, rect)
+            if (strip == null) {
+                Log.w(TAG, "Failed to decode strip '$resolvedKey' from '${spec.packName}'")
                 continue
             }
             drawables.add(
@@ -113,8 +229,8 @@ class AtlasSpriteRepository(private val appContext: Context) {
                     slot = spec.slot,
                     packName = spec.packName,
                     entryKey = resolvedKey,
-                    atlasBitmap = pack.imageBitmap,
-                    rect = rect,
+                    atlasBitmap = strip.imageBitmap,
+                    rect = strip.localRect,
                 ),
             )
         }
@@ -127,8 +243,8 @@ class AtlasSpriteRepository(private val appContext: Context) {
         Log.d(
             TAG,
             "Atlas bundle ready: body=${config.bodyType.key}, anim=${anim.key}, " +
-                "layers=${drawables.size}/${specs.size}, frames=$maxFrames, packs=[$packsUsed], " +
-                "bodyRect=(${first.rect.x},${first.rect.y},${first.rect.w}x${first.rect.h})",
+                "layers=${drawables.size}/${specs.size}, frames=$maxFrames, " +
+                "frameSize=${first.frameWidth}x${first.frameHeight}, packs=[$packsUsed]",
         )
         ModularRenderBundle(
             layers = drawables,
@@ -144,28 +260,76 @@ class AtlasSpriteRepository(private val appContext: Context) {
         synchronized(lock) {
             thumbnailCache.get(cacheKey)?.let { return@withContext it }
         }
-        val pack = getOrLoadPack(packName) ?: return@withContext null
+        val pack = getOrLoadPackIndex(packName) ?: return@withContext null
         val (_, rect) = resolveFrameWithFallback(pack.framesMap, entryKey, AnimType.IDLE)
         if (rect == null) return@withContext null
+
+        // Decode ONLY the first frame (e.g. 96x96) instead of the entire atlas PNG
+        val frameW = rect.frameWidth
+        val frameH = rect.frameHeight
+        val regionRect = Rect(rect.x, rect.y, rect.x + frameW, rect.y + frameH)
+        val rawFrame = pack.decodeRegion(regionRect, createLosslessDecodeOptions()) ?: return@withContext null
+
         val cropped = cropAtlasFrameToVisibleBounds(
-            atlasBitmap = pack.bitmap,
-            x = rect.x,
-            y = rect.y,
-            frameWidth = rect.frameWidth,
-            frameHeight = rect.frameHeight,
+            atlasBitmap = rawFrame,
+            x = 0,
+            y = 0,
+            frameWidth = rawFrame.width,
+            frameHeight = rawFrame.height,
         )
+        val fallbackImage = if (cropped == null) rawFrame.asImageBitmap() else cropped
+        if (cropped != null && !rawFrame.isRecycled) {
+            rawFrame.recycle()
+        }
+
         val thumb = AtlasThumbnail(
-            atlasBitmap = pack.imageBitmap,
-            x = rect.x,
-            y = rect.y,
-            frameWidth = rect.frameWidth,
-            frameHeight = rect.frameHeight,
+            atlasBitmap = fallbackImage,
+            x = 0,
+            y = 0,
+            frameWidth = frameW,
+            frameHeight = frameH,
             croppedBitmap = cropped,
         )
         synchronized(lock) {
             thumbnailCache.put(cacheKey, thumb)
         }
         thumb
+    }
+
+    private fun getOrDecodeStrip(
+        pack: AtlasPackIndex,
+        entryKey: String,
+        rect: AtlasFrameRect,
+    ): CachedStrip? {
+        val cacheKey = "${pack.packName}:$entryKey"
+        synchronized(lock) {
+            stripCache.get(cacheKey)?.let { cached ->
+                if (!cached.bitmap.isRecycled) {
+                    return cached
+                } else {
+                    stripCache.remove(cacheKey)
+                }
+            }
+        }
+
+        val region = Rect(rect.x, rect.y, rect.x + rect.w, rect.y + rect.h)
+        val bitmap = pack.decodeRegion(region, createLosslessDecodeOptions()) ?: return null
+        val localRect = AtlasFrameRect(
+            x = 0,
+            y = 0,
+            w = bitmap.width,
+            h = bitmap.height,
+            frames = rect.frames,
+        )
+        val strip = CachedStrip(
+            bitmap = bitmap,
+            imageBitmap = bitmap.asImageBitmap(),
+            localRect = localRect,
+        )
+        synchronized(lock) {
+            stripCache.put(cacheKey, strip)
+        }
+        return strip
     }
 
     private fun resolveFrameWithFallback(
@@ -215,49 +379,91 @@ class AtlasSpriteRepository(private val appContext: Context) {
     }
 
     fun clear() {
+        val decodersToRecycle: List<AtlasPackIndex>
         synchronized(lock) {
-            packCache.evictAll()
+            decodersToRecycle = packIndexMap.values.toList()
+            packIndexMap.clear()
+            stripCache.evictAll()
             thumbnailCache.evictAll()
+            activeBodyKey = null
+        }
+        for (pack in decodersToRecycle) {
+            pack.recycleDecoder()
         }
     }
 
-    private fun getOrLoadPack(packName: String): LoadedAtlasPack? {
+    private fun getOrLoadPackIndex(packName: String): AtlasPackIndex? {
         synchronized(lock) {
-            packCache.get(packName)?.let { cached ->
-                if (!cached.bitmap.isRecycled) {
+            packIndexMap[packName]?.let { cached ->
+                if (!cached.decoder.isRecycled) {
                     return cached
                 } else {
-                    packCache.remove(packName)
+                    packIndexMap.remove(packName)
                 }
             }
         }
 
         val jsonText = readAssetText("$DIST_DIR/$packName.json") ?: return null
-        val framesMap = parseAtlasMapJson(jsonText)
-        if (framesMap.isEmpty()) return null
-
         val pngBytes = readAssetBytes("$DIST_DIR/$packName.png") ?: return null
-        val opts = BitmapFactory.Options().apply {
-            inScaled = false
-            inPreferredConfig = Bitmap.Config.ARGB_8888
-            inPremultiplied = true
+        val decoder = createRegionDecoder(pngBytes) ?: return null
+
+        val manifest = getManifest()
+        val defaultFrameW = manifest?.frameWidth ?: DEFAULT_FRAME_SIZE
+        val defaultFrameH = manifest?.frameHeight ?: DEFAULT_FRAME_SIZE
+        val framesMap = parseAtlasMapJson(
+            raw = jsonText,
+            pngWidth = decoder.width,
+            pngHeight = decoder.height,
+            defaultFrameW = defaultFrameW,
+            defaultFrameH = defaultFrameH,
+        )
+        if (framesMap.isEmpty()) {
+            runCatching { decoder.recycle() }
+            return null
         }
-        val bitmap = BitmapFactory.decodeByteArray(pngBytes, 0, pngBytes.size, opts) ?: return null
-        val pack = LoadedAtlasPack(
+
+        val packIndex = AtlasPackIndex(
             packName = packName,
-            bitmap = bitmap,
-            imageBitmap = bitmap.asImageBitmap(),
+            decoder = decoder,
             framesMap = framesMap,
         )
-
         synchronized(lock) {
-            packCache.put(packName, pack)
+            packIndexMap[packName] = packIndex
         }
         Log.d(
             TAG,
-            "Decoded atlas '$packName.png' (${bitmap.width}x${bitmap.height}, ${framesMap.size} entries)",
+            "Indexed HD atlas '$packName.png' (${decoder.width}x${decoder.height}, ${framesMap.size} entries)",
         )
-        return pack
+        return packIndex
+    }
+
+    private fun createRegionDecoder(pngBytes: ByteArray): BitmapRegionDecoder? {
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                BitmapRegionDecoder.newInstance(pngBytes, 0, pngBytes.size)
+            } else {
+                @Suppress("DEPRECATION")
+                BitmapRegionDecoder.newInstance(pngBytes, 0, pngBytes.size, false)
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to create BitmapRegionDecoder", e)
+            null
+        }
+    }
+
+    private fun createLosslessDecodeOptions(): BitmapFactory.Options = BitmapFactory.Options().apply {
+        inScaled = false
+        inDither = false
+        inPreferredConfig = Bitmap.Config.ARGB_8888
+        inPremultiplied = true
+    }
+
+    private fun extractBodyKeyFromPackName(packName: String): String? = when {
+        packName.startsWith("base_") -> packName.removePrefix("base_")
+        packName.startsWith("lifestyle_") -> packName.removePrefix("lifestyle_")
+        packName.startsWith(ModularCharacterConfig.VN_OUTFITS_ATLAS_PREFIX) ->
+            packName.removePrefix(ModularCharacterConfig.VN_OUTFITS_ATLAS_PREFIX)
+        else -> null
     }
 
     private fun loadManifestFromAssets(): AtlasManifest? {
@@ -278,7 +484,9 @@ class AtlasSpriteRepository(private val appContext: Context) {
                 }
             }
             AtlasManifest(
-                version = root.optString("version", "1.0"),
+                version = root.optString("version", "3.0-hd-96"),
+                frameWidth = root.optInt("frame_w", DEFAULT_FRAME_SIZE).coerceAtLeast(1),
+                frameHeight = root.optInt("frame_h", DEFAULT_FRAME_SIZE).coerceAtLeast(1),
                 buildTime = root.optString("build_time", ""),
                 files = filesMap,
             )
@@ -288,31 +496,75 @@ class AtlasSpriteRepository(private val appContext: Context) {
         }
     }
 
-    private fun parseAtlasMapJson(raw: String): Map<String, AtlasFrameRect> {
+    /**
+     * Parses atlas JSON frame rectangles and automatically aligns coordinate scale against the
+     * actual PNG pixel dimensions (`decoder.width` / `decoder.height`) so both 1x (`vn_blankets_96`)
+     * and 2x-upscaled (`base_*`, `lifestyle_*`, `vn_outfits_96_*`, `props_all`, `vn_props_96`)
+     * sheets slice exact `96x96` pixel frames dynamically.
+     */
+    private fun parseAtlasMapJson(
+        raw: String,
+        pngWidth: Int,
+        pngHeight: Int,
+        defaultFrameW: Int,
+        defaultFrameH: Int,
+    ): Map<String, AtlasFrameRect> {
         return try {
             val root = JSONObject(raw)
+            val jsonFrameW = root.optInt("frame_w", defaultFrameW).coerceAtLeast(1)
+            val jsonFrameH = root.optInt("frame_h", defaultFrameH).coerceAtLeast(1)
             val framesRoot = root.optJSONObject("frames") ?: root
-            val result = HashMap<String, AtlasFrameRect>(framesRoot.length())
+            val rawEntries = HashMap<String, AtlasFrameRect>(framesRoot.length())
+
+            var maxJsonRight = 0
+            var maxJsonBottom = 0
+
             val keys = framesRoot.keys()
             while (keys.hasNext()) {
                 val key = keys.next()
                 val obj = framesRoot.optJSONObject(key) ?: continue
-                val w = obj.optInt("w", 48)
-                val h = obj.optInt("h", 48).coerceAtLeast(1)
+                val x = obj.optInt("x")
+                val y = obj.optInt("y")
+                val w = obj.optInt("w", jsonFrameW).coerceAtLeast(1)
+                val h = obj.optInt("h", jsonFrameH).coerceAtLeast(1)
                 val computedFrames = if (obj.has("frames")) {
                     obj.optInt("frames", 1).coerceAtLeast(1)
                 } else {
                     (w / h).coerceAtLeast(1)
                 }
-                result[key] = AtlasFrameRect(
-                    x = obj.optInt("x"),
-                    y = obj.optInt("y"),
-                    w = w,
-                    h = h,
-                    frames = computedFrames,
-                )
+                if (x + w > maxJsonRight) maxJsonRight = x + w
+                if (y + h > maxJsonBottom) maxJsonBottom = y + h
+                rawEntries[key] = AtlasFrameRect(x = x, y = y, w = w, h = h, frames = computedFrames)
             }
-            result
+
+            if (rawEntries.isEmpty()) return emptyMap()
+
+            val scaleX = if (maxJsonRight > 0 && pngWidth > maxJsonRight) {
+                (pngWidth.toFloat() / maxJsonRight.toFloat()).roundToInt().coerceAtLeast(1)
+            } else {
+                1
+            }
+            val scaleY = if (maxJsonBottom > 0 && pngHeight > maxJsonBottom) {
+                (pngHeight.toFloat() / maxJsonBottom.toFloat()).roundToInt().coerceAtLeast(1)
+            } else {
+                1
+            }
+
+            if (scaleX == 1 && scaleY == 1) {
+                rawEntries
+            } else {
+                val scaled = HashMap<String, AtlasFrameRect>(rawEntries.size)
+                for ((k, r) in rawEntries) {
+                    scaled[k] = AtlasFrameRect(
+                        x = r.x * scaleX,
+                        y = r.y * scaleY,
+                        w = r.w * scaleX,
+                        h = r.h * scaleY,
+                        frames = r.frames,
+                    )
+                }
+                scaled
+            }
         } catch (e: Exception) {
             Log.w(TAG, "Failed to parse atlas map JSON", e)
             emptyMap()
@@ -334,7 +586,7 @@ class AtlasSpriteRepository(private val appContext: Context) {
     companion object {
         private const val TAG = "AtlasSpriteRepository"
         private const val DIST_DIR = "dist"
-        private const val MAX_CACHED_ATLAS_PACKS = 16
-        private const val MAX_CACHED_THUMBNAILS = 256
+        private const val DEFAULT_FRAME_SIZE = 96
+        private const val MAX_CACHED_THUMBNAILS = 80
     }
 }
