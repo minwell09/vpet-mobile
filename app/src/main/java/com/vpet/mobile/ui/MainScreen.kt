@@ -128,8 +128,9 @@ fun MainScreen(
                         onCharacterTapped = vm::onCharacterTapped,
                         showBackdrop = false,
                         modifier = Modifier
-                            .size(136.dp)
-                            .align(Alignment.Center),
+                            .align(Alignment.Center)
+                            .padding(bottom = 22.dp)
+                            .size(136.dp),
                     )
                 } else {
                     Text(
@@ -160,54 +161,57 @@ fun MainScreen(
                     )
                 }
 
-                // Top-Right Floating Glass-Cream Toggles: Gender + 6 Body Variants
-                Column(
+                // Top-Right Floating Glass-Cream Gender Toggles (18.dp HD icons)
+                Row(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(8.dp),
-                    horizontalAlignment = Alignment.End,
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Gender.entries.forEach { gender ->
-                            val active = state.config.gender == gender
-                            val iconName = if (gender == Gender.FEMALE) "ic_gender_female" else "ic_gender_male"
-                            CozyPillChip(
-                                label = "",
-                                leadingIconName = iconName,
-                                selected = active,
-                                onClick = { vm.updateGender(gender) },
-                                selectedContainerColor = CozyColors.Terracotta,
-                                selectedContentColor = CozyColors.TextOnAccent,
-                                unselectedContainerColor = CozyColors.IvorySurface.copy(alpha = 0.90f),
-                                borderColor = if (active) CozyColors.Terracotta else CozyColors.BorderWarm.copy(alpha = 0.45f),
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                            )
-                        }
-                    }
-                    Row(
-                        modifier = Modifier.horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(3.dp),
-                    ) {
-                        BodyType.entries.forEach { body ->
-                            val active = state.config.bodyType == body
-                            val available = state.availableBodyTypes.contains(body)
-                            CozyPillChip(
-                                label = body.shortLabel,
-                                selected = active,
-                                enabled = available,
-                                onClick = { vm.updateBodyType(body) },
-                                selectedContainerColor = CozyColors.BorderDeep,
-                                selectedContentColor = CozyColors.TextOnAccent,
-                                unselectedContainerColor = CozyColors.IvorySurface.copy(alpha = 0.90f),
-                                borderColor = if (active) CozyColors.BorderDeep else CozyColors.BorderWarm.copy(alpha = 0.45f),
-                                contentPadding = PaddingValues(horizontal = 7.dp, vertical = 3.dp),
-                            )
-                        }
+                    Gender.entries.forEach { gender ->
+                        val active = state.config.gender == gender
+                        val iconName = if (gender == Gender.FEMALE) "ic_gender_female" else "ic_gender_male"
+                        CozyPillChip(
+                            label = "",
+                            leadingIconName = iconName,
+                            iconSize = 18.dp,
+                            selected = active,
+                            onClick = { vm.updateGender(gender) },
+                            selectedContainerColor = CozyColors.Terracotta,
+                            selectedContentColor = CozyColors.TextOnAccent,
+                            unselectedContainerColor = CozyColors.IvorySurface.copy(alpha = 0.90f),
+                            borderColor = if (active) CozyColors.Terracotta else CozyColors.BorderWarm.copy(alpha = 0.45f),
+                            contentPadding = PaddingValues(horizontal = 9.dp, vertical = 5.dp),
+                        )
                     }
                 }
 
-                // Floating Reaction Badge
+                // Bottom-Center Scrollable 6 Body Variant Chips below the wooden platform
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(start = 8.dp, end = 8.dp, bottom = 8.dp)
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    BodyType.entries.forEach { body ->
+                        val active = state.config.bodyType == body
+                        val available = state.availableBodyTypes.contains(body)
+                        CozyPillChip(
+                            label = body.shortLabel,
+                            selected = active,
+                            enabled = available,
+                            onClick = { vm.updateBodyType(body) },
+                            selectedContainerColor = CozyColors.BorderDeep,
+                            selectedContentColor = CozyColors.TextOnAccent,
+                            unselectedContainerColor = CozyColors.IvorySurface.copy(alpha = 0.92f),
+                            borderColor = if (active) CozyColors.BorderDeep else CozyColors.BorderWarm.copy(alpha = 0.45f),
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                        )
+                    }
+                }
+
+                // Floating Reaction Badge (above bottom body chips)
                 if (state.reactionBadge != null) {
                     Surface(
                         shape = RoundedCornerShape(50),
@@ -216,7 +220,7 @@ fun MainScreen(
                         shadowElevation = 2.dp,
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
-                            .padding(8.dp),
+                            .padding(end = 8.dp, bottom = 44.dp),
                     ) {
                         Text(
                             text = state.reactionBadge,
@@ -228,14 +232,14 @@ fun MainScreen(
                     }
                 }
 
-                // Feedback Pill Banner
+                // Feedback Pill Banner (above bottom body chips)
                 if (state.feedbackBanner != null) {
                     Surface(
                         shape = RoundedCornerShape(50),
                         color = CozyColors.TextPrimary.copy(alpha = 0.90f),
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
-                            .padding(bottom = 8.dp, start = 12.dp, end = 12.dp),
+                            .padding(bottom = 44.dp, start = 12.dp, end = 12.dp),
                     ) {
                         Text(
                             text = state.feedbackBanner,

@@ -245,8 +245,9 @@ fun CozyPreviewBackdrop(modifier: Modifier = Modifier) {
     Canvas(modifier = modifier.fillMaxSize()) {
         drawCozyStageBackdrop()
         val spriteSizePx = 136.dp.toPx()
-        val spriteBottomY = (size.height + spriteSizePx) / 2f
-        val pedestalTopY = (spriteBottomY - 12.dp.toPx()).coerceAtMost(size.height - 24.dp.toPx())
+        val verticalLiftPx = 22.dp.toPx()
+        val spriteBottomY = (size.height - verticalLiftPx + spriteSizePx) / 2f
+        val pedestalTopY = (spriteBottomY - 12.dp.toPx()).coerceAtMost(size.height - 46.dp.toPx())
         drawWoodenPedestal(
             centerX = size.width / 2f,
             topY = pedestalTopY,

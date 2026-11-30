@@ -124,6 +124,7 @@ fun CozyPillChip(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     leadingIconName: String? = null,
+    iconSize: Dp = 14.dp,
     selectedContainerColor: Color = CozyColors.Terracotta,
     selectedContentColor: Color = CozyColors.TextOnAccent,
     unselectedContainerColor: Color = CozyColors.IvorySurface,
@@ -158,7 +159,7 @@ fun CozyPillChip(
             if (!leadingIconName.isNullOrBlank()) {
                 PixelIcon(
                     name = leadingIconName,
-                    modifier = Modifier.size(13.dp),
+                    modifier = Modifier.size(iconSize),
                     fallbackTint = effectiveContent,
                 )
                 if (label.isNotEmpty()) {

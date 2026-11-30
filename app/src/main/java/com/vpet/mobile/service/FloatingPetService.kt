@@ -884,23 +884,23 @@ class FloatingPetService : Service() {
 
         val maxBarW = (dm.widthPixels - (16 * density).roundToInt()).coerceAtLeast(220)
         val barW = (ACTION_BAR_WIDTH_DP * density).roundToInt().coerceAtMost(maxBarW)
-        val barH = (ACTION_BAR_HEIGHT_DP * density).roundToInt()
+        val estimatedBarH = (ACTION_BAR_HEIGHT_DP * density).roundToInt()
         val gapPx = (4 * density).roundToInt()
         val marginPx = (8 * density).roundToInt()
 
         val petCenterX = petParams.x + petParams.width / 2
         val barX = (petCenterX - barW / 2).coerceIn(marginPx, (dm.widthPixels - barW - marginPx).coerceAtLeast(marginPx))
-        val aboveY = petParams.y - barH - gapPx
+        val aboveY = petParams.y - estimatedBarH - gapPx
         val belowY = petParams.y + petParams.height + gapPx
         val barY = if (aboveY >= marginPx) {
             aboveY
         } else {
-            belowY.coerceAtMost((dm.heightPixels - barH - marginPx).coerceAtLeast(marginPx))
+            belowY.coerceAtMost((dm.heightPixels - estimatedBarH - marginPx).coerceAtLeast(marginPx))
         }
 
         val barParams = WindowManager.LayoutParams(
             barW,
-            barH,
+            WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
@@ -2024,7 +2024,7 @@ class FloatingPetService : Service() {
         private const val NOTIFICATION_ID = 1048
         private const val PET_SIZE_DP = 116
         private const val ACTION_BAR_WIDTH_DP = 296
-        private const val ACTION_BAR_HEIGHT_DP = 52
+        private const val ACTION_BAR_HEIGHT_DP = 68
         private const val ACTION_BAR_TIMEOUT_MS = 5_500L
         private const val MINI_PANEL_WIDTH_DP = 276
         private const val MINI_PANEL_HEIGHT_DP = 320

@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -101,38 +102,42 @@ fun FloatingActionPillBar(
     val pillShape = RoundedCornerShape(20.dp)
     Box(
         modifier = Modifier
-            .fillMaxSize()
+            .fillMaxWidth()
+            .wrapContentHeight()
             .padding(horizontal = 4.dp, vertical = 4.dp),
         contentAlignment = Alignment.Center,
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .wrapContentHeight()
                 .shadow(elevation = 6.dp, shape = pillShape, ambientColor = Color(0x443E2723))
                 .clip(pillShape)
                 .background(CozyColors.IvorySurface)
                 .border(1.5.dp, CozyColors.BorderWarm, pillShape)
-                .padding(horizontal = 6.dp, vertical = 4.dp),
+                .padding(horizontal = 10.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             FloatingPanelTab.entries.forEach { tab ->
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
                     modifier = Modifier
                         .weight(1f)
+                        .wrapContentHeight()
                         .clip(RoundedCornerShape(14.dp))
                         .clickable { onTabSelected(tab) }
-                        .padding(vertical = 3.dp),
+                        .padding(vertical = 2.dp),
                 ) {
                     PixelIcon(
                         name = tab.iconName,
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(20.dp),
                     )
+                    Spacer(Modifier.height(3.dp))
                     Text(
                         text = tab.label,
                         fontSize = 10.sp,
+                        lineHeight = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = CozyColors.TextPrimary,
                         maxLines = 1,
