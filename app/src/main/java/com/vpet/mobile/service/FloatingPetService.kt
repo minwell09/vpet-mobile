@@ -1385,11 +1385,55 @@ class FloatingPetService : Service() {
             propOverride = prop,
             customVnPropId = customVnPropId,
         )
+        if (anim == AnimType.SWIM) startSwimRoam(durationMs)
         activityTimerJob = serviceScope.launch {
             delay(durationMs)
             if (!isDragging && petState.value.activeAnim == anim) {
                 loadAnim(AnimType.IDLE, oneShot = false, propOverride = PropStyle.NONE)
             }
+        }
+    }
+
+    /**
+     * Swim around the screen: glide between random waypoints with a gentle sine bob,
+     * flipping horizontally to face the swim direction, for the activity duration.
+     */
+    private fun startSwimRoam(durationMs: Long) {
+        val params = overlayParams ?: return
+        walkJob?.cancel()
+        walkJob = serviceScope.launch {
+            val dm = resources.displayMetrics
+            val speed = (1.8f * dm.density).coerceAtLeast(2f)
+            val bobAmp = 6f * dm.density
+            val endAt = SystemClock.elapsedRealtime() + durationMs
+            var x = params.x.toFloat()
+            var baseY = params.y.toFloat()
+            var t = 0f
+            while (SystemClock.elapsedRealtime() < endAt) {
+                val (xb, yb) = getSafeScreenBounds(params)
+                val tx = Random.nextFloat() * xb.endInclusive
+                val ty = yb.start + Random.nextFloat() * (yb.endInclusive - yb.start).coerceAtLeast(1f)
+                val faceLeft = tx < x
+                petState.update { it.copy(flipHorizontal = faceLeft) }
+                while (SystemClock.elapsedRealtime() < endAt) {
+                    if (isDismissing || isDragging || petState.value.activeAnim != AnimType.SWIM ||
+                        actionBarView != null || miniPanelView != null
+                    ) return@launch
+                    val dx = tx - x
+                    val dy = ty - baseY
+                    val d = hypot(dx.toDouble(), dy.toDouble()).toFloat()
+                    if (d <= speed * 1.5f) break
+                    x = (x + dx / d * speed).coerceIn(xb.start, xb.endInclusive)
+                    baseY = (baseY + dy / d * speed).coerceIn(yb.start, yb.endInclusive)
+                    t += 0.12f
+                    params.x = x.roundToInt()
+                    params.y = (baseY + kotlin.math.sin(t) * bobAmp)
+                        .coerceIn(yb.start, yb.endInclusive).roundToInt()
+                    updateOverlayLayoutSafe()
+                    delay(33L)
+                }
+            }
+            petState.update { it.copy(flipHorizontal = false) }
         }
     }
 
