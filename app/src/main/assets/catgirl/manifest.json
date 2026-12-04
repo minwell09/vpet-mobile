@@ -94,11 +94,33 @@
         "5_FX"
       ],
       "pxo": "pxo/catgirl_walk.pxo",
-      "spritesheet": "exports/catgirl_walk_sheet.png",
+      "spritesheet": "exports/catgirl_walk_right_sheet.png",
       "previews": {
         "grid": "previews/catgirl_walk_grid.png",
         "gif": "previews/catgirl_walk.gif"
       }
+    },
+    {
+      "id": "catgirl_walk_right",
+      "animation": "walk_right",
+      "resolution": [
+        96,
+        96
+      ],
+      "frame_count": 16,
+      "fps": 12,
+      "spritesheet": "exports/catgirl_walk_right_sheet.png"
+    },
+    {
+      "id": "catgirl_walk_left",
+      "animation": "walk_left",
+      "resolution": [
+        96,
+        96
+      ],
+      "frame_count": 16,
+      "fps": 12,
+      "spritesheet": "exports/catgirl_walk_left_sheet.png"
     },
     {
       "id": "catgirl_jump",

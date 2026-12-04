@@ -49,7 +49,7 @@ class CharacterConfigTest {
 
     @Test
     fun allThirteenCatgirlAnimationsMatchManifestAndFiles() {
-        assertEquals(13, AnimType.entries.size)
+        assertEquals(15, AnimType.entries.size)
         assertEquals(6, AnimType.SWIM.loopStartFrame)
         assertEquals(24, AnimType.DRAG.frameCount)
         assertEquals(14, AnimType.JUMP.frameCount)
@@ -65,7 +65,7 @@ class CharacterConfigTest {
         assertTrue("Expected assets/catgirl/manifest.json", manifestFile.isFile)
         val manifestJson = JSONObject(manifestFile.readText())
         val assetsArr = manifestJson.getJSONArray("assets")
-        assertEquals(13, assetsArr.length())
+        assertEquals(15, assetsArr.length())
 
         val manifestByAnim = mutableMapOf<String, JSONObject>()
         for (i in 0 until assetsArr.length()) {
