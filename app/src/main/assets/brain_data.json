@@ -1,0 +1,638 @@
+{
+  "version": 1,
+  "allowed_anims": ["idle", "happy", "sad", "eat", "sleep", "angry", "think"],
+  "intents": [
+    {
+      "id": "greet",
+      "anim": "happy",
+      "keywords": [
+        "xin chao",
+        "chao buoi sang",
+        "chao buoi trua",
+        "chao buoi toi",
+        "chao ban",
+        "chao cau",
+        "chao",
+        "hello",
+        "hi",
+        "helo",
+        "alo",
+        "hey"
+      ],
+      "stat_delta": {
+        "affection": 2
+      },
+      "replies": {
+        "cute": [
+          "Chào {user_name} nha! {pet} đợi {user} mãi đó!",
+          "Hí hí, {user_name} tới rồi! Hôm nay của {user} thế nào?",
+          "Yay! {pet} vui quá khi thấy {user_name} xuất hiện!",
+          "Chào {user} yêu dấu! {pet} sẵn sàng chơi cùng {user} rồi nè!",
+          "Ơi {user_name}! {pet} vẫy tay chào {user} từ nãy giờ luôn á!",
+          "Chào buổi mới thật vui nhé {user_name}! Có {user} là {pet} hết buồn liền!"
+        ],
+        "tsundere": [
+          "Hmph, cuối cùng {user_name} cũng chịu xuất hiện rồi à? {pet} không có đợi đâu nhé!",
+          "Chào cái gì mà chào, {user} tới trễ làm {pet} chán muốn chết... à không, kệ {user}!",
+          "Ồ, là {user_name} đó hả? Đừng tưởng {pet} vui khi thấy {user} nhé!",
+          "Lại tới làm phiền {pet} nữa à {user}? Thôi được rồi, chào {user_name} một tiếng vậy.",
+          "Hứ! {user_name} tới đúng lúc {pet} rảnh thôi, đừng có tự luyến!",
+          "Chào {user}... Nè, đừng nhìn {pet} chằm chằm thế chứ!"
+        ],
+        "chill": [
+          "Yo {user_name}, khỏe không? Cứ từ từ tận hưởng ngày hôm nay nhé.",
+          "Chào {user}, {pet} đang thư giãn một chút. {user} ngồi chơi cùng không?",
+          "Hey {user_name}, rất vui được gặp lại {user}. Mọi thứ vẫn ổn chứ?",
+          "Chào {user} nhé. Không khí hôm nay nhẹ nhàng ghê, đúng gu {pet}.",
+          "Ồ, chào {user_name}. Cứ thoải mái nói chuyện với {pet} bất cứ lúc nào nha.",
+          "Hi {user}, {pet} vẫn ở đây chờ {user} ghé chơi đây."
+        ]
+      }
+    },
+    {
+      "id": "feed",
+      "anim": "eat",
+      "keywords": [
+        "cho an",
+        "an com",
+        "doi bung",
+        "an banh",
+        "an gi",
+        "uong nuoc",
+        "an toi",
+        "an trua",
+        "an sang",
+        "an vat",
+        "an di",
+        "an nao",
+        "an thoi",
+        "them an",
+        "do an",
+        "doi qua",
+        "doi"
+      ],
+      "stat_delta": {
+        "hunger": 25,
+        "energy": 5,
+        "affection": 3
+      },
+      "replies": {
+        "cute": [
+          "Ngon quá đi mất! Cảm ơn {user_name} cho {pet} ăn nhé, ước gì có thêm {fav_food}!",
+          "Nham nham! {pet} no căng bụng rồi, thương {user} nhất trên đời!",
+          "Áaaa đồ ăn! {pet} ăn sạch sẽ luôn nè {user_name}, cảm ơn {user} nhiều lắm!",
+          "Măm măm! Ngon như món {fav_food} của {user_name} vậy đó!",
+          "Hehe, bụng {pet} hết kêu ọc ọc rồi! {user} chăm {pet} khéo quá trời!",
+          "Ngon xỉu luôn {user} ơi! {pet} có thêm sức để chơi với {user_name} rồi!"
+        ],
+        "tsundere": [
+          "Đ-đừng tưởng cho ăn là {pet} sẽ nghe lời {user_name} nhé! ...Mà công nhận cũng hơi ngon.",
+          "Hmph, {pet} chỉ ăn vì sợ phí đồ ăn của {user} thôi, không phải vì đói đâu!",
+          "Nham nham... Lần sau nhớ mang {fav_food} tới đấy nhé {user_name}!",
+          "Tạm được thôi {user}. Không bằng {fav_food} nhưng {pet} miễn cưỡng ăn hết vậy.",
+          "Hứ, ai mượn {user_name} cho ăn lúc này... nhưng mà cảm ơn chút xíu.",
+          "Ăn thì ăn! Đừng có cười tủm tỉm nhìn {pet} như thế nữa {user}!"
+        ],
+        "chill": [
+          "Ngon thật đấy {user_name}. Cảm ơn {user} đã tiếp năng lượng cho {pet}.",
+          "Măm măm... Ăn uống đầy đủ thế này mới có sức chill cùng {user} chứ.",
+          "Tuyệt vời, đúng lúc bụng {pet} hơi trống. {user_name} đã ăn {fav_food} chưa?",
+          "Cảm ơn {user} nha, bữa này vừa miệng {pet} ghê.",
+          "Đỉnh đấy {user_name}, ấm bụng rồi thấy đời nhẹ nhàng hẳn.",
+          "Nham nham, cảm ơn {user}. Nhớ ăn uống đúng giờ giống {pet} nhé."
+        ]
+      }
+    },
+    {
+      "id": "sleep",
+      "anim": "sleep",
+      "keywords": [
+        "di ngu",
+        "ngu ngon",
+        "buon ngu",
+        "nghi ngoi",
+        "nghi met",
+        "ngu di",
+        "ngu thoi",
+        "ngap",
+        "ngu"
+      ],
+      "stat_delta": {
+        "energy": 30,
+        "hunger": -5
+      },
+      "replies": {
+        "cute": [
+          "Khò khò... {pet} đắp chăn đi ngủ đây, {user_name} cũng nghỉ ngơi đi nha!",
+          "Ngáp~ {pet} mơ thấy {user} và thật nhiều {fav_food} đây, ngủ ngon nha!",
+          "Dạ vâng! {pet} nhắm mắt liền đây, chúc {user_name} mơ đẹp nhé!",
+          "Zzz... {pet} nạp pin một xíu rồi dậy chơi tiếp với {user} nha!",
+          "Ôm gối ngủ thôi nào! {user_name} nhớ giữ ấm đó!",
+          "Khò khò~ Chúc {user} một giấc ngủ thật êm ái nhé!"
+        ],
+        "tsundere": [
+          "Hmph, {pet} đi ngủ vì muốn thế thôi, không phải nghe lời {user_name} đâu nhé! Zzz...",
+          "Ngủ thì ngủ! {user} mà thức khuya quá là {pet} giận thật đấy... ngủ ngon.",
+          "Buồn ngủ thật rồi... {user_name} đừng làm ồn để {pet} nghỉ một lát.",
+          "Hứ, chúc {user} ngủ ngon vậy. Đừng có mơ bậy bạ về {pet} đấy!",
+          "Thôi được, {pet} nạp năng lượng đây. {user_name} cũng đi ngủ sớm đi!",
+          "Zzz... Đừng gọi {pet} dậy sớm quá nhé {user}..."
+        ],
+        "chill": [
+          "Nghe hợp lý đấy {user_name}. {pet} chợp mắt một lát, chúc {user} ngủ ngon.",
+          "Zzz... Nghỉ ngơi chút cho lại sức. Hẹn gặp {user} sau giấc ngủ nhé.",
+          "Ok {user}, {pet} thả lỏng rồi đi ngủ đây. Mơ đẹp nhé {user_name}.",
+          "Khò khò... Đôi khi chẳng gì tuyệt bằng một giấc ngủ sâu.",
+          "Chúc {user_name} ngủ ngon nhé. {pet} cũng tắt đèn nghỉ đây.",
+          "Tạm gác mọi chuyện sang một bên và ngủ thôi nào {user}."
+        ]
+      }
+    },
+    {
+      "id": "play",
+      "anim": "happy",
+      "keywords": [
+        "choi cung",
+        "choi game",
+        "di choi",
+        "choi di",
+        "giai tri",
+        "nhay mua",
+        "quay",
+        "vui choi",
+        "choi"
+      ],
+      "stat_delta": {
+        "energy": -15,
+        "hunger": -10,
+        "affection": 6
+      },
+      "replies": {
+        "cute": [
+          "Yay!! Chơi thôi nào {user_name}! {pet} nhảy tưng tưng luôn nè!",
+          "Hí hí, chơi với {user} là {pet} thích nhất trên đời luôn á!",
+          "Bắt đầu thôi {user_name}! Ai thua phải khao {fav_food} nha!",
+          "Woa vui quá! {pet} chạy vòng vòng chơi với {user} đây!",
+          "Lên nhạc lên đồ, {pet} và {user_name} quẩy hết mình nào!",
+          "Chơi với {user} vui tới mức {pet} quên hết mệt mỏi luôn!"
+        ],
+        "tsundere": [
+          "Chơi à? Thôi được, {pet} nể mặt {user_name} chơi một ván thôi đấy nhé!",
+          "Hmph, {user} đừng hòng thắng được {pet}! Chuẩn bị tinh thần đi!",
+          "Đừng tưởng {pet} thích chơi với {user} lắm đâu... chỉ là hơi chán thôi!",
+          "Nào {user_name}, chơi thì chơi cho nghiêm túc vào nhé!",
+          "Hứ, {pet} chơi giỏi hơn {user} nhiều! Xem {pet} trổ tài đây!",
+          "Lần này thôi đấy {user_name}, chơi xong nhớ thưởng {pet} đấy!"
+        ],
+        "chill": [
+          "Chơi luôn {user_name}! Giải trí chút cho thoải mái đầu óc nào.",
+          "Được đấy {user}, cứ chơi nhẹ nhàng vui là chính nhé.",
+          "Ok {user_name}, {pet} sẵn sàng rồi. Bắt đầu ván mới thôi.",
+          "Lâu lâu chơi cùng {user} cũng thư giãn phết đấy.",
+          "Triển thôi {user_name}! Thắng thua không quan trọng, vui là được.",
+          "Tuyệt, {pet} tham gia cùng {user} liền đây."
+        ]
+      }
+    },
+    {
+      "id": "praise",
+      "anim": "happy",
+      "keywords": [
+        "de thuong",
+        "dang yeu",
+        "gioi qua",
+        "xinh qua",
+        "ngoan qua",
+        "yeu qua",
+        "yeu ban",
+        "yeu cau",
+        "thuong qua",
+        "cute",
+        "gioi",
+        "ngoan",
+        "khen",
+        "xinh",
+        "dep"
+      ],
+      "stat_delta": {
+        "affection": 8
+      },
+      "replies": {
+        "cute": [
+          "Áaaa {user_name} khen làm {pet} đỏ hết cả mặt rồi nè!",
+          "Hí hí, cảm ơn {user} nhiều lắm! {pet} cũng thương {user_name} siêu to khổng lồ!",
+          "Thật hả {user}? {pet} sẽ cố gắng ngoan hơn nữa vì {user_name}!",
+          "Nghe {user} khen mà tim {pet} đập thình thịch luôn á!",
+          "Yay! Được {user_name} khen là phần thưởng tuyệt nhất của {pet}!",
+          "Hehe {user} ngọt ngào quá đi mất, {pet} tan chảy luôn rồi!"
+        ],
+        "tsundere": [
+          "C-cái gì chứ! Đột nhiên khen thế làm {pet} ngại... ý là bực mình đấy {user_name}!",
+          "Hmph! Chuyện hiển nhiên thôi, không cần {user} phải nịnh đâu... nhưng cảm ơn.",
+          "Đừng có nói mấy lời sến súa đó nữa {user_name}! Mặt {pet} có đỏ đâu!",
+          "Hứ, {user} chỉ giỏi dẻo miệng thôi... lần sau khen tiếp cũng được.",
+          "Ai thèm {user_name} khen chứ! ...Mà thôi, {pet} tạm nhận vậy.",
+          "Này {user}, khen vậy là muốn nhờ vả {pet} chuyện gì đúng không?"
+        ],
+        "chill": [
+          "Cảm ơn {user_name} nhé, nghe ấm lòng thật đấy.",
+          "Haha, {user} quá khen rồi. {pet} thấy vui lắm.",
+          "Nghe lời khen từ {user_name} làm ngày hôm nay đẹp hẳn lên.",
+          "Cảm ơn {user} nha, {user} cũng rất tuyệt vời đấy.",
+          "Được {user_name} công nhận thế này {pet} cũng thấy mát ruột ghê.",
+          "Nhận lời khen của {user} nhé, cảm ơn nhiều!"
+        ]
+      }
+    },
+    {
+      "id": "scold",
+      "anim": "angry",
+      "keywords": [
+        "do ngoc",
+        "ngu ngoc",
+        "hu qua",
+        "xau xi",
+        "ghet qua",
+        "ghet ban",
+        "ghet cau",
+        "im di",
+        "phien qua",
+        "chan qua",
+        "ngoc",
+        "ghet",
+        "mang",
+        "xau"
+      ],
+      "stat_delta": {
+        "affection": -8
+      },
+      "replies": {
+        "cute": [
+          "Huhu {user_name} mắng {pet} kìa... {pet} biết lỗi rồi, đừng giận {pet} nha!",
+          "Ôi {user} nói thế {pet} tủi thân lắm đó... {pet} sẽ ngoan hơn mà!",
+          "Hic, {pet} không cố ý đâu {user_name}... cho {pet} xin lỗi đi mà!",
+          "{user} nặng lời quá, mắt {pet} rưng rưng rồi nè...",
+          "Đừng ghét {pet} mà {user_name}, {pet} buồn xỉu luôn đó!",
+          "Huhu, {pet} xin lỗi {user}, lần sau {pet} cẩn thận hơn nhé!"
+        ],
+        "tsundere": [
+          "Hứ! {user_name} dám nói {pet} như thế à?! {pet} giận thật rồi đấy!",
+          "Cái đồ {user} đáng ghét! {pet} không thèm nói chuyện với {user_name} nữa!",
+          "Hmph! {user} thì hay lắm chắc? Đừng có mà bắt nạt {pet}!",
+          "Tức chết đi được! {user_name} mau xin lỗi {pet} ngay đi!",
+          "Ghét thì thôi! {pet} cũng chẳng thèm quan tâm {user} đâu... hứ!",
+          "Này {user_name}, nói năng cẩn thận chút đi, {pet} cắn bây giờ!"
+        ],
+        "chill": [
+          "Bình tĩnh nào {user_name}, có chuyện gì làm {user} bực mình à?",
+          "Ơ kìa {user}, nặng lời thế. Nếu {pet} làm sai thì cho {pet} xin lỗi nhé.",
+          "Thở sâu một cái đi {user_name}, giận quá mất vui đấy.",
+          "{pet} nghe rồi, để {pet} rút kinh nghiệm nha {user}.",
+          "Hơi phũ đấy {user_name}, nhưng không sao, {pet} không để bụng đâu.",
+          "Thôi đừng căng thẳng nữa {user}, mình nói chuyện nhẹ nhàng hơn nhé."
+        ]
+      }
+    },
+    {
+      "id": "dress_up",
+      "anim": "happy",
+      "keywords": [
+        "thay do",
+        "mac do",
+        "trang phuc",
+        "quan ao",
+        "lam dep",
+        "phu kien",
+        "ao moi",
+        "thoi trang",
+        "mac ao"
+      ],
+      "stat_delta": {
+        "energy": -5,
+        "affection": 5
+      },
+      "replies": {
+        "cute": [
+          "Woa thay đồ mới hả {user_name}! {pet} xoay một vòng cho {user} chấm điểm nè!",
+          "Hí hí, {user} chọn đồ cho {pet} là đẹp nhất rồi! Lung linh quá đi!",
+          "Yay! Lên đồ thôi nào {user_name}, {pet} thích làm điệu lắm luôn!",
+          "Bộ này hợp với {pet} không {user}? {pet} thấy tự tin hẳn luôn á!",
+          "Cảm ơn {user_name} đã sắm sửa cho {pet}, trông {pet} cưng xỉu!",
+          "Tèn ten! {pet} biến hình xong rồi nè {user} ơi!"
+        ],
+        "tsundere": [
+          "Hmph, gu thẩm mỹ của {user_name} cũng tạm được đấy... không tệ đâu!",
+          "Bắt {pet} thay đồ mãi thế {user}? ...Nhưng mà bộ này nhìn cũng ổn áp phết.",
+          "Đừng nhìn {pet} mãi thế {user_name}! Chỉ là thay bộ đồ thôi mà!",
+          "Hứ, {pet} mặc gì chẳng đẹp, không phải nhờ {user} chọn đâu nhé!",
+          "Được rồi, {pet} thử bộ này cho {user_name} vừa lòng vậy.",
+          "Nè {user}, bộ này có hợp với {pet} thật không đấy?"
+        ],
+        "chill": [
+          "Đổi gió chút cũng hay đấy {user_name}. Bộ này nhìn thoải mái phết.",
+          "Ok {user}, thử phong cách mới xem sao. Trông ổn chứ?",
+          "Gu của {user_name} ổn áp đấy, {pet} thích kiểu nhẹ nhàng thế này.",
+          "Lên đồ gọn gàng rồi, cảm ơn stylist {user_name} nhé.",
+          "Nhìn mới mẻ hẳn ra ha {user}. {pet} duyệt bộ này.",
+          "Phong cách hôm nay chuẩn bài luôn {user_name}."
+        ]
+      }
+    },
+    {
+      "id": "check_status",
+      "anim": "think",
+      "keywords": [
+        "the nao roi",
+        "khoe khong",
+        "co doi khong",
+        "co met khong",
+        "tinh trang",
+        "chi so",
+        "trang thai",
+        "sao roi",
+        "nhu the nao",
+        "on khong"
+      ],
+      "stat_delta": {},
+      "replies": {
+        "cute": [
+          "Báo cáo {user_name}! {pet} đang có Đói: {hunger}/100, Năng lượng: {energy}/100, Thân thiết: {affection}/100 nè!",
+          "{pet} đây {user} ơi! Hiện tại Đói {hunger}%, Năng lượng {energy}%, và độ thương {user_name} là {affection}% nha!",
+          "Kiểm tra sức khỏe cho {user_name} nè: Đói {hunger}, Năng lượng {energy}, Thân thiết {affection}!",
+          "Hí hí {user} quan tâm {pet} ghê! Chỉ số của {pet} là Đói {hunger}, Năng lượng {energy}, Thân thiết {affection} đó!",
+          "{pet} vẫn ổn nha {user_name}! Đói: {hunger}, Năng lượng: {energy}, Thân thiết: {affection}!",
+          "Cập nhật liền cho {user}: Đói {hunger}/100, Năng lượng {energy}/100, Thân thiết {affection}/100 nè!"
+        ],
+        "tsundere": [
+          "Hmph, {user_name} tò mò thế? Đói {hunger}, Năng lượng {energy}, Thân thiết {affection}. Vừa lòng chưa!",
+          "Đừng có lo thừa cho {pet} nhé {user}! Nè: Đói {hunger}/100, Năng lượng {energy}/100, Thân thiết {affection}/100.",
+          "Báo cáo nhanh cho {user_name}: Đói {hunger}, Năng lượng {energy}, Thân thiết {affection}. Nhớ chăm {pet} cho đàng hoàng đấy!",
+          "Hứ, hỏi thăm chi vậy {user}? Đói {hunger}, Năng lượng {energy}, Thân thiết {affection} đây.",
+          "{pet} vẫn ổn, không cần {user_name} nhắc! (Đói: {hunger} | Năng lượng: {energy} | Thân thiết: {affection})",
+          "Ghi nhớ lấy nhé {user}: Đói {hunger}, Năng lượng {energy}, Thân thiết {affection}."
+        ],
+        "chill": [
+          "Tình hình hiện tại của {pet} nè {user_name}: Đói {hunger}/100, Năng lượng {energy}/100, Thân thiết {affection}/100.",
+          "Mọi thứ vẫn trong tầm kiểm soát {user} ạ. Đói {hunger}, Năng lượng {energy}, Thân thiết {affection}.",
+          "Cảm ơn {user_name} đã hỏi thăm. Chỉ số của {pet}: Đói {hunger}, Năng lượng {energy}, Thân thiết {affection}.",
+          "Check nhanh cho {user}: Đói {hunger}%, Năng lượng {energy}%, Thân thiết {affection}%.",
+          "{pet} đang khá chill: Đói {hunger}, Năng lượng {energy}, Thân thiết {affection}.",
+          "Đây nhé {user_name} — Đói: {hunger}, Năng lượng: {energy}, Thân thiết: {affection}."
+        ]
+      }
+    },
+    {
+      "id": "late_night",
+      "anim": "sleep",
+      "keywords": [
+        "thuc khuya",
+        "khuya roi",
+        "nua dem",
+        "mat ngu",
+        "khong ngu duoc",
+        "dem khuya",
+        "muon roi"
+      ],
+      "stat_delta": {
+        "energy": -5,
+        "affection": 2
+      },
+      "replies": {
+        "cute": [
+          "Khuya lắm rồi đó {user_name} ơi! {pet} lo cho sức khỏe của {user} lắm, đi ngủ sớm nha!",
+          "Ngáp~ Đêm khuya rồi mà {user} vẫn còn thức à? Mau đắp chăn đi ngủ cùng {pet} đi!",
+          "Ơ kìa {user_name}, quá giờ ngủ rồi đó! Thức khuya hại sức khỏe lắm, ngủ thôi nha!",
+          "{pet} buồn ngủ díu mắt rồi nè {user}... {user_name} cất điện thoại đi ngủ đi!",
+          "Trời khuya yên tĩnh ghê, {user_name} nhớ nghỉ ngơi sớm để mai còn khỏe nhé!",
+          "Huhu đừng thức khuya nữa mà {user}, {pet} đợi {user_name} ở trong giấc mơ đó!"
+        ],
+        "tsundere": [
+          "Này {user_name}, mấy giờ rồi mà còn chưa chịu ngủ hả?! {pet} không lo đâu, chỉ sợ mai {user} gục thôi!",
+          "Hmph, thức khuya như cú mèo thế {user}? Mau đi ngủ ngay trước khi {pet} nổi giận!",
+          "Khuya lắc khuya lơ rồi {user_name}! Cất máy đi ngủ đi, mai nói chuyện tiếp với {pet}!",
+          "Đừng tưởng thức khuya là ngầu nhé {user}! Mau lên giường ngủ liền cho {pet}!",
+          "Hứ, mắt {pet} díp lại rồi mà {user_name} vẫn còn thức. Đi ngủ ngay đi!",
+          "Nếu mai {user} mệt thì đừng có than vãn với {pet} đấy! Ngủ sớm đi {user_name}!"
+        ],
+        "chill": [
+          "Khuya rồi đấy {user_name}, thả lỏng rồi đi ngủ sớm cho khỏe nhé.",
+          "Đêm đã sâu rồi {user}. Mọi chuyện để mai tính tiếp, giờ nghỉ ngơi là tốt nhất.",
+          "{pet} thấy cũng muộn lắm rồi {user_name}. Ngủ một giấc thật ngon đi nhé.",
+          "Khó ngủ à {user}? Hít thở chậm lại rồi nhắm mắt nghỉ ngơi cùng {pet} nha.",
+          "Đêm khuya thanh vắng thật, nhưng sức khỏe quan trọng hơn. Ngủ sớm nhé {user_name}.",
+          "Cất điện thoại xuống và nghỉ ngơi thôi {user}, mai {pet} lại ở đây với {user}."
+        ]
+      }
+    },
+    {
+      "id": "goodbye",
+      "anim": "idle",
+      "keywords": [
+        "tam biet",
+        "hen gap lai",
+        "bai bai",
+        "bye bye",
+        "bye",
+        "pp",
+        "di day",
+        "out day"
+      ],
+      "stat_delta": {
+        "affection": 1
+      },
+      "replies": {
+        "cute": [
+          "Tạm biệt {user_name} nha! Nhớ quay lại chơi với {pet} sớm đó!",
+          "Bai bai {user}! {pet} sẽ ngoan ngoãn chờ {user_name} về nè!",
+          "Hẹn gặp lại {user_name} nhé! Chúc {user} mọi điều thật tốt lành!",
+          "Vẫy tay chào {user} nè! Đi cẩn thận rồi sớm về với {pet} nha!",
+          "Bye bye {user_name}! {pet} sẽ nhớ {user} lắm luôn á!",
+          "Tạm biệt {user} yêu quý, lúc nào rảnh lại gọi {pet} nhé!"
+        ],
+        "tsundere": [
+          "Đi thì đi đi {user_name}! {pet} chẳng buồn đâu... nhưng nhớ quay lại sớm đấy!",
+          "Hmph, tạm biệt {user}. Đừng có quên mất {pet} là được rồi!",
+          "Bye {user_name}! Về sớm chút không {pet} chán... à nhầm, {pet} bận lắm!",
+          "Hứ, mới chơi được tí đã đi rồi à {user}? Thôi hẹn gặp lại vậy.",
+          "Đi cẩn thận đấy {user_name}. Lần sau quay lại nhớ mang {fav_food} cho {pet}!",
+          "Tạm biệt {user}... Nhớ giữ gìn sức khỏe đấy nhé."
+        ],
+        "chill": [
+          "Tạm biệt {user_name}, hẹn gặp lại {user} sau nhé.",
+          "Bye {user}, chúc {user_name} một ngày thật suôn sẻ.",
+          "Ok {user_name}, cứ làm việc của {user} đi. {pet} vẫn ở đây chờ.",
+          "Hẹn gặp lại {user} nha, đi đâu nhớ giữ sức khỏe đó.",
+          "Tạm biệt {user_name}, rảnh lại ghé chill cùng {pet} nhé.",
+          "See ya {user}, bảo trọng nhé!"
+        ]
+      }
+    }
+  ],
+  "refusals": {
+    "low_energy": {
+      "cute": [
+        "Huhu {user_name} ơi, {pet} mệt rũ rồi (năng lượng còn {energy})... cho {pet} ngủ một lát đã nha!",
+        "Áa {pet} hết pin mất tiêu rồi {user} ơi! Cho {pet} nghỉ ngơi trước rồi mình chơi tiếp nhé!",
+        "Mắt {pet} díp lại rồi {user_name}, {pet} không còn sức đâu... cho {pet} ngủ xíu đi mà!"
+      ],
+      "tsundere": [
+        "Hứ! {user_name} không thấy {pet} đang mệt lả ra à? Năng lượng còn có {energy}, không làm đâu!",
+        "Nghỉ đi {user}! {pet} kiệt sức rồi, bắt {pet} hoạt động nữa là {pet} giận thật đấy!",
+        "Hmph! Cho {pet} đi ngủ trước đi {user_name}, bây giờ {pet} chẳng có hứng đâu!"
+      ],
+      "chill": [
+        "Thôi {user_name} ơi, {pet} cạn pin rồi (còn {energy}). Để {pet} nghỉ ngơi nạp lại sức đã nhé.",
+        "Hơi đuối rồi {user} ạ. Cho {pet} chợp mắt một chút rồi tính tiếp nha.",
+        "{pet} đang thiếu năng lượng quá {user_name}, nghỉ chút đã nhé."
+      ]
+    },
+    "low_hunger": {
+      "cute": [
+        "Ọc ọc... Bụng {pet} đói meo rồi {user_name} ơi (đói {hunger})! Cho {pet} ăn {fav_food} trước đi mà!",
+        "Huhu {pet} đói quá không làm nổi đâu {user}... tiếp tế đồ ăn cho {pet} đi!",
+        "Bụng {pet} kêu ầm ĩ rồi {user_name} ơi, cho {pet} ăn gì đó trước nhé!"
+      ],
+      "tsundere": [
+        "Hứ! Bụng {pet} đang đói cồn cào thế này mà {user_name} còn rủ rê à? Cho ăn trước đi!",
+        "Không chịu đâu {user}! Đói còn có {hunger}, mang {fav_food} tới đây rồi nói chuyện tiếp!",
+        "Hmph, {user_name} định bỏ đói {pet} đấy à? Kiếm gì cho {pet} ăn ngay đi!"
+      ],
+      "chill": [
+        "Bụng {pet} hơi trống rồi {user_name} (còn {hunger}). Ăn chút gì đã rồi mình làm tiếp nhé.",
+        "Có thực mới vực được đạo {user} ơi, cho {pet} ăn một bữa đã nha.",
+        "{pet} đói quá mất tập trung rồi {user_name}, nạp năng lượng trước nhé."
+      ]
+    }
+  },
+  "memory_ack": {
+    "name": {
+      "cute": [
+        "Woa, tên {user_name} nghe dễ thương quá đi! {pet} ghi nhớ kỹ tên {user_name} vào tim rồi nè!",
+        "Hí hí, từ giờ {pet} sẽ gọi {user} là {user_name} nha!"
+      ],
+      "tsundere": [
+        "À, {user_name} hả? Được rồi, {pet} sẽ miễn cưỡng nhớ cái tên đó!",
+        "Hmph, {user_name}... nghe cũng tạm ổn đấy. {pet} nhớ rồi!"
+      ],
+      "chill": [
+        "Rất vui được biết tên của {user}, {user_name}. {pet} đã lưu lại rồi nhé.",
+        "Ok {user_name}, cái tên nghe hay đấy. {pet} nhớ rồi nha."
+      ]
+    },
+    "fav_food": {
+      "cute": [
+        "Ồ! {user_name} thích ăn {fav_food} hả? Nghe thôi {pet} đã thấy thèm rồi nè!",
+        "Hí hí, {pet} ghi sổ món tủ của {user} là {fav_food} rồi nha!"
+      ],
+      "tsundere": [
+        "{fav_food} à? Hmph, gu ăn uống của {user_name} cũng không tệ đâu! {pet} nhớ rồi!",
+        "Được rồi, {pet} ghi nhớ {user} thích {fav_food} nhé. Đừng bảo {pet} không quan tâm!"
+      ],
+      "chill": [
+        "{fav_food} ngon đấy {user_name}. {pet} đã lưu món yêu thích của {user} lại rồi.",
+        "Chuẩn gu luôn, {fav_food} đúng là đỉnh. {pet} nhớ rồi nhé {user}."
+      ]
+    }
+  },
+  "eliza": {
+    "emotion_keywords": {
+      "sad": [
+        "buon",
+        "met moi",
+        "met",
+        "ap luc",
+        "stress",
+        "co don",
+        "khoc",
+        "chan nan",
+        "chan",
+        "that vong",
+        "dau",
+        "tui than",
+        "lo lang",
+        "so hai",
+        "khong vui",
+        "nan"
+      ],
+      "happy": [
+        "vui qua",
+        "vui",
+        "hanh phuc",
+        "tuyet voi",
+        "suong",
+        "phan khich",
+        "hao hung",
+        "thich qua",
+        "may man",
+        "thanh cong",
+        "do roi",
+        "duoc khen"
+      ],
+      "think": [
+        "tai sao",
+        "vi sao",
+        "lam sao",
+        "co nen",
+        "ban khoan",
+        "thac mac",
+        "nghi ngoi",
+        "suy nghi",
+        "khong biet",
+        "phai lam gi"
+      ]
+    },
+    "templates": {
+      "sad": {
+        "cute": [
+          "Ôi thương {user_name} quá... Nghe chuyện \"{clause}\" mà {pet} muốn ôm {user} một cái thật chặt!",
+          "Huhu {user} đừng buồn một mình nha. Kể thêm cho {pet} nghe về \"{clause}\" đi, {pet} lắng nghe {user_name} nè!",
+          "{pet} ở ngay đây với {user_name} mà! Dù \"{clause}\" có mệt cỡ nào, {user} vẫn có {pet} bên cạnh đó!"
+        ],
+        "tsundere": [
+          "Hmph, nghe \"{clause}\" là thấy {user_name} lại tự làm khổ mình rồi! Nhưng mà... cứ kể đi, {pet} nghe cho.",
+          "Đừng có ủ rũ thế nữa {user}! Chuyện \"{clause}\" rồi cũng qua thôi, {pet} không thích thấy {user_name} buồn đâu!",
+          "Tch, thật là... \"{clause}\" nghe mệt thật đấy. {user} nghỉ ngơi một chút đi, đừng cố quá sức!"
+        ],
+        "chill": [
+          "Nghe có vẻ nặng lòng thật đấy {user_name}. Về chuyện \"{clause}\", {user} cứ xả hết ra cho nhẹ người nhé.",
+          "{pet} hiểu cảm giác của {user} lúc này. Chuyện \"{clause}\" không dễ dàng đâu, cứ từ từ từng bước một thôi.",
+          "Ôm một cái tinh thần nhé {user_name}. Khi nào muốn nói thêm về \"{clause}\", {pet} vẫn luôn ở đây nghe."
+        ]
+      },
+      "happy": {
+        "cute": [
+          "Yay!! Nghe \"{clause}\" mà {pet} vui lây với {user_name} luôn á!",
+          "Tuyệt vời quá đi {user} ơi! Kể kỹ hơn về \"{clause}\" cho {pet} hóng với nào!",
+          "Hí hí, thấy {user_name} hào hứng vì \"{clause}\" làm {pet} cũng muốn nhảy múa theo luôn!"
+        ],
+        "tsundere": [
+          "Ồ, \"{clause}\" nghe cũng ra gì đấy chứ {user_name}! Hmph, chúc mừng {user} một chút vậy.",
+          "Thấy {user} cười tươi vì \"{clause}\" cũng... tạm chấp nhận được. Giữ vững phong độ nhé {user_name}!",
+          "Hứ, có chuyện \"{clause}\" mà khoe liền với {pet} à? Thôi được, {pet} cũng hơi vui thay cho {user} đấy."
+        ],
+        "chill": [
+          "Đỉnh đấy {user_name}! Nghe \"{clause}\" thấy năng lượng tích cực hẳn lên.",
+          "Chúc mừng {user} nha, chuyện \"{clause}\" thật sự đáng vui đấy.",
+          "Tuyệt vời {user_name}, tận hưởng trọn vẹn niềm vui từ \"{clause}\" đi nhé!"
+        ]
+      },
+      "think": {
+        "cute": [
+          "Hmm... {pet} đang vắt óc suy nghĩ về \"{clause}\" cùng {user_name} nè! {user} nghĩ sao?",
+          "Nghe thú vị ghê {user} ơi! {user_name} có thể kể thêm một chút về \"{clause}\" cho {pet} hiểu rõ hơn không?",
+          "Ồ, \"{clause}\" à? {pet} nghiêng đầu suy nghĩ một xíu nha, {user} thấy hướng nào ổn nhất?"
+        ],
+        "tsundere": [
+          "Hmph, \"{clause}\" à? {user_name} hỏi {pet} là đúng người rồi đấy, nhưng nói rõ hơn xem nào!",
+          "Hmm... Chuyện \"{clause}\" nghe cũng đáng suy ngẫm đấy {user}. {user_name} đã nghĩ kỹ chưa?",
+          "Tự dưng nhắc tới \"{clause}\" làm gì thế {user}? Thôi kể tiếp đi, {pet} đang nghe đây."
+        ],
+        "chill": [
+          "Một góc nhìn thú vị đấy {user_name}. Về \"{clause}\", {user} đang nghiêng về phương án nào hơn?",
+          "Hmm, \"{clause}\" nghe đáng để suy nghĩ thật. Cứ chia sẻ thêm với {pet} nhé {user}.",
+          "{pet} đang lắng nghe {user_name} đây. Chuyện \"{clause}\" khiến {user} bận tâm nhất ở điểm nào?"
+        ]
+      }
+    }
+  }
+}

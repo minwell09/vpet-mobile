@@ -24,11 +24,20 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -598,6 +607,145 @@ private data class ActivityBadgeSpec(
 )
 
 @Composable
+private fun PseudoAiChatCard(
+    chatReply: String?,
+    personalityId: String,
+    onSendMessage: (String) -> Unit,
+    onSelectPersonality: (String) -> Unit,
+) {
+    var inputText by remember { mutableStateOf("") }
+    val personalities = listOf("cute" to "Cute", "tsundere" to "Tsundere", "chill" to "Chill")
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = CozyColors.IvorySurface,
+        border = BorderStroke(1.dp, CozyColors.BorderSoft),
+        shadowElevation = 1.dp,
+    ) {
+        Column(
+            modifier = Modifier.padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                    PixelIcon(name = "ic_act_chat", modifier = Modifier.size(16.dp))
+                    Text(
+                        text = "Chat (Ngụy AI)",
+                        fontSize = 12.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = CozyColors.TextPrimary,
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    personalities.forEach { (id, label) ->
+                        val selected = personalityId == id
+                        Surface(
+                            onClick = { onSelectPersonality(id) },
+                            shape = RoundedCornerShape(50),
+                            color = if (selected) CozyColors.Terracotta else CozyColors.CreamSoft,
+                            border = BorderStroke(
+                                1.dp,
+                                if (selected) CozyColors.Terracotta else CozyColors.BorderSoft,
+                            ),
+                        ) {
+                            Text(
+                                text = label,
+                                fontSize = 10.5.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (selected) CozyColors.TextOnAccent else CozyColors.TextSecondary,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (!chatReply.isNullOrBlank()) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    color = CozyColors.CreamSoft,
+                    border = BorderStroke(1.dp, CozyColors.BorderWarm.copy(alpha = 0.4f)),
+                ) {
+                    Text(
+                        text = chatReply,
+                        fontSize = 12.sp,
+                        color = CozyColors.TextPrimary,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                OutlinedTextField(
+                    value = inputText,
+                    onValueChange = { inputText = it },
+                    placeholder = {
+                        Text(
+                            text = "Nhắn gì đó cho bé...",
+                            fontSize = 12.sp,
+                            color = CozyColors.TextSecondary,
+                        )
+                    },
+                    singleLine = true,
+                    textStyle = androidx.compose.ui.text.TextStyle(
+                        fontSize = 12.5.sp,
+                        color = CozyColors.TextPrimary,
+                    ),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                    keyboardActions = KeyboardActions(
+                        onSend = {
+                            if (inputText.isNotBlank()) {
+                                onSendMessage(inputText)
+                                inputText = ""
+                            }
+                        },
+                    ),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = CozyColors.Terracotta,
+                        unfocusedBorderColor = CozyColors.BorderSoft,
+                        focusedContainerColor = CozyColors.CreamSoft,
+                        unfocusedContainerColor = CozyColors.CreamSoft,
+                    ),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.weight(1f),
+                )
+                Surface(
+                    onClick = {
+                        if (inputText.isNotBlank()) {
+                            onSendMessage(inputText)
+                            inputText = ""
+                        }
+                    },
+                    shape = RoundedCornerShape(12.dp),
+                    color = CozyColors.Terracotta,
+                ) {
+                    Text(
+                        text = "Gửi",
+                        fontSize = 12.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = CozyColors.TextOnAccent,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun InteractSection(
     state: CharacterUiState,
     vm: CharacterViewModel,
@@ -611,6 +759,13 @@ private fun InteractSection(
         modifier = modifier.verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        PseudoAiChatCard(
+            chatReply = state.chatReply,
+            personalityId = state.personalityId,
+            onSendMessage = vm::sendChatMessage,
+            onSelectPersonality = vm::setPersonality,
+        )
+
         CozySectionHeader("Activities")
         GridRows(items = PetActivity.entries, columns = 2) { activity ->
             val active = state.activeAnim == activity.anim
