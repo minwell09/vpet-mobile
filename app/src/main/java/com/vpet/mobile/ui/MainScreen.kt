@@ -41,27 +41,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vpet.mobile.engine.CozyPreviewBackdrop
 import com.vpet.mobile.engine.ModularCharacterCanvas
-import com.vpet.mobile.model.BodyType
-import com.vpet.mobile.model.BottomStyle
-import com.vpet.mobile.model.EyeColor
-import com.vpet.mobile.model.FaceType
-import com.vpet.mobile.model.FacialDetail
-import com.vpet.mobile.model.Gender
-import com.vpet.mobile.model.GlassStyle
-import com.vpet.mobile.model.HairColor
-import com.vpet.mobile.model.HairStyle
-import com.vpet.mobile.model.HatStyle
+import com.vpet.mobile.model.AnimType
 import com.vpet.mobile.model.MainSectionTab
-import com.vpet.mobile.model.ModularCharacterConfig
 import com.vpet.mobile.model.PetActivity
 import com.vpet.mobile.model.PetStats
 import com.vpet.mobile.model.ShopCatalog
 import com.vpet.mobile.model.ShopConsumableItem
 import com.vpet.mobile.model.ShopSubTab
-import com.vpet.mobile.model.ShoeStyle
-import com.vpet.mobile.model.SkinTone
-import com.vpet.mobile.model.TopStyle
-import com.vpet.mobile.model.WardrobeSubTab
 import com.vpet.mobile.ui.components.CozyItemCard
 import com.vpet.mobile.ui.components.CozyPillChip
 import com.vpet.mobile.ui.components.CozySectionHeader
@@ -102,7 +88,7 @@ fun MainScreen(
             // 2x2 Readable Stat Pills with Custom Pixel Icons
             StatPillsGrid(stats = state.saveData.stats)
 
-            // Scenic Stage with 136.dp HD Character & Floating Glass-Cream Pill Controls
+            // Scenic Cafe Stage with 136.dp HD Catgirl Character
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -110,7 +96,10 @@ fun MainScreen(
                     .clip(RoundedCornerShape(20.dp))
                     .border(1.5.dp, CozyColors.IvorySurface.copy(alpha = 0.85f), RoundedCornerShape(20.dp)),
             ) {
-                CozyPreviewBackdrop(modifier = Modifier.fillMaxSize())
+                CozyPreviewBackdrop(
+                    modifier = Modifier.fillMaxSize(),
+                    cafeBackdrop = state.cafeBackdrop,
+                )
 
                 val bundle = state.renderBundle
                 if (state.isLoading) {
@@ -129,8 +118,8 @@ fun MainScreen(
                         showBackdrop = false,
                         modifier = Modifier
                             .align(Alignment.Center)
-                            .padding(bottom = 22.dp)
-                            .size(136.dp),
+                            .padding(top = 12.dp)
+                            .size(144.dp),
                     )
                 } else {
                     Text(
@@ -141,7 +130,7 @@ fun MainScreen(
                     )
                 }
 
-                // Top-Left Glass-Cream Status Pill: "Standard • Idle"
+                // Top-Left Glass-Cream Status Pill: "Catgirl • Idle"
                 Surface(
                     shape = RoundedCornerShape(50),
                     color = CozyColors.IvorySurface.copy(alpha = 0.88f),
@@ -151,7 +140,7 @@ fun MainScreen(
                         .padding(8.dp),
                 ) {
                     Text(
-                        text = "${state.config.bodyType.label} • ${state.activeAnim.label}",
+                        text = "Catgirl • ${state.activeAnim.label}",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = CozyColors.TextPrimary,
@@ -161,57 +150,7 @@ fun MainScreen(
                     )
                 }
 
-                // Top-Right Floating Glass-Cream Gender Toggles (18.dp HD icons)
-                Row(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(5.dp),
-                ) {
-                    Gender.entries.forEach { gender ->
-                        val active = state.config.gender == gender
-                        val iconName = if (gender == Gender.FEMALE) "ic_gender_female" else "ic_gender_male"
-                        CozyPillChip(
-                            label = "",
-                            leadingIconName = iconName,
-                            iconSize = 18.dp,
-                            selected = active,
-                            onClick = { vm.updateGender(gender) },
-                            selectedContainerColor = CozyColors.Terracotta,
-                            selectedContentColor = CozyColors.TextOnAccent,
-                            unselectedContainerColor = CozyColors.IvorySurface.copy(alpha = 0.90f),
-                            borderColor = if (active) CozyColors.Terracotta else CozyColors.BorderWarm.copy(alpha = 0.45f),
-                            contentPadding = PaddingValues(horizontal = 9.dp, vertical = 5.dp),
-                        )
-                    }
-                }
-
-                // Bottom-Center Scrollable 6 Body Variant Chips below the wooden platform
-                Row(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(start = 8.dp, end = 8.dp, bottom = 8.dp)
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    BodyType.entries.forEach { body ->
-                        val active = state.config.bodyType == body
-                        val available = state.availableBodyTypes.contains(body)
-                        CozyPillChip(
-                            label = body.shortLabel,
-                            selected = active,
-                            enabled = available,
-                            onClick = { vm.updateBodyType(body) },
-                            selectedContainerColor = CozyColors.BorderDeep,
-                            selectedContentColor = CozyColors.TextOnAccent,
-                            unselectedContainerColor = CozyColors.IvorySurface.copy(alpha = 0.92f),
-                            borderColor = if (active) CozyColors.BorderDeep else CozyColors.BorderWarm.copy(alpha = 0.45f),
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                        )
-                    }
-                }
-
-                // Floating Reaction Badge (above bottom body chips)
+                // Floating Reaction Badge
                 if (state.reactionBadge != null) {
                     Surface(
                         shape = RoundedCornerShape(50),
@@ -220,7 +159,7 @@ fun MainScreen(
                         shadowElevation = 2.dp,
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
-                            .padding(end = 8.dp, bottom = 44.dp),
+                            .padding(end = 10.dp, bottom = 10.dp),
                     ) {
                         Text(
                             text = state.reactionBadge,
@@ -232,14 +171,14 @@ fun MainScreen(
                     }
                 }
 
-                // Feedback Pill Banner (above bottom body chips)
+                // Feedback Pill Banner
                 if (state.feedbackBanner != null) {
                     Surface(
                         shape = RoundedCornerShape(50),
                         color = CozyColors.TextPrimary.copy(alpha = 0.90f),
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
-                            .padding(bottom = 44.dp, start = 12.dp, end = 12.dp),
+                            .padding(bottom = 10.dp, start = 12.dp, end = 12.dp),
                     ) {
                         Text(
                             text = state.feedbackBanner,
@@ -255,7 +194,8 @@ fun MainScreen(
             }
         }
 
-        // ZONE B: Refined Warm-Cream Bottom Sheet (Wardrobe / Shop / Interact)
+        // ZONE B: Refined Warm-Cream Bottom Sheet (Interact / Animations / Shop)
+        // Character customization (Wardrobe) is temporarily disabled.
         val sheetShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
         Surface(
             modifier = Modifier
@@ -286,9 +226,9 @@ fun MainScreen(
                     MainSectionTab.entries.forEach { tab ->
                         val selected = state.selectedSection == tab
                         val iconName = when (tab) {
-                            MainSectionTab.WARDROBE -> "ic_cat_wardrobe"
-                            MainSectionTab.SHOP -> "ic_tab_shop"
                             MainSectionTab.INTERACT -> "ic_tab_play"
+                            MainSectionTab.ANIMATIONS -> "ic_act_chat"
+                            MainSectionTab.SHOP -> "ic_tab_shop"
                         }
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -320,7 +260,15 @@ fun MainScreen(
 
                 // Active Section Content
                 when (state.selectedSection) {
-                    MainSectionTab.WARDROBE -> WardrobeSection(
+                    MainSectionTab.INTERACT -> InteractSection(
+                        state = state,
+                        vm = vm,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                    )
+
+                    MainSectionTab.ANIMATIONS -> AnimationsSection(
                         state = state,
                         vm = vm,
                         modifier = Modifier
@@ -329,14 +277,6 @@ fun MainScreen(
                     )
 
                     MainSectionTab.SHOP -> ShopSection(
-                        state = state,
-                        vm = vm,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                    )
-
-                    MainSectionTab.INTERACT -> InteractSection(
                         state = state,
                         vm = vm,
                         modifier = Modifier
@@ -531,245 +471,29 @@ private fun StatPillCard(
 }
 
 @Composable
-private fun WardrobeSection(
+private fun AnimationsSection(
     state: CharacterUiState,
     vm: CharacterViewModel,
     modifier: Modifier = Modifier,
 ) {
-    val cfg = state.config
-    val save = state.saveData
-    val body = cfg.bodyType.key
-    val basePack = "base_$body"
-    val vnOutfitPack = ModularCharacterConfig.vnOutfitsPackFor(cfg.bodyType)
-
     Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        // Pill-shaped category filter chips with PixelIcons
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            WardrobeSubTab.entries.forEach { tab ->
-                CozyPillChip(
-                    label = tab.label,
-                    leadingIconName = tab.iconName,
-                    selected = state.selectedWardrobeTab == tab,
-                    onClick = { vm.selectWardrobeTab(tab) },
-                )
-            }
+        CozySectionHeader("Catgirl Animations (${AnimType.entries.size})")
+        GridRows(items = AnimType.entries, columns = 3) { anim ->
+            val selected = state.activeAnim == anim
+            CozyPillChip(
+                label = anim.label,
+                selected = selected,
+                onClick = { vm.previewAnimation(anim) },
+                selectedContainerColor = CozyColors.Terracotta,
+                selectedContentColor = CozyColors.TextOnAccent,
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 9.dp),
+            )
         }
-
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            when (state.selectedWardrobeTab) {
-                WardrobeSubTab.BODY -> {
-                    CozySectionHeader("Body Type (6 Variants)")
-                    GridRows(items = BodyType.entries, columns = 3) { bodyType ->
-                        val available = state.availableBodyTypes.contains(bodyType)
-                        CozyPillChip(
-                            label = bodyType.label,
-                            selected = cfg.bodyType == bodyType,
-                            enabled = available,
-                            onClick = { vm.updateBodyType(bodyType) },
-                            modifier = Modifier.fillMaxWidth(),
-                            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
-                        )
-                    }
-                    CozySectionHeader("Skin Tone (6 Tones)")
-                    GridRows(items = SkinTone.entries, columns = 3) { skin ->
-                        CozyItemCard(
-                            label = skin.label,
-                            selected = cfg.skinTone == skin,
-                            swatchColor = Color(skin.swatchColor),
-                            onClick = { vm.updateSkinTone(skin) },
-                        )
-                    }
-                }
-
-                WardrobeSubTab.FACE -> {
-                    CozySectionHeader("Eye Style (4 Styles)")
-                    GridRows(items = FaceType.entries, columns = 2) { face ->
-                        val thumbKey = "$basePack:02_face/${face.key}_${cfg.skinTone.spriteToneKey}_idle"
-                        CozyItemCard(
-                            label = face.label,
-                            selected = cfg.faceType == face,
-                            thumbnail = state.thumbnails[thumbKey],
-                            onClick = { vm.updateFaceType(face) },
-                        )
-                    }
-                    CozySectionHeader("Eye Color (6 Colors)")
-                    GridRows(items = EyeColor.entries, columns = 3) { eyeColor ->
-                        CozyItemCard(
-                            label = eyeColor.label,
-                            selected = cfg.eyeColor == eyeColor,
-                            swatchColor = Color(eyeColor.swatchColor),
-                            onClick = { vm.updateEyeColor(eyeColor) },
-                        )
-                    }
-                    CozySectionHeader("Facial Detail (6 Styles)")
-                    GridRows(items = FacialDetail.entries, columns = 3) { detail ->
-                        CozyPillChip(
-                            label = detail.label,
-                            selected = cfg.facialDetail == detail,
-                            onClick = { vm.updateFacialDetail(detail) },
-                            modifier = Modifier.fillMaxWidth(),
-                            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
-                        )
-                    }
-                }
-
-                WardrobeSubTab.HAIR -> {
-                    CozySectionHeader("Hair Color (6 Colors)")
-                    GridRows(items = HairColor.entries, columns = 3) { hc ->
-                        CozyItemCard(
-                            label = hc.label,
-                            selected = cfg.hairColor == hc,
-                            swatchColor = Color(hc.swatchColor),
-                            onClick = { vm.updateHairColor(hc) },
-                        )
-                    }
-                    CozySectionHeader("Hairstyles (10 Styles)")
-                    GridRows(items = HairStyle.entries, columns = 3) { hair ->
-                        val thumbKey = "$basePack:06_hair/${hair.key}_${cfg.hairColor.spriteColorKey}_idle"
-                        CozyItemCard(
-                            label = hair.label,
-                            selected = cfg.hairStyle == hair,
-                            thumbnail = state.thumbnails[thumbKey],
-                            onClick = { vm.updateHairStyle(hair) },
-                        )
-                    }
-                }
-
-                WardrobeSubTab.TOPS -> {
-                    CozySectionHeader("Tops & Outfits")
-                    val ownedTops = TopStyle.entries.filter { save.isTopUnlocked(it) }
-                    val lockedTops = TopStyle.entries.filterNot { save.isTopUnlocked(it) }
-                    GridRows(items = ownedTops, columns = 3) { top ->
-                        val pack = if (top.isVnOutfit) vnOutfitPack else basePack
-                        val thumbKey = "$pack:05_tops/${top.key}_idle"
-                        CozyItemCard(
-                            label = top.label,
-                            selected = cfg.topStyle == top,
-                            thumbnail = state.thumbnails[thumbKey],
-                            onClick = { vm.updateTopStyle(top) },
-                        )
-                    }
-                    if (lockedTops.isNotEmpty()) {
-                        CozySectionHeader("Unlock in Shop")
-                        GridRows(items = lockedTops, columns = 3) { top ->
-                            val thumbKey = "$vnOutfitPack:05_tops/${top.key}_idle"
-                            CozyItemCard(
-                                label = top.label,
-                                selected = false,
-                                thumbnail = state.thumbnails[thumbKey],
-                                badgeText = "Shop",
-                                badgeColor = CozyColors.Terracotta,
-                                locked = true,
-                                onClick = { vm.updateTopStyle(top) },
-                            )
-                        }
-                    }
-                }
-
-                WardrobeSubTab.BOTTOMS -> {
-                    CozySectionHeader("Bottoms")
-                    val ownedBottoms = BottomStyle.entries.filter { save.isBottomUnlocked(it) }
-                    val lockedBottoms = BottomStyle.entries.filterNot { save.isBottomUnlocked(it) }
-                    GridRows(items = ownedBottoms, columns = 3) { bottom ->
-                        val pack = if (bottom.isVnOutfit) vnOutfitPack else basePack
-                        val thumbKey = "$pack:04_bottoms/${bottom.key}_idle"
-                        CozyItemCard(
-                            label = bottom.label,
-                            selected = cfg.bottomStyle == bottom,
-                            thumbnail = state.thumbnails[thumbKey],
-                            onClick = { vm.updateBottomStyle(bottom) },
-                        )
-                    }
-                    if (lockedBottoms.isNotEmpty()) {
-                        CozySectionHeader("Unlock in Shop")
-                        GridRows(items = lockedBottoms, columns = 3) { bottom ->
-                            val thumbKey = "$vnOutfitPack:04_bottoms/${bottom.key}_idle"
-                            CozyItemCard(
-                                label = bottom.label,
-                                selected = false,
-                                thumbnail = state.thumbnails[thumbKey],
-                                badgeText = "Shop",
-                                badgeColor = CozyColors.Terracotta,
-                                locked = true,
-                                onClick = { vm.updateBottomStyle(bottom) },
-                            )
-                        }
-                    }
-                }
-
-                WardrobeSubTab.SHOES -> {
-                    CozySectionHeader("Shoes")
-                    GridRows(items = ShoeStyle.entries, columns = 3) { shoe ->
-                        val thumbKey = "$basePack:03_shoes/${shoe.key}_idle"
-                        CozyItemCard(
-                            label = shoe.label,
-                            selected = cfg.shoeStyle == shoe,
-                            thumbnail = state.thumbnails[thumbKey],
-                            onClick = { vm.updateShoeStyle(shoe) },
-                        )
-                    }
-                }
-
-                WardrobeSubTab.HATS -> {
-                    CozySectionHeader("Hats & Headwear")
-                    val ownedHats = HatStyle.entries.filter { save.isHatUnlocked(it) }
-                    val lockedHats = HatStyle.entries.filterNot { save.isHatUnlocked(it) }
-                    GridRows(items = ownedHats, columns = 3) { hat ->
-                        val pack = if (hat.isVnOutfit) vnOutfitPack else basePack
-                        val thumbKey = if (hat == HatStyle.NONE) "" else "$pack:08_hats/${hat.key}_idle"
-                        CozyItemCard(
-                            label = hat.label,
-                            selected = cfg.hatStyle == hat,
-                            thumbnail = state.thumbnails[thumbKey],
-                            onClick = { vm.updateHatStyle(hat) },
-                        )
-                    }
-                    if (lockedHats.isNotEmpty()) {
-                        CozySectionHeader("Unlock in Shop")
-                        GridRows(items = lockedHats, columns = 3) { hat ->
-                            val thumbKey = "$vnOutfitPack:08_hats/${hat.key}_idle"
-                            CozyItemCard(
-                                label = hat.label,
-                                selected = false,
-                                thumbnail = state.thumbnails[thumbKey],
-                                badgeText = "Shop",
-                                badgeColor = CozyColors.Terracotta,
-                                locked = true,
-                                onClick = { vm.updateHatStyle(hat) },
-                            )
-                        }
-                    }
-                }
-
-                WardrobeSubTab.GLASSES -> {
-                    CozySectionHeader("Glasses")
-                    GridRows(items = GlassStyle.entries, columns = 2) { glass ->
-                        val thumbKey = if (glass == GlassStyle.NONE) "" else "$basePack:07_glasses/${glass.key}_idle"
-                        CozyItemCard(
-                            label = glass.label,
-                            selected = cfg.glassStyle == glass,
-                            thumbnail = state.thumbnails[thumbKey],
-                            onClick = { vm.updateGlassStyle(glass) },
-                        )
-                    }
-                }
-            }
-            Spacer(Modifier.height(6.dp))
-        }
+        Spacer(Modifier.height(6.dp))
     }
 }
 
@@ -779,8 +503,7 @@ private fun ShopSection(
     vm: CharacterViewModel,
     modifier: Modifier = Modifier,
 ) {
-    val vnOutfitPack = ModularCharacterConfig.vnOutfitsPackFor(state.config.bodyType)
-    val save = state.saveData
+    val activeShopTab = if (state.selectedShopTab.isCustomization) ShopSubTab.FOOD else state.selectedShopTab
 
     Column(
         modifier = modifier,
@@ -792,11 +515,11 @@ private fun ShopSection(
                 .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            ShopSubTab.entries.forEach { tab ->
+            ShopSubTab.activeTabs.forEach { tab ->
                 CozyPillChip(
                     label = tab.label,
                     leadingIconName = tab.iconName,
-                    selected = state.selectedShopTab == tab,
+                    selected = activeShopTab == tab,
                     onClick = { vm.selectShopTab(tab) },
                 )
             }
@@ -809,59 +532,7 @@ private fun ShopSection(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            when (state.selectedShopTab) {
-                ShopSubTab.OUTFITS -> {
-                    CozySectionHeader("Special Outfits & Hats")
-                    GridRows(items = ShopCatalog.outfitsAndHats, columns = 3) { item ->
-                        val owned = save.unlockedIds.contains(item.unlockId)
-                        val thumbKey = "$vnOutfitPack:${item.previewEntryKey()}"
-                        CozyItemCard(
-                            label = item.name,
-                            selected = owned,
-                            thumbnail = state.thumbnails[thumbKey],
-                            pillText = if (owned) "Owned" else "${item.price}",
-                            pillIconName = if (owned) null else "ic_coin",
-                            pillContainerColor = if (owned) CozyColors.StatHealthBg else CozyColors.GoldCoinBg,
-                            pillTextColor = if (owned) CozyColors.SageGreenDark else CozyColors.TextPrimary,
-                            onClick = { vm.purchaseOutfit(item) },
-                        )
-                    }
-                }
-
-                ShopSubTab.BLANKETS -> {
-                    CozySectionHeader("Blankets & Puffy Duvets (8 Styles)")
-                    GridRows(items = ShopCatalog.blankets, columns = 2) { item ->
-                        val owned = save.isBlanketOwned(item.id)
-                        val equipped = save.equippedBlanketId == item.id
-                        val thumbKey = "${ModularCharacterConfig.VN_BLANKETS_ATLAS_PACK}:${item.thumbEntryKey}"
-                        CozyItemCard(
-                            label = item.name,
-                            selected = equipped,
-                            thumbnail = state.thumbnails[thumbKey],
-                            swatchColor = Color(item.swatchColor),
-                            pillText = when {
-                                equipped -> "Equipped"
-                                owned -> "Owned"
-                                else -> "${item.price}"
-                            },
-                            pillIconName = if (equipped || owned) null else "ic_coin",
-                            pillContainerColor = when {
-                                equipped -> CozyColors.Terracotta
-                                owned -> CozyColors.StatHealthBg
-                                else -> CozyColors.GoldCoinBg
-                            },
-                            pillTextColor = when {
-                                equipped -> CozyColors.TextOnAccent
-                                owned -> CozyColors.SageGreenDark
-                                else -> CozyColors.TextPrimary
-                            },
-                            badgeText = item.type.label,
-                            badgeColor = CozyColors.BorderDeep,
-                            onClick = { vm.purchaseBlanket(item) },
-                        )
-                    }
-                }
-
+            when (activeShopTab) {
                 ShopSubTab.FOOD -> {
                     CozySectionHeader("Vietnamese Food (16 Dishes)")
                     ConsumableShopGrid(
@@ -888,6 +559,8 @@ private fun ShopSection(
                         onBuy = vm::purchaseConsumable,
                     )
                 }
+
+                else -> Unit
             }
             Spacer(Modifier.height(6.dp))
         }
@@ -902,11 +575,10 @@ private fun ConsumableShopGrid(
 ) {
     GridRows(items = items, columns = 3) { item ->
         val ownedQty = state.saveData.quantityOf(item.id)
-        val thumbKey = "${ModularCharacterConfig.VN_PROPS_ATLAS_PACK}:${item.thumbEntryKey}"
         CozyItemCard(
             label = item.name,
             selected = ownedQty > 0,
-            thumbnail = state.thumbnails[thumbKey],
+            iconName = item.iconName,
             pillText = "${item.price}",
             pillIconName = "ic_coin",
             pillContainerColor = CozyColors.GoldCoinBg,
@@ -1042,12 +714,11 @@ private fun InteractSection(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(ownedConsumables, key = { it.first.id }) { (item, qty) ->
-                    val thumbKey = "${ModularCharacterConfig.VN_PROPS_ATLAS_PACK}:${item.thumbEntryKey}"
                     CozyItemCard(
                         label = item.name,
                         selected = false,
-                        thumbnail = state.thumbnails[thumbKey],
-                        pillText = if (item.animType.key == "heal") "Heal" else "Use",
+                        iconName = item.iconName,
+                        pillText = "Use",
                         pillContainerColor = CozyColors.StatHealthBg,
                         pillTextColor = CozyColors.SageGreenDark,
                         badgeText = "x$qty",
@@ -1064,59 +735,68 @@ private fun InteractSection(
 
 private fun activityCardMeta(activity: PetActivity): Triple<String, String, List<ActivityBadgeSpec>> =
     when (activity) {
-        PetActivity.WORK -> Triple(
+        PetActivity.WORK_OFFICE -> Triple(
             "ic_act_work",
-            "Work",
+            "Office Work",
             listOf(
                 ActivityBadgeSpec("+50", "ic_coin", CozyColors.GoldCoinBg, Color(0xFFB45309)),
                 ActivityBadgeSpec("-15", "ic_stat_energy", CozyColors.StatEnergyBg, Color(0xFF0369A1)),
             ),
         )
-        PetActivity.STUDY -> Triple(
-            "ic_act_study",
-            "Study",
+        PetActivity.WORK_COOK -> Triple(
+            "ic_cat_food",
+            "Cooking",
             listOf(
                 ActivityBadgeSpec("+30", "ic_coin", CozyColors.GoldCoinBg, Color(0xFFB45309)),
+                ActivityBadgeSpec("+20", "ic_stat_hunger", CozyColors.StatHungerBg, Color(0xFFB45309)),
+            ),
+        )
+        PetActivity.WORK_DISHES -> Triple(
+            "ic_act_study",
+            "Wash Dishes",
+            listOf(
+                ActivityBadgeSpec("+35", "ic_coin", CozyColors.GoldCoinBg, Color(0xFFB45309)),
                 ActivityBadgeSpec("-10", "ic_stat_energy", CozyColors.StatEnergyBg, Color(0xFF0369A1)),
             ),
         )
-        PetActivity.READ_BOOK -> Triple(
-            "ic_act_read",
-            "Read Book",
-            listOf(
-                ActivityBadgeSpec("+15", "ic_stat_mood", CozyColors.StatMoodBg, Color(0xFFBE185D)),
-                ActivityBadgeSpec("+10", "ic_stat_energy", CozyColors.StatEnergyBg, Color(0xFF0369A1)),
-            ),
-        )
-        PetActivity.PC_GAMING -> Triple(
+        PetActivity.SWIM -> Triple(
             "ic_act_gaming",
-            "PC Gaming",
-            listOf(
-                ActivityBadgeSpec("+20", "ic_stat_mood", CozyColors.StatMoodBg, Color(0xFFBE185D)),
-                ActivityBadgeSpec("-10", "ic_stat_energy", CozyColors.StatEnergyBg, Color(0xFF0369A1)),
-            ),
-        )
-        PetActivity.WATCH_MOVIE -> Triple(
-            "ic_act_movie",
-            "Watch Movie",
+            "Swim",
             listOf(
                 ActivityBadgeSpec("+25", "ic_stat_mood", CozyColors.StatMoodBg, Color(0xFFBE185D)),
-                ActivityBadgeSpec("-5", "ic_stat_hunger", CozyColors.StatHungerBg, Color(0xFFB45309)),
+                ActivityBadgeSpec("+10", "ic_stat_health", CozyColors.StatHealthBg, CozyColors.SageGreenDark),
             ),
         )
-        PetActivity.REST_SLEEP -> Triple(
-            "ic_act_sleep",
-            "Sleep",
+        PetActivity.DANCE -> Triple(
+            "ic_act_movie",
+            "Dance",
             listOf(
-                ActivityBadgeSpec("+40", "ic_stat_energy", CozyColors.StatEnergyBg, Color(0xFF0369A1)),
+                ActivityBadgeSpec("+25", "ic_stat_mood", CozyColors.StatMoodBg, Color(0xFFBE185D)),
+                ActivityBadgeSpec("+10", "ic_coin", CozyColors.GoldCoinBg, Color(0xFFB45309)),
             ),
         )
-        PetActivity.CHAT_CHEER -> Triple(
+        PetActivity.WAVE -> Triple(
             "ic_act_chat",
+            "Say Hi",
+            listOf(
+                ActivityBadgeSpec("+15", "ic_stat_mood", CozyColors.StatMoodBg, Color(0xFFBE185D)),
+                ActivityBadgeSpec("+10", "ic_coin", CozyColors.GoldCoinBg, Color(0xFFB45309)),
+            ),
+        )
+        PetActivity.CHAT -> Triple(
+            "ic_act_read",
             "Chat",
             listOf(
-                ActivityBadgeSpec("+10", "ic_stat_mood", CozyColors.StatMoodBg, Color(0xFFBE185D)),
+                ActivityBadgeSpec("+15", "ic_stat_mood", CozyColors.StatMoodBg, Color(0xFFBE185D)),
                 ActivityBadgeSpec("+10", "ic_coin", CozyColors.GoldCoinBg, Color(0xFFB45309)),
+            ),
+        )
+        PetActivity.REST -> Triple(
+            "ic_act_sleep",
+            "Relax",
+            listOf(
+                ActivityBadgeSpec("+40", "ic_stat_energy", CozyColors.StatEnergyBg, Color(0xFF0369A1)),
+                ActivityBadgeSpec("+10", "ic_stat_health", CozyColors.StatHealthBg, CozyColors.SageGreenDark),
             ),
         )
     }

@@ -165,57 +165,31 @@ enum class AnimType(
     val key: String,
     val label: String,
     val defaultFps: Int,
-    val isLifestyle: Boolean = false,
+    val frameCount: Int,
+    val sheetRelativePath: String,
+    val loopStartFrame: Int = 0,
 ) {
-    IDLE("idle", "Idle", 4),
-    BLINK("blink", "Blink", 8),
-    YAWN("yawn", "Yawn", 6),
-    SLEEP("sleep", "Sleep", 2),
-    WAKEUP("wakeup", "Wakeup", 8),
-    HAPPY("happy", "Happy", 8),
-    SAD("sad", "Sad", 5),
-    TALK("talk", "Talk", 8),
-    WALK("walk", "Walk", 10),
-    JUMP("jump", "Jump", 10),
-    CLIMB("climb", "Climb", 8),
-    DRAGGED("dragged", "Dragged", 10),
-    WORK("work", "Work", 6, isLifestyle = true),
-    EAT("eat", "Eat", 6, isLifestyle = true),
-    CHILL("chill", "PC Gaming", 10, isLifestyle = true),
-    WATCH_MOVIE("watch_movie", "Watch Movie", 6, isLifestyle = true),
-    HEAL("heal", "Heal", 6, isLifestyle = true),
-    THROWN("thrown", "Thrown", 12, isLifestyle = true),
-    LAND_MATTRESS("land_mattress", "Mattress Land", 8, isLifestyle = true),
-    READ_BOOK("read_book", "Read Book", 5, isLifestyle = true),
-    STUDY("study", "Study", 6, isLifestyle = true),
-    RESIST_DISMISS("resist_dismiss", "Resist", 12, isLifestyle = true),
-    DISMISS_LONELY("dismiss_lonely", "Dismiss Lonely", 6, isLifestyle = true),
-    DISMISS_HAPPY("dismiss_happy", "Dismiss Happy", 6, isLifestyle = true),
+    IDLE("idle", "Idle", 12, 16, "exports/catgirl_idle_sheet.png"),
+    WALK("walk", "Walk", 12, 16, "exports/catgirl_walk_sheet.png"),
+    JUMP("jump", "Jump", 12, 14, "exports/catgirl_jump_sheet.png"),
+    WAVE("wave", "Wave", 12, 14, "exports/catgirl_wave_sheet.png"),
+    SWIM("swim", "Swim", 12, 16, "exports/catgirl_swim_sheet.png", loopStartFrame = 6),
+    WORK_OFFICE("work_office", "Office Work", 12, 16, "exports/catgirl_work_office_sheet.png"),
+    WORK_COOK("work_cook", "Cooking", 12, 16, "exports/catgirl_work_cook_sheet.png"),
+    WORK_DISHES("work_dishes", "Wash Dishes", 12, 16, "exports/catgirl_work_dishes_sheet.png"),
+    TALK("talk", "Talk", 12, 16, "exports/catgirl_talk_sheet.png"),
+    CRY("cry", "Cry", 12, 16, "exports/catgirl_cry_sheet.png"),
+    HAPPY("happy", "Happy", 12, 16, "exports/catgirl_happy_sheet.png"),
+    DANCE("dance", "Dance", 12, 16, "exports/catgirl_dance_sheet.png"),
+    DRAG("drag", "Drag", 12, 24, "exports/catgirl_drag_sheet.png"),
 }
 
 enum class PropStyle(
     val key: String,
     val label: String,
     val compatibleAnim: AnimType?,
-    val propAnimSuffix: String? = null,
-    val exactPropName: String? = null,
 ) {
     NONE("none", "None", null),
-    DESK_LAPTOP("desk_laptop", "Laptop Desk", AnimType.WORK),
-    DESK_BOOK("desk_book", "Study Desk", AnimType.WORK),
-    FOOD_BURGER("food_burger", "Burger", AnimType.EAT),
-    DRINK_BOBA("drink_boba", "Boba Tea", AnimType.EAT),
-    PC_GAMING("pc_gaming", "PC Gaming", AnimType.CHILL),
-    CINEMA_SEAT("cinema_seat", "Cinema Seat", AnimType.WATCH_MOVIE),
-    WIND_TRAIL("wind_trail", "Wind Trail", AnimType.THROWN, propAnimSuffix = "thrown"),
-    CRASH_MATTRESS("crash_mattress", "Crash Mattress", AnimType.LAND_MATTRESS, propAnimSuffix = "land"),
-    BOOK_READ("book_read", "Open Book", AnimType.READ_BOOK, exactPropName = "book_read"),
-    DESK_STUDY("desk_study", "Study Lamp Desk", AnimType.STUDY, exactPropName = "desk_study"),
-    PANIC_SWEAT("panic_sweat", "Panic Sweat", AnimType.RESIST_DISMISS, propAnimSuffix = "resist"),
-    DOOR_LONELY("door_lonely", "Lonely Door", AnimType.DISMISS_LONELY, exactPropName = "door_lonely_dismiss"),
-    DOOR_HAPPY("door_happy", "Happy Door", AnimType.DISMISS_HAPPY, exactPropName = "door_happy_dismiss"),
-    SPEECH_SPARK("speech_spark", "Speech Spark", AnimType.TALK),
-    DUST_STEP("dust_step", "Dust Step", AnimType.WALK),
 }
 
 enum class LayerSlot(val folder: String) {
@@ -252,87 +226,23 @@ data class ModularCharacterConfig(
     val hatStyle: HatStyle = HatStyle.NONE,
     val propStyle: PropStyle = PropStyle.NONE,
 ) {
-    /**
-     * Resolves which built-in 9th-layer prop (`props_all`) should render for the given animation
-     * when no custom VN consumable prop is active.
-     */
-    fun resolveActiveProp(anim: AnimType, propOverride: PropStyle? = null): PropStyle {
-        if (propOverride != null) {
-            return if (propOverride != PropStyle.NONE && propOverride.compatibleAnim == anim) {
-                propOverride
-            } else {
-                PropStyle.NONE
-            }
-        }
-        return when (anim) {
-            AnimType.WORK -> if (propStyle.compatibleAnim == AnimType.WORK) propStyle else PropStyle.DESK_LAPTOP
-            AnimType.EAT -> if (propStyle.compatibleAnim == AnimType.EAT) propStyle else PropStyle.FOOD_BURGER
-            AnimType.CHILL -> PropStyle.PC_GAMING
-            AnimType.WATCH_MOVIE -> PropStyle.CINEMA_SEAT
-            AnimType.THROWN -> PropStyle.WIND_TRAIL
-            AnimType.LAND_MATTRESS -> PropStyle.CRASH_MATTRESS
-            AnimType.READ_BOOK -> PropStyle.BOOK_READ
-            AnimType.STUDY -> PropStyle.DESK_STUDY
-            AnimType.RESIST_DISMISS -> PropStyle.PANIC_SWEAT
-            AnimType.DISMISS_LONELY -> PropStyle.DOOR_LONELY
-            AnimType.DISMISS_HAPPY -> PropStyle.DOOR_HAPPY
-            AnimType.TALK -> PropStyle.SPEECH_SPARK
-            AnimType.WALK -> PropStyle.DUST_STEP
-            else -> PropStyle.NONE
-        }
-    }
+    fun resolveActiveProp(anim: AnimType, propOverride: PropStyle? = null): PropStyle = PropStyle.NONE
 
     /**
-     * Ordered 9-layer Texture Atlas lookup specs from bottom (`01_body`) to top (`09_props`):
-     * - 12 base animations route to `base_{bodyType}`.
-     * - Lifestyle animations route to `lifestyle_{bodyType}`.
-     * - Special VN outfits/hats route their specific layer to `vn_outfits_96_{bodyType}`.
-     * - Layer 9 (`09_props`) routes to `vn_blankets_96` for `sleep`/`wakeup` when [equippedBlanketId]
-     *   is provided, `vn_props_96` for consumables, or `props_all` for built-in props.
+     * Single-sheet catgirl lookup spec (character customization is temporarily disabled).
      */
     fun atlasLayerSpecs(
         anim: AnimType,
         propOverride: PropStyle? = null,
         customVnPropId: String? = null,
         equippedBlanketId: String? = null,
-    ): List<AtlasLayerSpec> {
-        val bodyKey = bodyType.key
-        val propBody = bodyType.propBodyKey
-        val skinKey = skinTone.spriteToneKey
-        val hairColorKey = hairColor.spriteColorKey
-        val charPack = if (anim.isLifestyle) "lifestyle_$bodyKey" else "base_$bodyKey"
-        val vnOutfitPack = vnOutfitsPackFor(bodyType)
-        val a = anim.key
-        val activeProp = if (customVnPropId != null) PropStyle.NONE else resolveActiveProp(anim, propOverride)
-
-        val bottomsPack = if (bottomStyle.isVnOutfit) vnOutfitPack else charPack
-        val topsPack = if (topStyle.isVnOutfit) vnOutfitPack else charPack
-        val hatsPack = if (hatStyle.isVnOutfit) vnOutfitPack else charPack
-
-        return buildList {
-            add(AtlasLayerSpec(LayerSlot.BODY, charPack, "01_body/${gender.key}_${skinKey}_$a"))
-            add(AtlasLayerSpec(LayerSlot.FACE, charPack, "02_face/${faceType.key}_${skinKey}_$a"))
-            add(AtlasLayerSpec(LayerSlot.SHOES, charPack, "03_shoes/${shoeStyle.key}_$a"))
-            add(AtlasLayerSpec(LayerSlot.BOTTOMS, bottomsPack, "04_bottoms/${bottomStyle.key}_$a"))
-            add(AtlasLayerSpec(LayerSlot.TOPS, topsPack, "05_tops/${topStyle.key}_$a"))
-            add(AtlasLayerSpec(LayerSlot.HAIR, charPack, "06_hair/${hairStyle.key}_${hairColorKey}_$a"))
-            if (glassStyle != GlassStyle.NONE) {
-                add(AtlasLayerSpec(LayerSlot.GLASSES, charPack, "07_glasses/${glassStyle.key}_$a"))
-            }
-            if (hatStyle != HatStyle.NONE) {
-                add(AtlasLayerSpec(LayerSlot.HATS, hatsPack, "08_hats/${hatStyle.key}_$a"))
-            }
-            if (!equippedBlanketId.isNullOrBlank() && (anim == AnimType.SLEEP || anim == AnimType.WAKEUP)) {
-                add(AtlasLayerSpec(LayerSlot.PROPS, VN_BLANKETS_ATLAS_PACK, "${equippedBlanketId}_$a"))
-            } else if (!customVnPropId.isNullOrBlank() && (anim == AnimType.EAT || anim == AnimType.HEAL)) {
-                add(AtlasLayerSpec(LayerSlot.PROPS, VN_PROPS_ATLAS_PACK, "$propBody/09_props/${customVnPropId}_$a"))
-            } else if (activeProp != PropStyle.NONE) {
-                val propEntry = activeProp.exactPropName
-                    ?: "${activeProp.key}_${activeProp.propAnimSuffix ?: a}"
-                add(AtlasLayerSpec(LayerSlot.PROPS, PROPS_ATLAS_PACK, "$propBody/09_props/$propEntry"))
-            }
-        }
-    }
+    ): List<AtlasLayerSpec> = listOf(
+        AtlasLayerSpec(
+            slot = LayerSlot.BODY,
+            packName = CATGIRL_PACK_NAME,
+            entryKey = anim.key,
+        ),
+    )
 
     fun toJsonString(): String = JSONObject().apply {
         put("bodyType", bodyType.key)
@@ -352,6 +262,7 @@ data class ModularCharacterConfig(
     }.toString()
 
     companion object {
+        const val CATGIRL_PACK_NAME = "agent_pet_catgirl_96_v3"
         const val PROPS_ATLAS_PACK = "props_all"
         const val VN_OUTFITS_ATLAS_PREFIX = "vn_outfits_96_"
         const val VN_PROPS_ATLAS_PACK = "vn_props_96"
@@ -389,10 +300,7 @@ data class ModularCharacterConfig(
                     hairColor = HairColor.entries.firstOrNull { it.key == obj.optString("hairColor") } ?: HairColor.BROWN,
                     glassStyle = GlassStyle.entries.firstOrNull { it.key == obj.optString("glassStyle") } ?: GlassStyle.NONE,
                     hatStyle = HatStyle.entries.firstOrNull { it.key == obj.optString("hatStyle") } ?: HatStyle.NONE,
-                    propStyle = when (val rawProp = obj.optString("propStyle")) {
-                        "game_console" -> PropStyle.PC_GAMING
-                        else -> PropStyle.entries.firstOrNull { it.key == rawProp } ?: PropStyle.NONE
-                    },
+                    propStyle = PropStyle.entries.firstOrNull { it.key == obj.optString("propStyle") } ?: PropStyle.NONE,
                 )
             } catch (_: Exception) {
                 ModularCharacterConfig()

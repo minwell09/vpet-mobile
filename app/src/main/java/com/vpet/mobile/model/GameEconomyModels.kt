@@ -4,9 +4,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 enum class MainSectionTab(val label: String) {
-    WARDROBE("Wardrobe"),
-    SHOP("Shop"),
     INTERACT("Interact"),
+    ANIMATIONS("Animations"),
+    SHOP("Shop"),
 }
 
 enum class WardrobeSubTab(val label: String, val iconName: String) {
@@ -20,12 +20,21 @@ enum class WardrobeSubTab(val label: String, val iconName: String) {
     GLASSES("Glasses", "ic_cat_face"),
 }
 
-enum class ShopSubTab(val label: String, val iconName: String) {
-    OUTFITS("Outfits & Hats", "ic_cat_outfit"),
-    BLANKETS("Blankets", "ic_cat_blanket"),
+enum class ShopSubTab(
+    val label: String,
+    val iconName: String,
+    val isCustomization: Boolean = false,
+) {
+    OUTFITS("Outfits & Hats", "ic_cat_outfit", isCustomization = true),
+    BLANKETS("Blankets", "ic_cat_blanket", isCustomization = true),
     FOOD("Food", "ic_cat_food"),
     DRINKS("Drinks", "ic_cat_drink"),
     MEDICINE("Medicine", "ic_cat_med"),
+    ;
+
+    companion object {
+        val activeTabs: List<ShopSubTab> = entries.filterNot { it.isCustomization }
+    }
 }
 
 enum class BlanketType(val label: String) {
@@ -259,7 +268,14 @@ data class ShopConsumableItem(
     val energyDelta: Int = 0,
 ) {
     val animType: AnimType
-        get() = if (category == ConsumableCategory.MEDICINE) AnimType.HEAL else AnimType.EAT
+        get() = AnimType.HAPPY
+
+    val iconName: String
+        get() = when (category) {
+            ConsumableCategory.FOOD -> "ic_cat_food"
+            ConsumableCategory.DRINK -> "ic_cat_drink"
+            ConsumableCategory.MEDICINE -> "ic_cat_med"
+        }
 
     val thumbEntryKey: String
         get() = "thumb/$id"
@@ -274,69 +290,83 @@ enum class PetActivity(
     val hungerDelta: Int,
     val moodDelta: Int,
     val healthDelta: Int = 0,
+    val isOneShot: Boolean = false,
 ) {
-    WORK(
-        title = "Work (Laptop)",
+    WORK_OFFICE(
+        title = "Office Work",
         subtitle = "+50 Coins • -15 Energy",
-        anim = AnimType.WORK,
+        anim = AnimType.WORK_OFFICE,
         coinsDelta = 50,
         energyDelta = -15,
         hungerDelta = 0,
         moodDelta = 0,
     ),
-    PC_GAMING(
-        title = "PC Gaming",
-        subtitle = "+20 Mood • -10 Energy",
-        anim = AnimType.CHILL,
-        coinsDelta = 0,
+    WORK_COOK(
+        title = "Cooking",
+        subtitle = "+30 Coins • +20 Hunger",
+        anim = AnimType.WORK_COOK,
+        coinsDelta = 30,
+        energyDelta = -10,
+        hungerDelta = 20,
+        moodDelta = 5,
+    ),
+    WORK_DISHES(
+        title = "Wash Dishes",
+        subtitle = "+35 Coins • -10 Energy",
+        anim = AnimType.WORK_DISHES,
+        coinsDelta = 35,
         energyDelta = -10,
         hungerDelta = 0,
-        moodDelta = 20,
+        moodDelta = 0,
     ),
-    WATCH_MOVIE(
-        title = "Watch Movie",
-        subtitle = "+25 Mood • -5 Hunger",
-        anim = AnimType.WATCH_MOVIE,
+    SWIM(
+        title = "Swim",
+        subtitle = "+25 Mood • +10 Health",
+        anim = AnimType.SWIM,
         coinsDelta = 0,
-        energyDelta = 0,
+        energyDelta = -15,
+        hungerDelta = -5,
+        moodDelta = 25,
+        healthDelta = 10,
+    ),
+    DANCE(
+        title = "Dance",
+        subtitle = "+25 Mood • +10 Coins",
+        anim = AnimType.DANCE,
+        coinsDelta = 10,
+        energyDelta = -10,
         hungerDelta = -5,
         moodDelta = 25,
     ),
-    READ_BOOK(
-        title = "Read Book",
-        subtitle = "+15 Mood • +10 Energy",
-        anim = AnimType.READ_BOOK,
-        coinsDelta = 0,
-        energyDelta = 10,
-        hungerDelta = 0,
-        moodDelta = 15,
-    ),
-    STUDY(
-        title = "Study",
-        subtitle = "+30 Coins • -10 Energy",
-        anim = AnimType.STUDY,
-        coinsDelta = 30,
-        energyDelta = -10,
-        hungerDelta = 0,
-        moodDelta = 0,
-    ),
-    REST_SLEEP(
-        title = "Rest / Sleep",
-        subtitle = "+40 Energy",
-        anim = AnimType.SLEEP,
-        coinsDelta = 0,
-        energyDelta = 40,
-        hungerDelta = 0,
-        moodDelta = 0,
-    ),
-    CHAT_CHEER(
-        title = "Chat / Cheer",
-        subtitle = "+10 Mood • +10 Coins",
-        anim = AnimType.HAPPY,
+    WAVE(
+        title = "Say Hi",
+        subtitle = "+15 Mood • +10 Coins",
+        anim = AnimType.WAVE,
         coinsDelta = 10,
         energyDelta = 0,
         hungerDelta = 0,
+        moodDelta = 15,
+        isOneShot = true,
+    ),
+    CHAT(
+        title = "Chat",
+        subtitle = "+15 Mood • +10 Coins",
+        anim = AnimType.TALK,
+        coinsDelta = 10,
+        energyDelta = 0,
+        hungerDelta = 0,
+        moodDelta = 15,
+        isOneShot = true,
+    ),
+    REST(
+        title = "Relax",
+        subtitle = "+40 Energy • +10 Health",
+        anim = AnimType.IDLE,
+        coinsDelta = 0,
+        energyDelta = 40,
+        hungerDelta = 0,
         moodDelta = 10,
+        healthDelta = 10,
     ),
 }
 

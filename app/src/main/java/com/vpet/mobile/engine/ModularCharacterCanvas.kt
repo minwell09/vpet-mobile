@@ -91,33 +91,29 @@ fun ModularCharacterCanvas(
         if (isPaused) return@LaunchedEffect
         val count = bundle.frameCount.coerceAtLeast(1)
         val frameDelayMs = (1000L / activeAnim.defaultFps.coerceIn(1, 30)).coerceAtLeast(33L)
+        val loopStart = activeAnim.loopStartFrame.coerceIn(0, (count - 1).coerceAtLeast(0))
 
-        if (activeAnim == AnimType.SLEEP && count >= 14) {
-            // Phase 1: Play intro sequence 0..13 at 6 FPS (hug pillow -> lie down -> pull blanket)
-            val introDelayMs = 166L
-            val startFrame = currentFrameState.intValue.coerceIn(0, count - 1)
-            if (startFrame < 9) {
-                for (f in startFrame until count) {
-                    currentFrameState.intValue = f
-                    delay(introDelayMs)
-                }
-            }
-            // Phase 2: Lock into battery-saving 2 FPS breathing loop on frames [9, 10, 11, 12, 13]
-            val breathDelayMs = 500L
-            val breathFrames = intArrayOf(9, 10, 11, 12, 13)
-            var idx = 0
-            while (true) {
-                currentFrameState.intValue = breathFrames[idx % breathFrames.size]
-                idx++
-                delay(breathDelayMs)
-            }
-        } else if (isOneShot) {
+        if (isOneShot) {
             currentFrameState.intValue = 0
             for (f in 0 until count) {
                 currentFrameState.intValue = f
                 delay(frameDelayMs)
             }
             onOneShotFinished()
+        } else if (loopStart > 0 && count > loopStart) {
+            // Play intro phase (e.g. swim starting dive frames 0..5) once, then loop loopStart..count-1
+            currentFrameState.intValue = 0
+            for (f in 0 until loopStart) {
+                currentFrameState.intValue = f
+                delay(frameDelayMs)
+            }
+            val loopLen = count - loopStart
+            var offset = 0
+            while (true) {
+                currentFrameState.intValue = loopStart + (offset % loopLen)
+                offset++
+                delay(frameDelayMs)
+            }
         } else {
             currentFrameState.intValue = currentFrameState.intValue % count
             if (count <= 1) return@LaunchedEffect
@@ -203,27 +199,6 @@ private fun DrawScope.drawPrecomputedLayers(
 ) {
     for (i in layers.indices) {
         val layer = layers[i]
-        // Wakeup rule: hide glasses & hats during frames 0..1, reveal again on frames 2..5
-        if (activeAnim == AnimType.WAKEUP &&
-            (currentFrame == 0 || currentFrame == 1) &&
-            layer.isGlassesOrHat
-        ) {
-            continue
-        }
-        // Speech spark renders on expressive talk frames 1, 3, 5
-        if (activeAnim == AnimType.TALK &&
-            layer.isSpeechSpark &&
-            currentFrame != 1 && currentFrame != 3 && currentFrame != 5
-        ) {
-            continue
-        }
-        // Dust step renders on walk push-off frames 1, 5
-        if (activeAnim == AnimType.WALK &&
-            layer.isDustStep &&
-            currentFrame != 1 && currentFrame != 5
-        ) {
-            continue
-        }
         val frameIdx = if (currentFrame < 0) 0 else if (currentFrame >= layer.frameCount) layer.frameCount - 1 else currentFrame
         drawImage(
             image = layer.bitmap,
@@ -237,23 +212,41 @@ private fun DrawScope.drawPrecomputedLayers(
 }
 
 /**
- * Cozy scenic pixel-art sky backdrop (#BAE6FD -> #E0F2FE) with layered pixel clouds
- * and a detailed wooden/grass platform centered beneath a 136dp HD character preview.
+ * Cozy scenic pixel-art stage backdrop. Draws the bundled `bg_cafe_360x800.png` pixel art
+ * if available (aspect-filled with `FilterQuality.None`), falling back to the sky/cloud backdrop.
  */
 @Composable
-fun CozyPreviewBackdrop(modifier: Modifier = Modifier) {
+fun CozyPreviewBackdrop(
+    modifier: Modifier = Modifier,
+    cafeBackdrop: ImageBitmap? = null,
+) {
     Canvas(modifier = modifier.fillMaxSize()) {
-        drawCozyStageBackdrop()
-        val spriteSizePx = 136.dp.toPx()
-        val verticalLiftPx = 22.dp.toPx()
-        val spriteBottomY = (size.height - verticalLiftPx + spriteSizePx) / 2f
-        val pedestalTopY = (spriteBottomY - 12.dp.toPx()).coerceAtMost(size.height - 46.dp.toPx())
-        drawWoodenPedestal(
-            centerX = size.width / 2f,
-            topY = pedestalTopY,
-            width = (spriteSizePx * 1.24f).coerceAtLeast(136f),
-            unit = 3.5.dp.toPx(),
-        )
+        if (cafeBackdrop != null) {
+            val scale = maxOf(size.width / cafeBackdrop.width.toFloat(), size.height / cafeBackdrop.height.toFloat())
+            val dstW = (cafeBackdrop.width * scale).roundToInt().coerceAtLeast(1)
+            val dstH = (cafeBackdrop.height * scale).roundToInt().coerceAtLeast(1)
+            val dstX = ((size.width - dstW) / 2f).roundToInt()
+            // Anchor toward the lower-middle cafe floor area so the character stands naturally in the scene
+            val dstY = ((size.height - dstH) * 0.62f).roundToInt()
+            drawImage(
+                image = cafeBackdrop,
+                dstOffset = IntOffset(dstX, dstY),
+                dstSize = IntSize(dstW, dstH),
+                filterQuality = FilterQuality.None,
+            )
+        } else {
+            drawCozyStageBackdrop()
+            val spriteSizePx = 136.dp.toPx()
+            val verticalLiftPx = 22.dp.toPx()
+            val spriteBottomY = (size.height - verticalLiftPx + spriteSizePx) / 2f
+            val pedestalTopY = (spriteBottomY - 12.dp.toPx()).coerceAtMost(size.height - 46.dp.toPx())
+            drawWoodenPedestal(
+                centerX = size.width / 2f,
+                topY = pedestalTopY,
+                width = (spriteSizePx * 1.24f).coerceAtLeast(136f),
+                unit = 3.5.dp.toPx(),
+            )
+        }
     }
 }
 

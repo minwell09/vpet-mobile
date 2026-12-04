@@ -1,0 +1,405 @@
+{
+  "name": "agent-pet-catgirl-96",
+  "version": "v3.0.0",
+  "reference": "../moe-agent/ref/bc88db23-6eb4-4de4-b713-6c9dda4bf13b.jpeg",
+  "changelog_v3": [
+    "Added signature beauty mark (mole) on the right side below the lip",
+    "Increased animation frame counts to 14-16 frames per loop at 12 FPS for silky-smooth motion"
+  ],
+  "mobile_spec": {
+    "canvas": [
+      96,
+      96
+    ],
+    "body_region": [
+      52,
+      60
+    ],
+    "feet_baseline_y": 84,
+    "bottom_margin_px": 12,
+    "top_headroom_px": 24,
+    "base_screen_resolution": [
+      360,
+      640
+    ],
+    "background_resolution": [
+      360,
+      800
+    ],
+    "fps": 12
+  },
+  "conventions": {
+    "pxo_structure": "one_animation_per_pxo",
+    "preview_layout": "grid"
+  },
+  "overview_preview": "previews/catgirl_96_v3_overview_grid.png",
+  "assets": [
+    {
+      "id": "catgirl_idle",
+      "animation": "idle",
+      "resolution": [
+        96,
+        96
+      ],
+      "body_region": [
+        52,
+        60
+      ],
+      "feet_baseline_y": 84,
+      "head_anchor": [
+        48,
+        26
+      ],
+      "frame_count": 16,
+      "fps": 12,
+      "layers": [
+        "0_Shadow",
+        "1_Limbs",
+        "2_Torso",
+        "3_Head",
+        "4_Head_Accessories",
+        "5_FX"
+      ],
+      "pxo": "pxo/catgirl_idle.pxo",
+      "spritesheet": "exports/catgirl_idle_sheet.png",
+      "previews": {
+        "grid": "previews/catgirl_idle_grid.png",
+        "gif": "previews/catgirl_idle.gif"
+      }
+    },
+    {
+      "id": "catgirl_walk",
+      "animation": "walk",
+      "resolution": [
+        96,
+        96
+      ],
+      "body_region": [
+        52,
+        60
+      ],
+      "feet_baseline_y": 84,
+      "head_anchor": [
+        48,
+        26
+      ],
+      "frame_count": 16,
+      "fps": 12,
+      "layers": [
+        "0_Shadow",
+        "1_Limbs",
+        "2_Torso",
+        "3_Head",
+        "4_Head_Accessories",
+        "5_FX"
+      ],
+      "pxo": "pxo/catgirl_walk.pxo",
+      "spritesheet": "exports/catgirl_walk_sheet.png",
+      "previews": {
+        "grid": "previews/catgirl_walk_grid.png",
+        "gif": "previews/catgirl_walk.gif"
+      }
+    },
+    {
+      "id": "catgirl_jump",
+      "animation": "jump",
+      "resolution": [
+        96,
+        96
+      ],
+      "body_region": [
+        52,
+        60
+      ],
+      "feet_baseline_y": 84,
+      "head_anchor": [
+        48,
+        26
+      ],
+      "frame_count": 14,
+      "fps": 12,
+      "layers": [
+        "0_Shadow",
+        "1_Limbs",
+        "2_Torso",
+        "3_Head",
+        "4_Head_Accessories",
+        "5_FX"
+      ],
+      "pxo": "pxo/catgirl_jump.pxo",
+      "spritesheet": "exports/catgirl_jump_sheet.png",
+      "previews": {
+        "grid": "previews/catgirl_jump_grid.png",
+        "gif": "previews/catgirl_jump.gif"
+      }
+    },
+    {
+      "id": "catgirl_wave",
+      "animation": "wave",
+      "resolution": [
+        96,
+        96
+      ],
+      "body_region": [
+        52,
+        60
+      ],
+      "feet_baseline_y": 84,
+      "head_anchor": [
+        48,
+        26
+      ],
+      "frame_count": 14,
+      "fps": 12,
+      "layers": [
+        "0_Shadow",
+        "1_Limbs",
+        "2_Torso",
+        "3_Head",
+        "4_Head_Accessories",
+        "5_FX"
+      ],
+      "pxo": "pxo/catgirl_wave.pxo",
+      "spritesheet": "exports/catgirl_wave_sheet.png",
+      "previews": {
+        "grid": "previews/catgirl_wave_grid.png",
+        "gif": "previews/catgirl_wave.gif"
+      }
+    },
+    {
+      "id": "catgirl_swim",
+      "animation": "swim",
+      "phases": [
+        "starting_dive (frames 0-5)",
+        "freestyle_swim (frames 6-15)"
+      ],
+      "resolution": [
+        96,
+        96
+      ],
+      "frame_count": 16,
+      "fps": 12,
+      "layers": [
+        "0_Shadow",
+        "1_Limbs",
+        "2_Torso",
+        "3_Head",
+        "4_Head_Accessories",
+        "5_FX"
+      ],
+      "pxo": "pxo/catgirl_swim.pxo",
+      "spritesheet": "exports/catgirl_swim_sheet.png",
+      "previews": {
+        "grid": "previews/catgirl_swim_grid.png",
+        "gif": "previews/catgirl_swim.gif"
+      }
+    },
+    {
+      "id": "catgirl_work_office",
+      "animation": "work_office",
+      "group": "work",
+      "outfit": "Office Work (Navy Blazer + Laptop)",
+      "resolution": [
+        96,
+        96
+      ],
+      "frame_count": 16,
+      "fps": 12,
+      "layers": [
+        "0_Shadow",
+        "1_Limbs",
+        "2_Torso",
+        "3_Head",
+        "4_Head_Accessories",
+        "5_FX"
+      ],
+      "pxo": "pxo/catgirl_work_office.pxo",
+      "spritesheet": "exports/catgirl_work_office_sheet.png",
+      "previews": {
+        "grid": "previews/catgirl_work_office_grid.png",
+        "gif": "previews/catgirl_work_office.gif"
+      }
+    },
+    {
+      "id": "catgirl_work_cook",
+      "animation": "work_cook",
+      "group": "work",
+      "outfit": "Cooking (Pink Apron + Sizzling Pan)",
+      "resolution": [
+        96,
+        96
+      ],
+      "frame_count": 16,
+      "fps": 12,
+      "layers": [
+        "0_Shadow",
+        "1_Limbs",
+        "2_Torso",
+        "3_Head",
+        "4_Head_Accessories",
+        "5_FX"
+      ],
+      "pxo": "pxo/catgirl_work_cook.pxo",
+      "spritesheet": "exports/catgirl_work_cook_sheet.png",
+      "previews": {
+        "grid": "previews/catgirl_work_cook_grid.png",
+        "gif": "previews/catgirl_work_cook.gif"
+      }
+    },
+    {
+      "id": "catgirl_work_dishes",
+      "animation": "work_dishes",
+      "group": "work",
+      "outfit": "Washing Dishes (Mint Tee + Yellow Gloves + Bubbles)",
+      "resolution": [
+        96,
+        96
+      ],
+      "frame_count": 16,
+      "fps": 12,
+      "layers": [
+        "0_Shadow",
+        "1_Limbs",
+        "2_Torso",
+        "3_Head",
+        "4_Head_Accessories",
+        "5_FX"
+      ],
+      "pxo": "pxo/catgirl_work_dishes.pxo",
+      "spritesheet": "exports/catgirl_work_dishes_sheet.png",
+      "previews": {
+        "grid": "previews/catgirl_work_dishes_grid.png",
+        "gif": "previews/catgirl_work_dishes.gif"
+      }
+    },
+    {
+      "id": "catgirl_talk",
+      "animation": "talk",
+      "group": "emotions_dance",
+      "description": "Talking (Animated Mouth + Speech Bubble)",
+      "resolution": [
+        96,
+        96
+      ],
+      "frame_count": 16,
+      "fps": 12,
+      "layers": [
+        "0_Shadow",
+        "1_Limbs",
+        "2_Torso",
+        "3_Head",
+        "4_Head_Accessories",
+        "5_FX"
+      ],
+      "pxo": "pxo/catgirl_talk.pxo",
+      "spritesheet": "exports/catgirl_talk_sheet.png",
+      "previews": {
+        "grid": "previews/catgirl_talk_grid.png",
+        "gif": "previews/catgirl_talk.gif"
+      }
+    },
+    {
+      "id": "catgirl_cry",
+      "animation": "cry",
+      "group": "emotions_dance",
+      "description": "Crying (Teary Eyes + Streaming Tears)",
+      "resolution": [
+        96,
+        96
+      ],
+      "frame_count": 16,
+      "fps": 12,
+      "layers": [
+        "0_Shadow",
+        "1_Limbs",
+        "2_Torso",
+        "3_Head",
+        "4_Head_Accessories",
+        "5_FX"
+      ],
+      "pxo": "pxo/catgirl_cry.pxo",
+      "spritesheet": "exports/catgirl_cry_sheet.png",
+      "previews": {
+        "grid": "previews/catgirl_cry_grid.png",
+        "gif": "previews/catgirl_cry.gif"
+      }
+    },
+    {
+      "id": "catgirl_happy",
+      "animation": "happy",
+      "group": "emotions_dance",
+      "description": "Happy (Joyful Hops + Hearts & Sparkles)",
+      "resolution": [
+        96,
+        96
+      ],
+      "frame_count": 16,
+      "fps": 12,
+      "layers": [
+        "0_Shadow",
+        "1_Limbs",
+        "2_Torso",
+        "3_Head",
+        "4_Head_Accessories",
+        "5_FX"
+      ],
+      "pxo": "pxo/catgirl_happy.pxo",
+      "spritesheet": "exports/catgirl_happy_sheet.png",
+      "previews": {
+        "grid": "previews/catgirl_happy_grid.png",
+        "gif": "previews/catgirl_happy.gif"
+      }
+    },
+    {
+      "id": "catgirl_dance",
+      "animation": "dance",
+      "group": "emotions_dance",
+      "description": "Dance (Rhythmic Sway + Cat-Paw Poses + Music Notes)",
+      "resolution": [
+        96,
+        96
+      ],
+      "frame_count": 16,
+      "fps": 12,
+      "layers": [
+        "0_Shadow",
+        "1_Limbs",
+        "2_Torso",
+        "3_Head",
+        "4_Head_Accessories",
+        "5_FX"
+      ],
+      "pxo": "pxo/catgirl_dance.pxo",
+      "spritesheet": "exports/catgirl_dance_sheet.png",
+      "previews": {
+        "grid": "previews/catgirl_dance_grid.png",
+        "gif": "previews/catgirl_dance.gif"
+      }
+    },
+    {
+      "id": "catgirl_drag",
+      "animation": "drag",
+      "group": "interactions",
+      "description": "Picked up / lifted by waist with flailing arms and kicking legs",
+      "resolution": [
+        96,
+        96
+      ],
+      "frame_count": 24,
+      "fps": 12,
+      "layers": [
+        "0_Shadow",
+        "1_Limbs",
+        "2_Torso",
+        "3_Head",
+        "4_Head_Accessories",
+        "5_FX"
+      ],
+      "spritesheet": "exports/catgirl_drag_sheet.png",
+      "previews": {
+        "grid": "previews/catgirl_drag_grid.png",
+        "gif": "previews/catgirl_drag.gif"
+      }
+    }
+  ]
+}

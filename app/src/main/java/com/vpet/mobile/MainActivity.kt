@@ -119,8 +119,8 @@ class MainActivity : ComponentActivity() {
     private fun handleTargetSectionIntent(intent: Intent?) {
         when (intent?.getStringExtra(EXTRA_INITIAL_SECTION)) {
             SECTION_SHOP -> vm.selectSection(MainSectionTab.SHOP)
+            SECTION_ANIMATIONS -> vm.selectSection(MainSectionTab.ANIMATIONS)
             SECTION_INTERACT -> vm.selectSection(MainSectionTab.INTERACT)
-            SECTION_WARDROBE -> vm.selectSection(MainSectionTab.WARDROBE)
         }
     }
 
@@ -151,7 +151,7 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_INITIAL_SECTION = "extra_initial_section"
-        const val SECTION_WARDROBE = "wardrobe"
+        const val SECTION_ANIMATIONS = "animations"
         const val SECTION_SHOP = "shop"
         const val SECTION_INTERACT = "interact"
     }

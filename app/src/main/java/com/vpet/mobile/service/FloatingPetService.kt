@@ -52,21 +52,13 @@ import com.vpet.mobile.data.CharacterPreferencesStore
 import com.vpet.mobile.engine.ModularCharacterCanvas
 import com.vpet.mobile.model.AnimType
 import com.vpet.mobile.model.AtlasThumbnail
-import com.vpet.mobile.model.BottomStyle
 import com.vpet.mobile.model.GameSaveData
-import com.vpet.mobile.model.GlassStyle
-import com.vpet.mobile.model.HairStyle
-import com.vpet.mobile.model.HatStyle
 import com.vpet.mobile.model.ModularCharacterConfig
 import com.vpet.mobile.model.ModularRenderBundle
 import com.vpet.mobile.model.PetActivity
 import com.vpet.mobile.model.PetNote
 import com.vpet.mobile.model.PropStyle
-import com.vpet.mobile.model.ShopBlanketItem
-import com.vpet.mobile.model.ShopCatalog
 import com.vpet.mobile.model.ShopConsumableItem
-import com.vpet.mobile.model.ShopOutfitItem
-import com.vpet.mobile.model.TopStyle
 import com.vpet.mobile.ui.theme.VPetMobileTheme
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -224,8 +216,6 @@ class FloatingPetService : Service() {
     private var isDismissing = false
     private var isScreenReceiverRegistered = false
     private var dismissZoneState = DismissZoneState.IDLE
-    private var pendingSleepAfterYawn = false
-    private var pendingTalkAfterWakeup = false
     private var lastInteractionMs = 0L
 
     private val lastUrgentRemindedAt = mutableMapOf<String, Long>()
@@ -270,8 +260,6 @@ class FloatingPetService : Service() {
 
         isDismissing = false
         lastInteractionMs = SystemClock.elapsedRealtime()
-        pendingSleepAfterYawn = false
-        pendingTalkAfterWakeup = false
         startForegroundCompat()
         attachOverlayIfNeeded()
         reloadSavedState()
@@ -373,7 +361,6 @@ class FloatingPetService : Service() {
         isDragging = false
         isDismissing = false
         dismissZoneState = DismissZoneState.IDLE
-        pendingTalkAfterWakeup = false
 
         actionBarTimeoutJob?.cancel()
         actionBarTimeoutJob = null
@@ -422,7 +409,6 @@ class FloatingPetService : Service() {
         isDismissing = true
         isDragging = false
         dismissZoneState = DismissZoneState.IDLE
-        pendingSleepAfterYawn = false
 
         recycleVelocityTracker()
         actionBarTimeoutJob?.cancel()
@@ -444,14 +430,13 @@ class FloatingPetService : Service() {
 
         val stats = petState.value.saveData.stats
         val isPoorState = stats.mood < 50 || stats.hunger < 40 || stats.health < 40
-        val farewellAnim = if (isPoorState) AnimType.DISMISS_LONELY else AnimType.DISMISS_HAPPY
-        val farewellProp = if (isPoorState) PropStyle.DOOR_LONELY else PropStyle.DOOR_HAPPY
+        val farewellAnim = if (isPoorState) AnimType.CRY else AnimType.WAVE
 
         loadAnim(
             anim = farewellAnim,
             oneShot = true,
             flipHorizontal = false,
-            propOverride = farewellProp,
+            propOverride = PropStyle.NONE,
         )
 
         dismissJob?.cancel()
@@ -515,7 +500,7 @@ class FloatingPetService : Service() {
         var downRawY = 0f
         var startWinX = 0
         var startWinY = 0
-        var dragAnimType = AnimType.DRAGGED
+        var dragAnimType = AnimType.DRAG
 
         val composeView = ComposeView(this).apply {
             setBackgroundColor(AndroidColor.TRANSPARENT)
@@ -561,8 +546,6 @@ class FloatingPetService : Service() {
                         val dy = event.rawY - downRawY
                         if (!isDragging && hypot(dx.toDouble(), dy.toDouble()) > touchSlop) {
                             isDragging = true
-                            pendingSleepAfterYawn = false
-                            pendingTalkAfterWakeup = false
                             walkJob?.cancel()
                             throwJob?.cancel()
                             activityTimerJob?.cancel()
@@ -570,7 +553,7 @@ class FloatingPetService : Service() {
                             hideMiniPanel()
                             hideSpeechBubble()
                             showDismissTarget()
-                            dragAnimType = AnimType.DRAGGED
+                            dragAnimType = AnimType.DRAG
                             loadAnim(dragAnimType, oneShot = false, propOverride = PropStyle.NONE)
                         }
                         if (isDragging) {
@@ -615,21 +598,14 @@ class FloatingPetService : Service() {
                             curParams.y = displayY.roundToInt()
                             updateOverlayLayoutSafe()
 
-                            val edgeThreshold = (10 * dm.density).roundToInt()
-                            val nearEdge = curParams.x <= edgeThreshold || curParams.x >= maxX - edgeThreshold
-                            val desiredDragAnim = when {
-                                newZone != DismissZoneState.IDLE -> AnimType.RESIST_DISMISS
-                                nearEdge -> AnimType.CLIMB
-                                else -> AnimType.DRAGGED
+                            val desiredDragAnim = if (newZone != DismissZoneState.IDLE) {
+                                AnimType.CRY
+                            } else {
+                                AnimType.DRAG
                             }
                             if (desiredDragAnim != dragAnimType) {
                                 dragAnimType = desiredDragAnim
-                                val dragProp = if (desiredDragAnim == AnimType.RESIST_DISMISS) {
-                                    PropStyle.PANIC_SWEAT
-                                } else {
-                                    PropStyle.NONE
-                                }
-                                loadAnim(dragAnimType, oneShot = false, propOverride = dragProp)
+                                loadAnim(dragAnimType, oneShot = false, propOverride = PropStyle.NONE)
                             }
                         }
                         true
@@ -769,10 +745,10 @@ class FloatingPetService : Service() {
         var facingLeft = vx < 0f
 
         loadAnim(
-            anim = AnimType.THROWN,
+            anim = AnimType.DRAG,
             oneShot = false,
             flipHorizontal = facingLeft,
-            propOverride = PropStyle.WIND_TRAIL,
+            propOverride = PropStyle.NONE,
         )
 
         throwJob = serviceScope.launch {
@@ -838,10 +814,10 @@ class FloatingPetService : Service() {
 
             if (!isDragging) {
                 loadAnim(
-                    anim = AnimType.LAND_MATTRESS,
+                    anim = AnimType.JUMP,
                     oneShot = true,
                     flipHorizontal = false,
-                    propOverride = PropStyle.CRASH_MATTRESS,
+                    propOverride = PropStyle.NONE,
                 )
             }
         }
@@ -850,18 +826,8 @@ class FloatingPetService : Service() {
     private fun handleSingleTap() {
         if (isDismissing) return
         lastInteractionMs = SystemClock.elapsedRealtime()
-        pendingSleepAfterYawn = false
         walkJob?.cancel()
         throwJob?.cancel()
-
-        val curAnim = petState.value.activeAnim
-        if (curAnim == AnimType.SLEEP) {
-            hideActionBar()
-            hideMiniPanel()
-            activityTimerJob?.cancel()
-            loadAnim(AnimType.WAKEUP, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
-            return
-        }
 
         if (miniPanelView != null) {
             hideMiniPanel()
@@ -871,6 +837,9 @@ class FloatingPetService : Service() {
         if (actionBarView != null) {
             hideActionBar()
         } else {
+            if (petState.value.activeAnim == AnimType.IDLE) {
+                loadAnim(AnimType.WAVE, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
+            }
             showActionBar()
         }
     }
@@ -962,7 +931,6 @@ class FloatingPetService : Service() {
         val density = dm.density
 
         petState.update { it.copy(activePanelTab = initialTab, panelFeedback = null) }
-        preloadMiniPanelThumbnails()
 
         val maxPanelW = (dm.widthPixels - (16 * density).roundToInt()).coerceAtLeast(240)
         val panelW = (MINI_PANEL_WIDTH_DP * density).roundToInt().coerceAtMost(maxPanelW)
@@ -1010,24 +978,14 @@ class FloatingPetService : Service() {
                     val state by petState.collectAsState()
                     FloatingMiniPanelContent(
                         activeTab = state.activePanelTab,
-                        config = state.config,
                         saveData = state.saveData,
                         notes = state.notes,
-                        thumbnails = state.panelThumbnails,
                         feedbackMessage = state.panelFeedback,
                         onSelectTab = { tab ->
                             petState.update { it.copy(activePanelTab = tab) }
-                            preloadMiniPanelThumbnails()
                         },
                         onClose = { hideMiniPanel() },
                         onActivityClick = ::triggerFloatingActivity,
-                        onEquipTop = ::equipFloatingTop,
-                        onEquipHair = ::equipFloatingHair,
-                        onEquipHat = ::equipFloatingHat,
-                        onEquipGlass = ::equipFloatingGlass,
-                        onEquipBlanket = ::equipFloatingBlanket,
-                        onBuyOutfit = ::buyFloatingOutfit,
-                        onBuyBlanket = ::buyFloatingBlanket,
                         onBuyConsumable = ::buyFloatingConsumable,
                         onUseConsumable = ::useFloatingConsumable,
                         onAddNote = ::addFloatingNote,
@@ -1215,15 +1173,7 @@ class FloatingPetService : Service() {
         hideActionBar()
         hideMiniPanel()
 
-        val curAnim = petState.value.activeAnim
-        if (curAnim == AnimType.SLEEP || pendingSleepAfterYawn) {
-            pendingSleepAfterYawn = false
-            pendingTalkAfterWakeup = true
-            loadAnim(AnimType.WAKEUP, oneShot = true, flipHorizontal = false, propOverride = null)
-        } else {
-            pendingTalkAfterWakeup = false
-            loadAnim(AnimType.TALK, oneShot = false, flipHorizontal = false, propOverride = null)
-        }
+        loadAnim(AnimType.TALK, oneShot = false, flipHorizontal = false, propOverride = PropStyle.NONE)
         showSpeechBubble(note)
     }
 
@@ -1302,7 +1252,6 @@ class FloatingPetService : Service() {
     }
 
     private fun completeReminderNote(noteId: String) {
-        pendingTalkAfterWakeup = false
         hideSpeechBubble()
         completeFloatingNote(noteId)
     }
@@ -1313,7 +1262,6 @@ class FloatingPetService : Service() {
             showPanelFeedback("Not enough Coins")
             return
         }
-        pendingTalkAfterWakeup = false
         val now = System.currentTimeMillis()
         val snoozedUntil = now + SNOOZE_DURATION_MS
         val updatedSave = curSave.copy(coins = (curSave.coins - PetNote.FREEZE_FEE_COINS).coerceAtLeast(0))
@@ -1345,7 +1293,6 @@ class FloatingPetService : Service() {
     private fun triggerFloatingActivity(activity: PetActivity) {
         if (isDismissing) return
         lastInteractionMs = SystemClock.elapsedRealtime()
-        pendingSleepAfterYawn = false
         walkJob?.cancel()
         throwJob?.cancel()
         hideMiniPanel()
@@ -1364,136 +1311,29 @@ class FloatingPetService : Service() {
         petState.update { it.copy(saveData = updatedSave) }
         serviceScope.launch { prefsStore.saveGameSave(updatedSave) }
 
-        when (activity) {
-            PetActivity.REST_SLEEP -> triggerYawnThenSleep()
-
-            PetActivity.CHAT_CHEER -> {
-                val chosen = if (Random.nextBoolean()) AnimType.TALK else AnimType.HAPPY
-                loadAnim(chosen, oneShot = true, flipHorizontal = false, propOverride = null)
-            }
-
-            PetActivity.WORK -> startTimedActivity(AnimType.WORK, PropStyle.DESK_LAPTOP, WORK_DURATION_MS)
-            PetActivity.STUDY -> startTimedActivity(AnimType.STUDY, PropStyle.DESK_STUDY, STUDY_DURATION_MS)
-            PetActivity.READ_BOOK -> startTimedActivity(AnimType.READ_BOOK, PropStyle.BOOK_READ, READ_BOOK_DURATION_MS)
-            PetActivity.PC_GAMING -> startTimedActivity(AnimType.CHILL, PropStyle.PC_GAMING, CHILL_DURATION_MS)
-            PetActivity.WATCH_MOVIE -> startTimedActivity(AnimType.WATCH_MOVIE, PropStyle.CINEMA_SEAT, WATCH_MOVIE_DURATION_MS)
-        }
-    }
-
-    private fun equipFloatingTop(top: TopStyle) {
-        val cur = petState.value.config
-        val pairedBottom = if (top.isVnOutfit) {
-            BottomStyle.entries.firstOrNull { it.key == top.key } ?: cur.bottomStyle
+        if (activity.isOneShot) {
+            loadAnim(activity.anim, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
+        } else if (activity.anim == AnimType.IDLE) {
+            activityTimerJob?.cancel()
+            loadAnim(AnimType.IDLE, oneShot = false, flipHorizontal = false, propOverride = PropStyle.NONE)
         } else {
-            cur.bottomStyle
+            val durationMs = when (activity) {
+                PetActivity.WORK_OFFICE -> WORK_DURATION_MS
+                PetActivity.WORK_COOK -> COOK_DURATION_MS
+                PetActivity.WORK_DISHES -> DISHES_DURATION_MS
+                PetActivity.SWIM -> SWIM_DURATION_MS
+                PetActivity.DANCE -> DANCE_DURATION_MS
+                else -> WORK_DURATION_MS
+            }
+            startTimedActivity(activity.anim, PropStyle.NONE, durationMs)
         }
-        val updated = cur.copy(topStyle = top, bottomStyle = pairedBottom)
-        petState.update { it.copy(config = updated) }
-        serviceScope.launch { prefsStore.saveConfig(updated) }
-        showPanelFeedback("Equipped ${top.label}")
-        loadAnim(AnimType.HAPPY, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
-    }
-
-    private fun equipFloatingHair(hair: HairStyle) {
-        val updated = petState.value.config.copy(hairStyle = hair)
-        petState.update { it.copy(config = updated) }
-        serviceScope.launch { prefsStore.saveConfig(updated) }
-        showPanelFeedback("Hair: ${hair.label}")
-        loadAnim(AnimType.HAPPY, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
-    }
-
-    private fun equipFloatingHat(hat: HatStyle) {
-        val updated = petState.value.config.copy(hatStyle = hat)
-        petState.update { it.copy(config = updated) }
-        serviceScope.launch { prefsStore.saveConfig(updated) }
-        showPanelFeedback("Hat: ${hat.label}")
-        loadAnim(AnimType.HAPPY, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
-    }
-
-    private fun equipFloatingGlass(glass: GlassStyle) {
-        val updated = petState.value.config.copy(glassStyle = glass)
-        petState.update { it.copy(config = updated) }
-        serviceScope.launch { prefsStore.saveConfig(updated) }
-        showPanelFeedback("Glasses: ${glass.label}")
-        loadAnim(AnimType.HAPPY, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
-    }
-
-    private fun equipFloatingBlanket(item: ShopBlanketItem) {
-        val save = petState.value.saveData
-        if (!save.isBlanketOwned(item.id)) return
-        val updatedSave = save.copy(equippedBlanketId = item.id)
-        petState.update { it.copy(saveData = updatedSave) }
-        serviceScope.launch { prefsStore.saveGameSave(updatedSave) }
-        showPanelFeedback("Blanket: ${item.name}")
-        loadAnim(AnimType.HAPPY, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
-    }
-
-    private fun buyFloatingBlanket(item: ShopBlanketItem) {
-        val save = petState.value.saveData
-        if (save.isBlanketOwned(item.id)) {
-            equipFloatingBlanket(item)
-            return
-        }
-        if (save.coins < item.price) {
-            showPanelFeedback("Need ${item.price} Coins!")
-            loadAnim(AnimType.SAD, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
-            return
-        }
-        val updatedSave = save.copy(
-            coins = save.coins - item.price,
-            ownedBlanketIds = save.ownedBlanketIds + item.id,
-            equippedBlanketId = item.id,
-        )
-        petState.update { it.copy(saveData = updatedSave) }
-        serviceScope.launch { prefsStore.saveGameSave(updatedSave) }
-        showPanelFeedback("Bought ${item.name}! -${item.price} Coins")
-        loadAnim(AnimType.HAPPY, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
-    }
-
-    private fun buyFloatingOutfit(item: ShopOutfitItem) {
-        val save = petState.value.saveData
-        if (save.unlockedIds.contains(item.unlockId)) {
-            val cur = petState.value.config
-            val updatedCfg = cur.copy(
-                topStyle = item.topStyle ?: cur.topStyle,
-                bottomStyle = item.bottomStyle ?: cur.bottomStyle,
-                hatStyle = item.hatStyle ?: cur.hatStyle,
-            )
-            petState.update { it.copy(config = updatedCfg) }
-            serviceScope.launch { prefsStore.saveConfig(updatedCfg) }
-            showPanelFeedback("Equipped ${item.name}!")
-            loadAnim(AnimType.HAPPY, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
-            return
-        }
-        if (save.coins < item.price) {
-            showPanelFeedback("Need ${item.price} Coins!")
-            loadAnim(AnimType.SAD, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
-            return
-        }
-        val updatedSave = save.copy(
-            coins = save.coins - item.price,
-            unlockedIds = save.unlockedIds + item.unlockId,
-        )
-        val cur = petState.value.config
-        val updatedCfg = cur.copy(
-            topStyle = item.topStyle ?: cur.topStyle,
-            bottomStyle = item.bottomStyle ?: cur.bottomStyle,
-            hatStyle = item.hatStyle ?: cur.hatStyle,
-        )
-        petState.update { it.copy(saveData = updatedSave, config = updatedCfg) }
-        serviceScope.launch {
-            prefsStore.saveGameSave(updatedSave)
-            prefsStore.saveConfig(updatedCfg)
-        }
-        showPanelFeedback("Bought ${item.name}! -${item.price} Coins")
-        loadAnim(AnimType.HAPPY, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
     }
 
     private fun buyFloatingConsumable(item: ShopConsumableItem) {
         val save = petState.value.saveData
         if (save.coins < item.price) {
             showPanelFeedback("Need ${item.price} Coins!")
-            loadAnim(AnimType.SAD, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
+            loadAnim(AnimType.CRY, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
             return
         }
         val nextInv = save.inventory.toMutableMap()
@@ -1527,41 +1367,8 @@ class FloatingPetService : Service() {
         val updatedSave = save.copy(stats = nextStats, inventory = nextInv)
         petState.update { it.copy(saveData = updatedSave) }
         serviceScope.launch { prefsStore.saveGameSave(updatedSave) }
-        showPanelFeedback("Using ${item.name}!")
-        startTimedActivity(
-            anim = item.animType,
-            prop = null,
-            durationMs = EAT_DURATION_MS,
-            customVnPropId = item.id,
-        )
-    }
-
-    private fun preloadMiniPanelThumbnails() {
-        val state = petState.value
-        val vnOutfitPack = ModularCharacterConfig.vnOutfitsPackFor(state.config.bodyType)
-        val requests = buildList {
-            for (outfit in ShopCatalog.outfitsAndHats) {
-                add(vnOutfitPack to outfit.previewEntryKey())
-            }
-            for (blanket in ShopCatalog.blankets) {
-                add(ModularCharacterConfig.VN_BLANKETS_ATLAS_PACK to blanket.thumbEntryKey)
-            }
-            for (item in ShopCatalog.allConsumables) {
-                add(ModularCharacterConfig.VN_PROPS_ATLAS_PACK to item.thumbEntryKey)
-            }
-        }
-        serviceScope.launch {
-            val loaded = mutableMapOf<String, AtlasThumbnail>()
-            for ((packName, entryKey) in requests) {
-                val mapKey = "$packName:$entryKey"
-                if (petState.value.panelThumbnails.containsKey(mapKey)) continue
-                val thumb = spriteRepo.loadThumbnail(packName, entryKey)
-                if (thumb != null) loaded[mapKey] = thumb
-            }
-            if (loaded.isNotEmpty()) {
-                petState.update { cur -> cur.copy(panelThumbnails = cur.panelThumbnails + loaded) }
-            }
-        }
+        showPanelFeedback("Used ${item.name}!")
+        loadAnim(anim = item.animType, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
     }
 
     private fun startTimedActivity(
@@ -1650,11 +1457,9 @@ class FloatingPetService : Service() {
         customVnPropId: String? = null,
     ) {
         animLoadJob?.cancel()
-        val cfg = petState.value.config
-        val blanketId = petState.value.saveData.equippedBlanketId
         animLoadJob = serviceScope.launch {
-            val bundle = spriteRepo.loadModularBundle(cfg, anim, propOverride, customVnPropId, blanketId)
-                ?: spriteRepo.loadModularBundle(cfg, AnimType.IDLE, PropStyle.NONE)
+            val bundle = spriteRepo.loadCatgirlBundle(anim)
+                ?: spriteRepo.loadCatgirlBundle(AnimType.IDLE)
             petState.update { cur ->
                 cur.copy(
                     activeAnim = anim,
@@ -1666,16 +1471,6 @@ class FloatingPetService : Service() {
                 )
             }
         }
-    }
-
-    private fun triggerYawnThenSleep() {
-        if (petState.value.activeAnim == AnimType.SLEEP || pendingSleepAfterYawn) return
-        walkJob?.cancel()
-        throwJob?.cancel()
-        activityTimerJob?.cancel()
-        hideActionBar()
-        pendingSleepAfterYawn = true
-        loadAnim(AnimType.YAWN, oneShot = true, flipHorizontal = false, propOverride = PropStyle.NONE)
     }
 
     private fun getSafeScreenBounds(params: WindowManager.LayoutParams): Pair<ClosedFloatingPointRange<Float>, ClosedFloatingPointRange<Float>> {
@@ -1701,50 +1496,38 @@ class FloatingPetService : Service() {
 
                 val cur = petState.value
                 if (cur.bundle == null) continue
-                if (cur.activeAnim == AnimType.THROWN || cur.activeAnim == AnimType.LAND_MATTRESS) continue
+                if (cur.activeAnim == AnimType.DRAG) continue
 
-                val idleDurationMs = SystemClock.elapsedRealtime() - lastInteractionMs
                 val cal = Calendar.getInstance()
                 val hour = cal.get(Calendar.HOUR_OF_DAY)
                 val minute = cal.get(Calendar.MINUTE)
-                val isLateNight = (hour == 23 && minute >= 30) || hour < 6
                 val isEvening = hour in 20..22 || (hour == 23 && minute < 30)
-
-                if (idleDurationMs >= AUTO_SLEEP_AFTER_MS || (isLateNight && idleDurationMs >= LATE_NIGHT_SLEEP_GRACE_MS)) {
-                    if (cur.activeAnim != AnimType.SLEEP && !pendingSleepAfterYawn) {
-                        triggerYawnThenSleep()
-                    }
-                    continue
-                }
 
                 if (cur.activeAnim == AnimType.IDLE && !cur.isOneShot) {
                     val roll = Random.nextFloat()
-                    val lowEnergy = cur.saveData.stats.energy < 40
+                    val lowMoodOrHunger = cur.saveData.stats.mood < 35 || cur.saveData.stats.hunger < 35
                     when {
-                        lowEnergy && roll < 0.25f -> loadAnim(AnimType.YAWN, oneShot = true, propOverride = PropStyle.NONE)
+                        lowMoodOrHunger && roll < 0.22f -> loadAnim(AnimType.CRY, oneShot = true, propOverride = PropStyle.NONE)
 
                         (hour in 11..13 || hour in 18..20) && roll < 0.22f -> {
-                            val prop = if (Random.nextBoolean()) PropStyle.FOOD_BURGER else PropStyle.DRINK_BOBA
-                            startTimedActivity(AnimType.EAT, prop, EAT_DURATION_MS)
+                            val kitchenAnim = if (Random.nextBoolean()) AnimType.WORK_COOK else AnimType.WORK_DISHES
+                            startTimedActivity(kitchenAnim, PropStyle.NONE, COOK_DURATION_MS)
                         }
 
                         (hour in 9..11 || hour in 14..17) && roll < 0.22f -> {
-                            val prop = if (Random.nextFloat() < 0.7f) PropStyle.DESK_LAPTOP else PropStyle.DESK_BOOK
-                            startTimedActivity(AnimType.WORK, prop, WORK_DURATION_MS)
+                            startTimedActivity(AnimType.WORK_OFFICE, PropStyle.NONE, WORK_DURATION_MS)
                         }
 
                         isEvening && roll < 0.22f -> {
-                            if (Random.nextBoolean()) {
-                                startTimedActivity(AnimType.CHILL, PropStyle.PC_GAMING, CHILL_DURATION_MS)
-                            } else {
-                                startTimedActivity(AnimType.WATCH_MOVIE, PropStyle.CINEMA_SEAT, WATCH_MOVIE_DURATION_MS)
-                            }
+                            val funAnim = if (Random.nextBoolean()) AnimType.DANCE else AnimType.SWIM
+                            startTimedActivity(funAnim, PropStyle.NONE, DANCE_DURATION_MS)
                         }
 
-                        roll < 0.66f -> startAutonomous2DRoam()
-                        roll < 0.78f -> startPlayfulHop()
-                        roll < 0.86f -> loadAnim(AnimType.YAWN, oneShot = true, propOverride = PropStyle.NONE)
-                        else -> loadAnim(AnimType.BLINK, oneShot = true, propOverride = PropStyle.NONE)
+                        roll < 0.58f -> startAutonomous2DRoam()
+                        roll < 0.72f -> startPlayfulHop()
+                        roll < 0.82f -> startTimedActivity(AnimType.DANCE, PropStyle.NONE, DANCE_DURATION_MS)
+                        roll < 0.91f -> loadAnim(AnimType.WAVE, oneShot = true, propOverride = PropStyle.NONE)
+                        else -> loadAnim(AnimType.HAPPY, oneShot = true, propOverride = PropStyle.NONE)
                     }
                 }
             }
@@ -1770,14 +1553,6 @@ class FloatingPetService : Service() {
         val startY = params.y.toFloat().coerceIn(minY, maxY)
         val edgeThresholdPx = 8f * dm.density
 
-        // If already near left/right border, 35% chance to immediately climb vertically
-        val nearLeft = startX <= edgeThresholdPx
-        val nearRight = startX >= maxX - edgeThresholdPx
-        if ((nearLeft || nearRight) && Random.nextFloat() < 0.35f) {
-            startVerticalEdgeClimb(onRightEdge = nearRight)
-            return
-        }
-
         val targetX = Random.nextFloat() * maxX
         val targetY = minY + Random.nextFloat() * (maxY - minY).coerceAtLeast(1f)
         val dx = targetX - startX
@@ -1791,17 +1566,13 @@ class FloatingPetService : Service() {
         val maxTicks = Random.nextInt(90, 180) // ~3–6 seconds at 33ms/tick
 
         walkJob?.cancel()
-        loadAnim(AnimType.WALK, oneShot = false, flipHorizontal = walkLeft, propOverride = null)
+        loadAnim(AnimType.WALK, oneShot = false, flipHorizontal = walkLeft, propOverride = PropStyle.NONE)
 
         walkJob = serviceScope.launch {
             var floatX = startX
             var floatY = startY
             for (tick in 0 until maxTicks) {
                 if (isDismissing || isDragging || !powerManager.isInteractive || actionBarView != null || miniPanelView != null || speechBubbleView != null) {
-                    return@launch
-                }
-                if (SystemClock.elapsedRealtime() - lastInteractionMs >= AUTO_SLEEP_AFTER_MS) {
-                    triggerYawnThenSleep()
                     return@launch
                 }
 
@@ -1811,72 +1582,18 @@ class FloatingPetService : Service() {
                 params.y = floatY.roundToInt()
                 updateOverlayLayoutSafe()
 
-                // Check if reached waypoint
                 val remDist = hypot((targetX - floatX).toDouble(), (targetY - floatY).toDouble()).toFloat()
                 if (remDist <= speedPerTickPx * 1.5f) break
 
-                // Check if touched left/right screen edge -> 35% chance to climb vertically
                 val hitLeft = floatX <= edgeThresholdPx && vx < 0f
                 val hitRight = floatX >= maxX - edgeThresholdPx && vx > 0f
                 if (hitLeft || hitRight) {
-                    if (Random.nextFloat() < 0.35f) {
-                        startVerticalEdgeClimb(onRightEdge = hitRight)
-                        return@launch
-                    }
                     break
                 }
                 delay(33L)
             }
             if (!isDragging && !isDismissing && petState.value.activeAnim == AnimType.WALK) {
                 loadAnim(AnimType.IDLE, oneShot = false, propOverride = PropStyle.NONE)
-            }
-        }
-    }
-
-    /**
-     * Vertical Edge Climbing (`climb` 8 FPS): latches onto left or right screen border,
-     * climbs up or down along the edge, then playfully hops back onto the main screen area.
-     */
-    private fun startVerticalEdgeClimb(onRightEdge: Boolean) {
-        val params = overlayParams ?: return
-        val dm = resources.displayMetrics
-        val (xBounds, yBounds) = getSafeScreenBounds(params)
-        val maxX = xBounds.endInclusive
-        val minY = yBounds.start
-        val maxY = yBounds.endInclusive
-
-        val climbDir = when {
-            params.y <= minY + 40f * dm.density -> 1
-            params.y >= maxY - 40f * dm.density -> -1
-            else -> if (Random.nextBoolean()) -1 else 1
-        }
-        val climbStepPx = (1.1f * dm.density).coerceAtLeast(1.2f)
-        val climbTicks = Random.nextInt(75, 135) // ~2.5–4.5 seconds
-
-        walkJob?.cancel()
-        params.x = if (onRightEdge) maxX.roundToInt() else 0
-        updateOverlayLayoutSafe()
-        loadAnim(AnimType.CLIMB, oneShot = false, flipHorizontal = !onRightEdge, propOverride = PropStyle.NONE)
-
-        walkJob = serviceScope.launch {
-            var floatY = params.y.toFloat().coerceIn(minY, maxY)
-            for (tick in 0 until climbTicks) {
-                if (isDismissing || isDragging || !powerManager.isInteractive || actionBarView != null || miniPanelView != null || speechBubbleView != null) {
-                    return@launch
-                }
-                floatY = (floatY + climbDir * climbStepPx).coerceIn(minY, maxY)
-                params.y = floatY.roundToInt()
-                updateOverlayLayoutSafe()
-                if ((climbDir < 0 && floatY <= minY) || (climbDir > 0 && floatY >= maxY)) break
-                delay(33L)
-            }
-            if (!isDragging && !isDismissing && petState.value.activeAnim == AnimType.CLIMB) {
-                val hopTargetX = if (onRightEdge) {
-                    (maxX * Random.nextFloat().coerceIn(0.45f, 0.75f))
-                } else {
-                    (maxX * Random.nextFloat().coerceIn(0.25f, 0.55f))
-                }
-                startPlayfulHop(forcedTargetX = hopTargetX, forcedTargetY = floatY)
             }
         }
     }
@@ -1949,18 +1666,10 @@ class FloatingPetService : Service() {
                     playbackNonce = state.playbackNonce,
                     onOneShotFinished = {
                         val cur = petState.value
-                        if (isDismissing && (cur.activeAnim == AnimType.DISMISS_LONELY || cur.activeAnim == AnimType.DISMISS_HAPPY)) {
+                        if (isDismissing && (cur.activeAnim == AnimType.CRY || cur.activeAnim == AnimType.WAVE)) {
                             dismissServiceCleanly()
                         } else if (cur.isOneShot && !isDragging && !isDismissing) {
-                            if (pendingTalkAfterWakeup && cur.activeAnim == AnimType.WAKEUP) {
-                                pendingTalkAfterWakeup = false
-                                loadAnim(AnimType.TALK, oneShot = false, flipHorizontal = false, propOverride = null)
-                            } else if (pendingSleepAfterYawn && cur.activeAnim == AnimType.YAWN) {
-                                pendingSleepAfterYawn = false
-                                loadAnim(AnimType.SLEEP, oneShot = false, flipHorizontal = false, propOverride = null)
-                            } else {
-                                loadAnim(AnimType.IDLE, oneShot = false, propOverride = PropStyle.NONE)
-                            }
+                            loadAnim(AnimType.IDLE, oneShot = false, propOverride = PropStyle.NONE)
                         }
                     },
                     onCharacterTapped = null,
@@ -2033,12 +1742,11 @@ class FloatingPetService : Service() {
         private const val URGENT_REMIND_INTERVAL_MS = 30 * 60_000L
         private const val SNOOZE_DURATION_MS = 10 * 60_000L
         private const val DISMISS_SAFETY_TIMEOUT_MS = 1_900L
-        private const val EAT_DURATION_MS = 10_000L
         private const val WORK_DURATION_MS = 14_000L
-        private const val CHILL_DURATION_MS = 14_000L
-        private const val WATCH_MOVIE_DURATION_MS = 16_000L
-        private const val READ_BOOK_DURATION_MS = 14_000L
-        private const val STUDY_DURATION_MS = 14_000L
+        private const val COOK_DURATION_MS = 12_000L
+        private const val DISHES_DURATION_MS = 12_000L
+        private const val SWIM_DURATION_MS = 12_000L
+        private const val DANCE_DURATION_MS = 10_000L
         private const val DISMISS_SIZE_DP = 58
         private const val DISMISS_BOTTOM_MARGIN_DP = 44
         private const val DISMISS_ACTIVATION_RADIUS_DP = 56f

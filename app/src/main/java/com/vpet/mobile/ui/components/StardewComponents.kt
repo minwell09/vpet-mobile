@@ -192,6 +192,7 @@ fun CozyItemCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     thumbnail: AtlasThumbnail? = null,
+    iconName: String? = null,
     swatchColor: Color? = null,
     pillText: String? = null,
     pillIconName: String? = null,
@@ -248,6 +249,12 @@ fun CozyItemCard(
                         CozyCroppedSpriteIcon(
                             thumbnail = thumbnail,
                             modifier = Modifier.size(44.dp),
+                        )
+                    }
+                    !iconName.isNullOrBlank() -> {
+                        PixelIcon(
+                            name = iconName,
+                            modifier = Modifier.size(28.dp),
                         )
                     }
                     swatchColor != null -> {
