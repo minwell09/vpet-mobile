@@ -422,6 +422,17 @@
         "grid": "previews/catgirl_drag_grid.png",
         "gif": "previews/catgirl_drag.gif"
       }
+    },
+    {
+      "id": "catgirl_walk_back",
+      "animation": "walk_back",
+      "resolution": [
+        96,
+        96
+      ],
+      "frame_count": 16,
+      "fps": 12,
+      "spritesheet": "exports/catgirl_walk_back_sheet.png"
     }
   ]
 }

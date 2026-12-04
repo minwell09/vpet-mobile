@@ -173,6 +173,7 @@ enum class AnimType(
     WALK("walk", "Walk", 12, 16, "exports/catgirl_walk_right_sheet.png"),
     WALK_RIGHT("walk_right", "Walk Right", 12, 16, "exports/catgirl_walk_right_sheet.png"),
     WALK_LEFT("walk_left", "Walk Left", 12, 16, "exports/catgirl_walk_left_sheet.png"),
+    WALK_BACK("walk_back", "Walk Back", 12, 16, "exports/catgirl_walk_back_sheet.png"),
     JUMP("jump", "Jump", 12, 14, "exports/catgirl_jump_sheet.png"),
     WAVE("wave", "Wave", 12, 14, "exports/catgirl_wave_sheet.png"),
     SWIM("swim", "Swim", 12, 16, "exports/catgirl_swim_sheet.png", loopStartFrame = 6),
