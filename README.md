@@ -1,24 +1,31 @@
-# VPet Mobile — Stardew Valley Style Character Creator (Android Native)
+# VPet Mobile — Floating Pixel Companion (Android Native)
 
-Android Native **Character Creator** (**Kotlin + Jetpack Compose + MVVM**) styled as a **16-bit Cozy RPG (Stardew Valley wood & parchment UI)** using pixel-art spritesheets from the `vper` asset pack.
+**VPet Mobile** là ứng dụng thú cưng ảo hiển thị nổi trên màn hình điện thoại Android (**Kotlin + Jetpack Compose + MVVM + Foreground Overlay Service**), sử dụng bộ spritesheet pixel-art **Catgirl 96x96 v3** mượt mà ở 12 FPS cùng phong cách giao diện ấm cúng (Cozy Pixel).
 
-## Highlights
-- **Pure Character Creator UX (No Technical Controls):** No animation list or FPS slider cluttering the screen — users interact purely with appearance traits (Gender, Body Type, Hairstyle, Skin Tone, Character Name, and Randomize).
-- **Ambient Living Preview:**
-  - Smoothly breathes in `idle` (6 FPS) and automatically triggers `blink` every 3–4 seconds.
-  - Plays a 1-cycle celebratory `happy` reaction whenever the user changes appearance or presses **Ngẫu nhiên**.
-  - Tap directly on the character in the Preview Window to trigger a random `happy` or `talk` reaction.
-- **16-bit Wood & Parchment UI (`RoundedCornerShape(0.dp)`):**
-  - Custom `StardewPanel`, `StardewWoodBox`, `StardewButton` (2dp press-down + inverted bevel), `StardewSelectorRow` (`< Value (1/3) >`), `StardewSkinSwatch` (blinking golden border + downward pixel arrow), and `StardewTextInput`.
-  - Pixel fonts (`VT323` + `Press Start 2P`) and pixel-perfect `FilterQuality.None` rendering at `8x` scale on a hand-drawn 16-bit grass pedestal.
-- **Memory-Safe Bitmap Pipeline:** Small `LruCache` (max 6 sheets) with automatic `Bitmap.recycle()` on eviction, `inScaled = false`, and graceful non-crashing fallback when a variant isn't exported yet.
-- **Dual Asset Sources & Export:** Bundled `app/src/main/assets/vper/` + SAF external folder support, plus JSON profile export and PNG spritesheet save/share.
+## Tính năng nổi bật
+
+- **13 Animation Catgirl 96x96 (12 FPS):** `idle`, `walk`, `jump`, `wave`, `swim` (2 pha lặn & bơi), `work_office`, `work_cook`, `work_dishes`, `talk`, `cry`, `happy`, `dance`, `drag` kèm bối cảnh quán cafe `bg_cafe_360x800.png`.
+- **Floating Pet Overlay không viền:**
+  - Kéo thả tự do, vật lý ném (`VelocityTracker` + trọng lực & nảy cạnh màn hình), vùng kháng cự chống lỡ tay tắt ở nút `✕`.
+  - Tự động đi dạo 2D, nhảy vòng cung và thực hiện hoạt động theo khung giờ trong ngày.
+  - Mini-panel nổi 5 tab (`Stats | Play | Shop | Bag | Notes`) ngay cạnh pet và bong bóng thoại nhắc nhở ghi chú chủ động.
+  - Tự động tạm dừng toàn bộ vòng lặp dựng hình & AI khi màn hình tắt để tiết kiệm pin.
+- **Kinh tế & Chăm sóc:** Hệ thống Coins, 4 chỉ số (`Hunger`, `Energy`, `Mood`, `Health`), 8 hoạt động tương tác và 48 vật phẩm tiêu hao (Đồ ăn, Đồ uống, Thuốc).
+- **Ghi chú:** Chức năng tùy chỉnh nhân vật (Wardrobe / Outfits / Blankets) hiện đang tạm tắt ở tầng giao diện; dữ liệu lưu trữ cũ vẫn được giữ tương thích ngược hoàn toàn.
+
+## Tài liệu dự án (`docs/`)
+
+| Tài liệu | Nội dung |
+|---|---|
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Kiến trúc tổng thể (MVVM + Overlay Service), sơ đồ luồng dữ liệu, pipeline dựng hình pixel-art, lưu trữ DataStore và cơ chế ghi crash log. |
+| [ANIMATIONS_AND_ASSETS.md](docs/ANIMATIONS_AND_ASSETS.md) | Cấu trúc asset `catgirl/` & `ui_icons/`, bảng chi tiết 13 animation, ánh xạ hoạt động/kinh tế và trạng thái tùy chỉnh nhân vật. |
+| [FLOATING_PET_SERVICE.md](docs/FLOATING_PET_SERVICE.md) | Kiến trúc 5 cửa sổ overlay, máy trạng thái tương tác, vật lý ném, vùng kháng cự hủy và tối ưu pin. |
+| [BUILD_AND_CI.md](docs/BUILD_AND_CI.md) | Thông số SDK, quy trình GitHub Actions build APK Release, quy tắc nâng cấp tại chỗ và bộ Unit Test. |
 
 ## Build APK
-- **GitHub Actions:** Download the latest `vpet-mobile-debug-apk` artifact from the **Actions** tab.
-- **Local:**
+
+- **GitHub Actions (Khuyến nghị):** Push lên nhánh `main` để tự động chạy unit test và tạo artifact `vpet-mobile-release-apk` tại tab **Actions** (xem [build-apk.yml](.github/workflows/build-apk.yml)).
+- **Local (nếu đã cài Android SDK):**
   ```bash
-  ./build_apk.sh
-  # Or refresh assets from a custom vper folder first:
-  ./build_apk.sh /path/to/vper
+  ./gradlew testDebugUnitTest assembleDebug
   ```
