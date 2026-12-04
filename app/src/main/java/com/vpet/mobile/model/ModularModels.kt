@@ -170,7 +170,9 @@ enum class AnimType(
     val loopStartFrame: Int = 0,
 ) {
     IDLE("idle", "Idle", 12, 16, "exports/catgirl_idle_sheet.png"),
-    WALK("walk", "Walk", 12, 16, "exports/catgirl_walk_sheet.png"),
+    WALK("walk", "Walk", 12, 16, "exports/catgirl_walk_right_sheet.png"),
+    WALK_RIGHT("walk_right", "Walk Right", 12, 16, "exports/catgirl_walk_right_sheet.png"),
+    WALK_LEFT("walk_left", "Walk Left", 12, 16, "exports/catgirl_walk_left_sheet.png"),
     JUMP("jump", "Jump", 12, 14, "exports/catgirl_jump_sheet.png"),
     WAVE("wave", "Wave", 12, 14, "exports/catgirl_wave_sheet.png"),
     SWIM("swim", "Swim", 12, 16, "exports/catgirl_swim_sheet.png", loopStartFrame = 6),

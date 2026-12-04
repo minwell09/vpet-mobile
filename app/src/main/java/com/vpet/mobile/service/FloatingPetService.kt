@@ -1566,7 +1566,8 @@ class FloatingPetService : Service() {
         val maxTicks = Random.nextInt(90, 180) // ~3–6 seconds at 33ms/tick
 
         walkJob?.cancel()
-        loadAnim(AnimType.WALK, oneShot = false, flipHorizontal = walkLeft, propOverride = PropStyle.NONE)
+        val walkAnim = if (walkLeft) AnimType.WALK_LEFT else AnimType.WALK_RIGHT
+        loadAnim(walkAnim, oneShot = false, flipHorizontal = false, propOverride = PropStyle.NONE)
 
         walkJob = serviceScope.launch {
             var floatX = startX
@@ -1592,7 +1593,7 @@ class FloatingPetService : Service() {
                 }
                 delay(33L)
             }
-            if (!isDragging && !isDismissing && petState.value.activeAnim == AnimType.WALK) {
+            if (!isDragging && !isDismissing && (petState.value.activeAnim == AnimType.WALK_LEFT || petState.value.activeAnim == AnimType.WALK_RIGHT)) {
                 loadAnim(AnimType.IDLE, oneShot = false, propOverride = PropStyle.NONE)
             }
         }
