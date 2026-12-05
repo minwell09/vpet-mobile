@@ -52,8 +52,10 @@ class CharacterConfigTest {
         assertEquals(16, AnimType.entries.size)
         assertEquals(6, AnimType.SWIM.loopStartFrame)
         assertEquals(24, AnimType.DRAG.frameCount)
-        assertEquals(14, AnimType.JUMP.frameCount)
-        assertEquals(14, AnimType.WAVE.frameCount)
+        assertEquals(24, AnimType.JUMP.frameCount)
+        assertEquals(24, AnimType.WAVE.frameCount)
+        assertEquals(32, AnimType.CRY.frameCount)
+        assertEquals(32, AnimType.DANCE.frameCount)
 
         // Old modular dist folder must be removed
         assertFalse("Old assets/dist directory should be removed", File("src/main/assets/dist").exists())

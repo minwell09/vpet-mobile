@@ -169,21 +169,21 @@ enum class AnimType(
     val sheetRelativePath: String,
     val loopStartFrame: Int = 0,
 ) {
-    IDLE("idle", "Idle", 12, 16, "exports/catgirl_idle_sheet.png"),
-    WALK("walk", "Walk", 12, 16, "exports/catgirl_walk_right_sheet.png"),
-    WALK_RIGHT("walk_right", "Walk Right", 12, 16, "exports/catgirl_walk_right_sheet.png"),
-    WALK_LEFT("walk_left", "Walk Left", 12, 16, "exports/catgirl_walk_left_sheet.png"),
-    WALK_BACK("walk_back", "Walk Back", 12, 16, "exports/catgirl_walk_back_sheet.png"),
-    JUMP("jump", "Jump", 12, 14, "exports/catgirl_jump_sheet.png"),
-    WAVE("wave", "Wave", 12, 14, "exports/catgirl_wave_sheet.png"),
-    SWIM("swim", "Swim", 12, 16, "exports/catgirl_swim_sheet.png", loopStartFrame = 6),
-    WORK_OFFICE("work_office", "Office Work", 12, 16, "exports/catgirl_work_office_sheet.png"),
-    WORK_COOK("work_cook", "Cooking", 12, 16, "exports/catgirl_work_cook_sheet.png"),
-    WORK_DISHES("work_dishes", "Wash Dishes", 12, 16, "exports/catgirl_work_dishes_sheet.png"),
-    TALK("talk", "Talk", 12, 16, "exports/catgirl_talk_sheet.png"),
-    CRY("cry", "Cry", 12, 16, "exports/catgirl_cry_sheet.png"),
-    HAPPY("happy", "Happy", 12, 16, "exports/catgirl_happy_sheet.png"),
-    DANCE("dance", "Dance", 12, 16, "exports/catgirl_dance_sheet.png"),
+    IDLE("idle", "Idle", 12, 24, "exports/catgirl_idle_sheet.png"),
+    WALK("walk", "Walk", 12, 24, "exports/catgirl_walk_sheet.png"),
+    WALK_RIGHT("walk_right", "Walk Right", 12, 24, "exports/catgirl_walk_sheet.png"),
+    WALK_LEFT("walk_left", "Walk Left", 12, 24, "exports/catgirl_walk_sheet.png"),
+    WALK_BACK("walk_back", "Walk Back", 12, 24, "exports/catgirl_walk_sheet.png"),
+    JUMP("jump", "Jump", 12, 24, "exports/catgirl_jump_sheet.png"),
+    WAVE("wave", "Wave", 12, 24, "exports/catgirl_wave_sheet.png"),
+    SWIM("swim", "Swim", 12, 24, "exports/catgirl_swim_sheet.png", loopStartFrame = 6),
+    WORK_OFFICE("work_office", "Office Work", 12, 24, "exports/catgirl_work_office_sheet.png"),
+    WORK_COOK("work_cook", "Cooking", 12, 24, "exports/catgirl_work_cook_sheet.png"),
+    WORK_DISHES("work_dishes", "Wash Dishes", 12, 24, "exports/catgirl_work_dishes_sheet.png"),
+    TALK("talk", "Talk", 12, 24, "exports/catgirl_talk_sheet.png"),
+    CRY("cry", "Cry", 12, 32, "exports/catgirl_cry_sheet.png"),
+    HAPPY("happy", "Happy", 12, 24, "exports/catgirl_happy_sheet.png"),
+    DANCE("dance", "Dance", 12, 32, "exports/catgirl_dance_sheet.png"),
     DRAG("drag", "Drag", 12, 24, "exports/catgirl_drag_sheet.png"),
 }
 
@@ -265,7 +265,7 @@ data class ModularCharacterConfig(
     }.toString()
 
     companion object {
-        const val CATGIRL_PACK_NAME = "agent_pet_catgirl_96_v3"
+        const val CATGIRL_PACK_NAME = "agent_pet_catgirl_128_v3.10"
         const val PROPS_ATLAS_PACK = "props_all"
         const val VN_OUTFITS_ATLAS_PREFIX = "vn_outfits_96_"
         const val VN_PROPS_ATLAS_PACK = "vn_props_96"
@@ -319,7 +319,7 @@ data class AtlasFrameRect(
     val h: Int,
     val frames: Int,
 ) {
-    val frameWidth: Int get() = if (frames > 0) (w / frames).coerceAtLeast(1) else 96
+    val frameWidth: Int get() = if (frames > 0) (w / frames).coerceAtLeast(1) else 128
     val frameHeight: Int get() = h.coerceAtLeast(1)
 }
 
@@ -339,8 +339,8 @@ data class AtlasThumbnail(
     val atlasBitmap: ImageBitmap,
     val x: Int,
     val y: Int,
-    val frameWidth: Int = 96,
-    val frameHeight: Int = 96,
+    val frameWidth: Int = 128,
+    val frameHeight: Int = 128,
     val croppedBitmap: ImageBitmap? = null,
 )
 

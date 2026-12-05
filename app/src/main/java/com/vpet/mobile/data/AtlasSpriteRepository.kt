@@ -237,7 +237,7 @@ class AtlasSpriteRepository(private val appContext: Context) {
                         animation = animKey,
                         frameWidth = w.coerceAtLeast(1),
                         frameHeight = h.coerceAtLeast(1),
-                        frameCount = obj.optInt("frame_count", 16).coerceAtLeast(1),
+                        frameCount = obj.optInt("frame_count", 24).coerceAtLeast(1),
                         fps = obj.optInt("fps", defaultFps).coerceIn(1, 30),
                         spritesheet = sheet,
                     )
@@ -245,8 +245,8 @@ class AtlasSpriteRepository(private val appContext: Context) {
             }
 
             AtlasManifest(
-                name = root.optString("name", "agent-pet-catgirl-96"),
-                version = root.optString("version", "v3.0.0"),
+                name = root.optString("name", "agent-pet-catgirl-128"),
+                version = root.optString("version", "v3.10.0"),
                 frameWidth = defaultW.coerceAtLeast(1),
                 frameHeight = defaultH.coerceAtLeast(1),
                 fps = defaultFps.coerceIn(1, 30),
@@ -274,7 +274,7 @@ class AtlasSpriteRepository(private val appContext: Context) {
         private const val TAG = "AtlasSpriteRepository"
         private const val CATGIRL_DIR = "catgirl"
         private const val CAFE_BACKDROP_RELATIVE_PATH = "exports/bg_cafe_360x800.png"
-        private const val DEFAULT_FRAME_SIZE = 96
+        private const val DEFAULT_FRAME_SIZE = 128
         private const val DEFAULT_FPS = 12
     }
 }
