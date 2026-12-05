@@ -4,10 +4,8 @@ import android.app.Application
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.vpet.mobile.brain.PetBrain
 import com.vpet.mobile.data.AtlasSpriteRepository
 import com.vpet.mobile.data.CharacterPreferencesStore
-import org.json.JSONObject
 import com.vpet.mobile.model.AnimType
 import com.vpet.mobile.model.AtlasThumbnail
 import com.vpet.mobile.model.BodyType
@@ -43,19 +41,14 @@ data class CharacterUiState(
     val cafeBackdrop: ImageBitmap? = null,
     val isLoading: Boolean = true,
     val thumbnails: Map<String, AtlasThumbnail> = emptyMap(),
-    val chatReply: String? = null,
-    val personalityId: String = "cute",
 )
 
 class CharacterViewModel(application: Application) : AndroidViewModel(application) {
 
     private val spriteRepo = AtlasSpriteRepository(application.applicationContext)
     private val prefsStore = CharacterPreferencesStore(application.applicationContext)
-    private val petBrain = PetBrain(application.applicationContext)
 
-    private val _uiState = MutableStateFlow(
-        CharacterUiState(personalityId = petBrain.personalityManager.getProfile().personalityId),
-    )
+    private val _uiState = MutableStateFlow(CharacterUiState())
     val uiState: StateFlow<CharacterUiState> = _uiState.asStateFlow()
 
     private var loadJob: Job? = null
@@ -206,60 +199,6 @@ class CharacterViewModel(application: Application) : AndroidViewModel(applicatio
         showFeedback("Used ${item.name}: $statNotes")
 
         loadAnim(anim = item.animType, oneShot = true, badge = badge)
-    }
-
-    fun sendChatMessage(rawText: String) {
-        val trimmed = rawText.trim()
-        if (trimmed.isEmpty()) return
-
-        val response = petBrain.processInput(trimmed)
-        val currentSave = _uiState.value.saveData
-        val s = currentSave.stats
-        val nextStats = s.copy(
-            hunger = s.hunger + (response.statDelta["hunger"] ?: 0),
-            energy = s.energy + (response.statDelta["energy"] ?: 0),
-            mood = s.mood + (response.statDelta["affection"] ?: 0),
-        ).clamped()
-        val updatedSave = currentSave.copy(stats = nextStats)
-
-        _uiState.update {
-            it.copy(
-                saveData = updatedSave,
-                chatReply = response.reply,
-                personalityId = petBrain.personalityManager.getProfile().personalityId,
-            )
-        }
-        viewModelScope.launch {
-            prefsStore.saveGameSave(updatedSave)
-        }
-
-        val mappedAnim = when (response.anim) {
-            "happy" -> AnimType.HAPPY
-            "sad", "angry" -> AnimType.CRY
-            "eat" -> AnimType.WORK_COOK
-            "think" -> AnimType.TALK
-            else -> AnimType.IDLE
-        }
-        val badge = when (response.anim) {
-            "happy" -> "♥"
-            "sad" -> "..."
-            "angry" -> "!"
-            "eat" -> "★"
-            "sleep" -> "Zzz"
-            "think" -> "?"
-            else -> null
-        }
-        activityReturnJob?.cancel()
-        loadAnim(mappedAnim, oneShot = mappedAnim != AnimType.IDLE, badge = badge)
-    }
-
-    fun setPersonality(personalityId: String) {
-        petBrain.personalityManager.updateOverride(
-            JSONObject().put("personalityId", personalityId),
-        )
-        val activeId = petBrain.personalityManager.getProfile().personalityId
-        _uiState.update { it.copy(personalityId = activeId) }
-        showFeedback("Personality: ${activeId.replaceFirstChar { it.uppercase() }}")
     }
 
     fun onCharacterTapped() {
